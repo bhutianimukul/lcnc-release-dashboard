@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Grout</title>
 <meta name="robots" content="noindex">
-<meta name="grout-version" content="20261203180019">
+<meta name="grout-version" content="20261203180835">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' width='28' height='28'%3E%3Crect width='32' height='32' rx='8' fill='%238250df'/%3E%3Cg fill='%23fff'%3E%3Crect x='6' y='6' width='9' height='9' rx='2'/%3E%3Crect x='17' y='6' width='9' height='9' rx='2' opacity='.85'/%3E%3Crect x='6' y='17' width='9' height='9' rx='2' opacity='.85'/%3E%3Crect x='17' y='17' width='9' height='9' rx='2'/%3E%3C/g%3E%3C/svg%3E">
 <style>
 /* Primer (GitHub) tokens */
@@ -290,7 +290,7 @@ const NOW = {
   fe_go: ["Waiting for the frontend deploy", "QA ops deploys the frontend. It moves on when they reply \"FE deployed\" in the thread."],
   app_download: ["Waiting for QA's GTG on the latest app", "Electron release: QA ops was asked in the Slack thread to test the latest app. When they reply GTG, Grout merges the bump PRs and the infra PR (deploys backend and services)."],
   go_live: ["QA ops is making the electron app live", "Sanity is done and QA ops was asked in the Slack thread. It moves on by itself when they reply \"live\" there."],
-  sanity: ["Sanity checks", "Each PR owner checks their change on prod, then replies or reacts ✅ in the Slack thread."],
+  sanity: ["Sanity checks", "Each PR owner got a personal link by DM: they check their change on prod and tap ✅ there (or report a problem)."],
   done: ["{version} is out", "Release finished."],
   failed: ["Releasy failed", "Check the Jenkins build, fix the cause, then go back and start it again."],
   skipped: ["No release today", "Nothing runs today."],
@@ -298,7 +298,7 @@ const NOW = {
 const MINOR = new Set(["skip_today", "close_window", "finish_sanity", "unskip", "nudge_all", "sync"]);
 const ASK = { approve_merge: "Merge all Ready PRs now?", start_release: "Start ReleasyAutomation for production?", approve_deploy: "Merge the bump and infra PRs? This deploys backend and services.",
   reload: "Re-read the thread (late PRs included) and merge every Ready PR?", skip_today: "Mark today as no release?", finish_sanity: "Close the release with sanity still pending?",
-  nudge_all: "Post one Slack reply tagging every blocked owner?", qa_gtg: "Only if QA gave GTG somewhere other than the thread. Grout then merges the bump PRs and the infra PR, which deploys backend and services.", went_live: "Only if QA confirmed somewhere other than the thread: mark the electron app as live. This closes the release.", new_release: "Opens a release window now. PRs posted in the 3 PM queue thread from this moment on are picked up (and any you add here). Close the window when the list is ready.", sanity_nudge: "Post one Slack reply tagging the owners who haven't confirmed sanity?", close_window: "Close the window now and freeze the list?" };
+  nudge_all: "Post one Slack reply tagging every blocked owner?", qa_gtg: "Only if QA gave GTG somewhere other than the thread. Grout then merges the bump PRs and the infra PR, which deploys backend and services.", went_live: "Only if QA confirmed somewhere other than the thread: mark the electron app as live. This closes the release.", new_release: "Opens a release window now. PRs posted in the 3 PM queue thread from this moment on are picked up (and any you add here). Close the window when the list is ready.", sanity_nudge: "Send each owner who hasn't confirmed a Slack DM with their personal mark-done link? Nothing is posted in the thread.", close_window: "Close the window now and freeze the list?" };
 
 // ---- interaction helpers
 function tickUpdated() {
@@ -468,13 +468,13 @@ function render() {
   const tone = st === "done" ? ["done", "merge"] : st === "failed" || bad.length ? ["danger", "x"] : st === "skipped" ? ["neutral", "slash"]
     : ["window_closed", "ready_to_release", "release_done"].includes(st) ? ["success", "check"] : ["attention", "clock"];
   const sanity = rows.length ? `<div class="Box-row san"><div style="display:flex;gap:8px;align-items:baseline"><b>${doneN} of ${rows.length} confirmed</b>
-      <span class="muted" style="font-size:12px">counts a ✅ / 👍 reply or reaction in the Slack thread; read every 3 min</span></div>
+      <span class="muted" style="font-size:12px">owners tap ✅ on their personal link (sent by DM); a ✅ in Slack still counts</span></div>
       <div class="progress"><span style="width:${rows.length ? Math.round(100 * doneN / rows.length) : 0}%"></span></div>
       ${rows.map((r) => `<div class="sr ${flashUntil["s:" + r.name] > Date.now() ? "flash" : ""}"><span class="who">${r.done_at ? ic("check", 16, "fg-success") : r.problem ? ic("x", 16, "fg-danger") : ic("dot", 16, "fg-attention")} ${esc(r.name)}</span>
         <span class="prs">${r.prs.map((p) => `<a class="mono" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.repo)}#${esc(p.number)}</a>`).join(", ")}
           ${r.problem && !r.done_at ? `<div class="fg-danger" style="font-size:12px;margin-top:2px">Problem reported: ${esc(r.problem.slice(0, 160))}</div>` : ""}</span>
         <span>${r.done_at ? `<span class="fg-success">${fmtT(r.done_at)}</span> <span class="muted">${esc(r.via || "")}</span>`
-          : st === "sanity" ? `<button class="btn btn-sm" data-san="${esc(r.name)}" ${lock}>Mark done</button>` : '<span class="muted">not confirmed</span>'}</span></div>`).join("")}</div>` : "";
+          : st === "sanity" ? `${r.link ? `<button class="btn btn-sm btn-invisible" data-copylink="${esc(r.link)}" title="Their personal mark-done link">Copy link</button>` : ""}<button class="btn btn-sm" data-san="${esc(r.name)}" ${lock}>Mark done</button>` : '<span class="muted">not confirmed</span>'}</span></div>`).join("")}</div>` : "";
   $("now").innerHTML = `<div class="Box-row head"><span class="mic ${tone[0]}">${ic(tone[1], 16)}</span>
       <div style="min-width:0"><h3>${esc(fill(ttl))}</h3><p>${esc(fill(txt))}</p></div></div>
     ${work ? `<div class="Box-row working"><span class="spin"></span>Working on it: ${esc(work)}…</div>` : ""}
@@ -495,6 +495,9 @@ function render() {
   $("now").querySelectorAll("[data-elec]").forEach((b) => b.onclick = () => (b.dataset.elec === "1") === !!S.electron ? null
     : act({ action: "set_electron", value: b.dataset.elec === "1" }, b.dataset.elec === "1" ? "Releasy will also build the electron app, and the App download and Go live steps get added." : null, b.dataset.elec === "1" ? "Make it an electron release" : "Electron off"));
   $("now").querySelectorAll("[data-bump]").forEach((b) => b.onclick = () => act({ action: "set_fe_bump", value: b.dataset.bump === "1" }));
+  $("now").querySelectorAll("[data-copylink]").forEach((b) => b.onclick = async () => {
+    try { await navigator.clipboard.writeText(b.dataset.copylink); toast("Link copied", "ok"); } catch { prompt("Copy this link:", b.dataset.copylink); }
+  });
   $("now").querySelectorAll("[data-san]").forEach((b) => b.onclick = () => act({ action: "sanity_done", owner: b.dataset.san }, null, "Marking " + b.dataset.san));
 
   // PR list
