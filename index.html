@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Grout</title>
 <meta name="robots" content="noindex">
-<meta name="grout-version" content="20261203174356">
+<meta name="grout-version" content="20261203175327">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='8' fill='%238250df'/%3E%3C/svg%3E">
 <style>
 /* Primer (GitHub) tokens */
@@ -255,7 +255,7 @@ const fmtT = (iso) => iso ? new Date(iso).toLocaleTimeString([], { hour: "2-digi
 const tsT = (ts) => fmtT(new Date(parseFloat(ts) * 1000).toISOString());
 
 const NOW = {
-  waiting: ["Window opens at {open}", "Weekdays {open}–{close} IST. Open it by hand for a holiday or an extra release."],
+  waiting: ["Window opens at {open}", "Weekdays {open}–{close} IST. Or press Start release to open it now (a holiday, or an extra release)."],
   window_open: ["Collecting PRs until {close}", "PRs posted in the 3 PM queue thread are read every {sync} min and checked on GitHub."],
   window_closed: ["Approve the merge", "The list is frozen. Ready PRs in lcnc-backend, lcnc-services and lcnc-app get merged; frontend stays with QA ops."],
   merging: ["Merging", "Each Ready PR is merged at the commit that was checked. PRs GitHub is still computing retry on the next tick."],
@@ -271,10 +271,10 @@ const NOW = {
   failed: ["Releasy failed", "Check the Jenkins build, fix the cause, then go back and start it again."],
   skipped: ["No release today", "Nothing runs today."],
 };
-const MINOR = new Set(["skip_today", "open_window", "close_window", "finish_sanity", "unskip", "nudge_all", "sync"]);
+const MINOR = new Set(["skip_today", "close_window", "finish_sanity", "unskip", "nudge_all", "sync"]);
 const ASK = { approve_merge: "Merge all Ready PRs now?", start_release: "Start ReleasyAutomation for production?", approve_deploy: "Merge the bump and infra PRs? This deploys backend and services.",
   reload: "Re-read the thread (late PRs included) and merge every Ready PR?", skip_today: "Mark today as no release?", finish_sanity: "Close the release with sanity still pending?",
-  nudge_all: "Post one Slack reply tagging every blocked owner?", app_downloaded: "Confirm the latest electron app downloads and opens. Sanity starts next.", went_live: "Confirm the electron app is live for customers. This closes the release.", sanity_nudge: "Post one Slack reply tagging the owners who haven't confirmed sanity?", close_window: "Close the window now and freeze the list?" };
+  nudge_all: "Post one Slack reply tagging every blocked owner?", app_downloaded: "Confirm the latest electron app downloads and opens. Sanity starts next.", went_live: "Confirm the electron app is live for customers. This closes the release.", new_release: "Opens a release window now. PRs posted in the 3 PM queue thread from this moment on are picked up (and any you add here). Close the window when the list is ready.", sanity_nudge: "Post one Slack reply tagging the owners who haven't confirmed sanity?", close_window: "Close the window now and freeze the list?" };
 
 // ---- interaction helpers
 function tickUpdated() {
@@ -392,7 +392,7 @@ function status(p) {
 function render() {
   const st = S.stage, ids = S.stages.map((x) => x.id), i = ids.indexOf(st), failAt = ids.indexOf("releasy_running");
   $("date").textContent = new Date(S.date + "T00:00").toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" });
-  $("ver").textContent = S.version ? "v" + S.version : "";
+  $("ver").textContent = (S.run > 1 ? `Release #${S.run} · ` : "") + (S.version ? "v" + S.version : "");
   tickUpdated();
   const label = st === "failed" ? "Releasy failed" : st === "skipped" ? "No release today" : (S.stages.find((x) => x.id === st) || {}).label || st;
 
@@ -417,7 +417,9 @@ function render() {
   document.title = `${label}${rows.length && st === "sanity" ? ` ${doneN}/${rows.length}` : ""} · ${S.version ? S.version + " · " : ""}Grout`;
 
   // merge box
-  const [ttl, txt] = NOW[st] || [st, ""], acts = S.actions || [], checks = S.checks || [];
+  const [ttl, txt] = st === "window_open" && S.auto_close === false
+    ? ["Collecting PRs", "Started by hand after the normal window: PRs posted in the queue thread since then are picked up. Close the window when the list is ready."]
+    : NOW[st] || [st, ""], acts = S.actions || [], checks = S.checks || [];
   const bad = checks.filter((c) => !c.ok), good = checks.filter((c) => c.ok);
   const bumpable = ["waiting", "window_open", "window_closed", "merging", "ready_to_release"].includes(st);
   const major = acts.filter((a) => !MINOR.has(a.id)).sort((a, b) => (b.primary ? 1 : 0) - (a.primary ? 1 : 0));
@@ -549,6 +551,8 @@ const PANES = {
     const notes = (L.warnings || []).map((w) => /IMAGE CREATED/.test(w) ? (I && I.ok ? "" : "Releasy's log shows an empty image tag. Check the infra tags before merging the infra PR.")
       : /backmerge failed/i.test(w) ? "<b>To do:</b> Releasy couldn't merge trunk back into the release branch. Do that merge by hand."
       : /RELEASE AUTOMATION COMPLETED/.test(w) ? "Releasy's log has no completion line. The run may have failed or the log is cut; check the build." : esc(w)).filter(Boolean);
+    (S.history || []).slice().reverse().forEach((h) => rows.push([`Earlier today · #${h.run}`, `<span class="mono">${esc(h.version || "—")}</span> ${h.stage === "done"
+      ? `<span class="State State--merged" style="height:20px">${ic("merge", 12)}Done</span>` : `<span class="muted">${esc(h.stage)}</span>`}${h.releasy ? ` · Releasy #${esc(h.releasy)}` : ""} · ${h.prs} PRs`]));
     return rows.map(([k, v]) => `<div class="kv"><span>${k}</span><span>${v}</span></div>`).join("") + notes.map((n) => `<div class="flash flash-warn">${ic("slash", 16, "fg-attention")} ${n}</div>`).join("");
   },
   settings: () => {
