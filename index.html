@@ -227,7 +227,7 @@ const NOW = {
   release_done: ["Merge the bump and infra PRs", "Releasy succeeded. Merging these deploys backend and services."],
   deploying: ["Deploying backend and services", "Merging the bump PRs (CI triggers posted if blocked), then the infra PR."],
   fe_go: ["Waiting for the frontend deploy", "QA ops deploys the frontend. It moves on when they reply \"FE deployed\" in the thread."],
-  sanity: ["Sanity checks", "Each PR owner checks their change on prod and replies ✅ in the Slack thread."],
+  sanity: ["Sanity checks", "Each PR owner checks their change on prod, then replies or reacts ✅ in the Slack thread."],
   done: ["{version} is out", "Release finished."],
   failed: ["Releasy failed", "Check the Jenkins build, fix the cause, then go back and start it again."],
   skipped: ["No release today", "Nothing runs today."],
@@ -319,10 +319,11 @@ function render() {
   const tone = st === "done" ? ["done", "merge"] : st === "failed" || bad.length ? ["danger", "x"] : st === "skipped" ? ["neutral", "slash"]
     : ["window_closed", "ready_to_release", "release_done"].includes(st) ? ["success", "check"] : ["attention", "clock"];
   const sanity = rows.length ? `<div class="Box-row san"><div style="display:flex;gap:8px;align-items:baseline"><b>${doneN} of ${rows.length} confirmed</b>
-      <span class="muted" style="font-size:12px">owners reply ✅ in the Slack thread; read every 3 min</span></div>
+      <span class="muted" style="font-size:12px">counts a ✅ / 👍 reply or reaction in the Slack thread; read every 3 min</span></div>
       <div class="progress"><span style="width:${rows.length ? Math.round(100 * doneN / rows.length) : 0}%"></span></div>
-      ${rows.map((r) => `<div class="sr"><span class="who">${r.done_at ? ic("check", 16, "fg-success") : ic("dot", 16, "fg-attention")} ${esc(r.name)}</span>
-        <span class="prs">${r.prs.map((p) => `<a class="mono" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.repo)}#${esc(p.number)}</a>`).join(", ")}</span>
+      ${rows.map((r) => `<div class="sr"><span class="who">${r.done_at ? ic("check", 16, "fg-success") : r.problem ? ic("x", 16, "fg-danger") : ic("dot", 16, "fg-attention")} ${esc(r.name)}</span>
+        <span class="prs">${r.prs.map((p) => `<a class="mono" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.repo)}#${esc(p.number)}</a>`).join(", ")}
+          ${r.problem && !r.done_at ? `<div class="fg-danger" style="font-size:12px;margin-top:2px">Problem reported: ${esc(r.problem.slice(0, 160))}</div>` : ""}</span>
         <span>${r.done_at ? `<span class="fg-success">${fmtT(r.done_at)}</span> <span class="muted">${esc(r.via || "")}</span>`
           : st === "sanity" ? `<button class="btn btn-sm" data-san="${esc(r.name)}" ${lock}>Mark done</button>` : '<span class="muted">not confirmed</span>'}</span></div>`).join("")}</div>` : "";
   $("now").innerHTML = `<div class="Box-row head"><span class="mic ${tone[0]}">${ic(tone[1], 16)}</span>
