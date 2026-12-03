@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LCNC release</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23444'/%3E%3C/svg%3E">
+<style>
+:root {
+  --bg: #fff; --sub: #f6f7f8; --ink: #1f2328; --muted: #656d76; --line: #d0d7de; --soft: #eaeef2;
+  --link: #0969da; --btn: #f6f8fa; --pri: #1f883d; --pri-ink: #fff; --ok: #1a7f37; --bad: #cf222e; --warn: #9a6700; --cur: #0969da;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0d1117; --sub: #161b22; --ink: #e6edf3; --muted: #8d96a0; --line: #30363d; --soft: #21262d;
+  --link: #4493f8; --btn: #21262d; --pri: #238636; --pri-ink: #fff; --ok: #3fb950; --bad: #f85149; --warn: #d29922; --cur: #4493f8; } }
+:root[data-theme="dark"] {
+  --bg: #0d1117; --sub: #161b22; --ink: #e6edf3; --muted: #8d96a0; --line: #30363d; --soft: #21262d;
+  --link: #4493f8; --btn: #21262d; --pri: #238636; --pri-ink: #fff; --ok: #3fb950; --bad: #f85149; --warn: #d29922; --cur: #4493f8; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; }
+a { color: var(--link); text-decoration: none; } a:hover { text-decoration: underline; }
+.mono { font-family: var(--mono); font-size: 12.5px; }
+.muted { color: var(--muted); } .ok { color: var(--ok); } .bad { color: var(--bad); } .warn { color: var(--warn); } .sp { flex: 1; }
+button { font: inherit; font-size: 13px; cursor: pointer; border: 1px solid var(--line); border-radius: 6px; background: var(--btn); color: var(--ink); padding: 4px 12px; line-height: 20px; }
+button:hover:not(:disabled) { background: var(--soft); }
+button.pri { background: var(--pri); border-color: var(--pri); color: var(--pri-ink); font-weight: 600; }
+button.link { border: 0; background: none; color: var(--link); padding: 4px 6px; }
+button.link:hover { text-decoration: underline; background: none; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+input { font: inherit; width: 100%; padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); }
+.wrap { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
+header { border-bottom: 1px solid var(--line); background: var(--sub); }
+header .wrap { display: flex; align-items: center; gap: 14px; height: 48px; font-size: 13px; }
+header b { font-size: 14px; }
+.trail { display: flex; flex-wrap: wrap; gap: 4px 0; font-size: 13px; color: var(--muted); padding: 14px 0 10px; }
+.trail span::after { content: "›"; margin: 0 8px; color: var(--line); }
+.trail span:last-child::after { content: ""; }
+.trail .d { color: var(--muted); } .trail .c { color: var(--ink); font-weight: 600; border-bottom: 2px solid var(--cur); }
+.trail .f { color: var(--bad); font-weight: 600; }
+.box { border: 1px solid var(--line); border-radius: 6px; }
+.now { border-left: 3px solid var(--cur); padding: 14px 16px; margin-bottom: 16px; }
+.now h2 { margin: 0 0 2px; font-size: 18px; font-weight: 600; } .now p { margin: 0; color: var(--muted); }
+.blk { margin: 10px 0 0; padding: 0; list-style: none; }
+.blk li { padding: 2px 0; } .blk li b { color: var(--bad); font-weight: 600; }
+.passed { margin-top: 6px; font-size: 13px; color: var(--muted); } .passed summary { cursor: pointer; width: max-content; }
+.passed div { padding-left: 14px; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.seg { display: inline-flex; } .seg button { border-radius: 0; margin-left: -1px; } .seg button:first-child { border-radius: 6px 0 0 6px; margin: 0; }
+.seg button:last-child { border-radius: 0 6px 6px 0; } .seg button.on { background: var(--soft); font-weight: 600; box-shadow: inset 0 0 0 1px var(--muted); }
+.grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+.bar { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: var(--sub); border-bottom: 1px solid var(--line); flex-wrap: wrap; font-size: 13px; }
+.bar b { font-size: 14px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+td { padding: 7px 12px; border-top: 1px solid var(--line); vertical-align: top; }
+tr.g td { background: var(--sub); font-weight: 600; color: var(--muted); padding: 4px 12px; font-size: 12px; }
+table { table-layout: fixed; } td.t .x { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+td.a { text-align: right; } td.n, td.s, td.a { white-space: nowrap; }
+.why { font-size: 12px; }
+.empty { padding: 20px 12px; color: var(--muted); border-top: 1px solid var(--line); }
+form.add { display: flex; gap: 8px; padding: 8px 12px; border-top: 1px solid var(--line); }
+.tabs { display: flex; gap: 16px; padding: 0 12px; border-bottom: 1px solid var(--line); background: var(--sub); font-size: 13px; }
+.tabs button { border: 0; border-radius: 0; background: none; padding: 9px 0 7px; color: var(--muted); border-bottom: 2px solid transparent; }
+.tabs button.on { color: var(--ink); font-weight: 600; border-bottom-color: var(--cur); }
+.pane { max-height: 560px; overflow: auto; font-size: 13px; }
+.li { display: flex; gap: 10px; padding: 6px 12px; border-top: 1px solid var(--line); } .li:first-child { border-top: 0; }
+.li .tm { width: 40px; flex: none; color: var(--muted); font-family: var(--mono); font-size: 12px; padding-top: 1px; }
+.li.botmsg { color: var(--muted); }
+.msg { white-space: pre-wrap; word-break: break-word; }
+.kv { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 7px 12px; border-top: 1px solid var(--line); }
+.kv:first-child { border-top: 0; }
+.banner { border: 1px solid var(--bad); color: var(--bad); padding: 8px 12px; border-radius: 6px; margin-top: 14px; font-size: 13px; }
+dialog { border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); width: min(420px, 92vw); padding: 16px; }
+dialog::backdrop { background: rgba(0,0,0,.4); } dialog label { display: block; margin: 12px 0 4px; font-weight: 600; font-size: 13px; }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <b>LCNC release</b><span class="muted" id="date"></span><span class="mono" id="ver"></span>
+  <span class="muted" id="busy"></span><span class="sp"></span>
+  <span id="conn" class="muted">offline</span>
+  <button class="link" id="themeBtn">Theme</button><button class="link" id="setBtn">Backend</button>
+</div></header>
+
+<main class="wrap">
+  <div id="banner"></div>
+  <div class="trail" id="trail"></div>
+  <section class="box now" id="now"></section>
+  <div class="grid">
+    <section class="box">
+      <div class="bar"><b>Pull requests</b><span id="counts" class="muted"></span><span class="sp"></span>
+        <span class="seg" id="filter"><button data-f="pending">Pending</button><button data-f="merged">Merged</button><button data-f="all">All</button></span></div>
+      <div id="prs"></div>
+      <form class="add" id="addForm" hidden><input id="addUrl" type="url" placeholder="Add a PR by URL" required><button>Add</button></form>
+    </section>
+    <section class="box">
+      <div class="tabs" id="tabs"><button data-t="activity">Activity</button><button data-t="slack">Slack thread</button><button data-t="release">Release</button><button data-t="settings">Settings</button></div>
+      <div class="pane" id="pane"></div>
+    </section>
+  </div>
+</main>
+
+<dialog id="dlg"><form method="dialog">
+  <b>Backend</b>
+  <div class="muted" style="font-size:13px;margin-top:4px">The page talks to <code>server.py</code> on your Mac. It prints a link with the token; opening that link fills this in.</div>
+  <label for="cUrl">URL</label><input id="cUrl">
+  <label for="cTok">Token</label><input id="cTok" type="password">
+  <div class="row" style="justify-content:flex-end"><button value="cancel" formnovalidate>Cancel</button><button class="pri" value="ok">Save</button></div>
+</form></dialog>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const store = { get(k, d) { try { return localStorage.getItem(k) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+const local = /^(127\.0\.0\.1|localhost)$/.test(location.hostname) && location.port;
+let conf = { url: store.get("lrd.url", local ? location.origin : "http://127.0.0.1:8765"), token: store.get("lrd.token", "") };
+const hp = new URLSearchParams(location.hash.slice(1));
+if (hp.get("token")) { conf.token = hp.get("token"); store.set("lrd.token", conf.token); history.replaceState(null, "", location.pathname); }
+let S = null, timer = null, filter = store.get("lrd.filter", "pending"), tab = store.get("lrd.tab", "activity");
+if (store.get("lrd.theme", "")) document.documentElement.dataset.theme = store.get("lrd.theme", "");
+
+const ORDER = ["lcnc-backend", "lcnc-services", "lcnc-app", "frontend", "electron-app", "BStackAutomation"];
+const NOT_OURS = { frontend: "QA ops merges", "electron-app": "merge by hand", BStackAutomation: "after prod" };
+const fmtT = (iso) => iso ? new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false }) : "";
+const tsT = (ts) => fmtT(new Date(parseFloat(ts) * 1000).toISOString());
+
+const NOW = {
+  waiting: ["Window opens at {open}", "Weekdays {open}–{close} IST. Open it by hand for a holiday or an extra release."],
+  window_open: ["Collecting PRs until {close}", "PRs posted in the 3 PM queue thread are read every {sync} min and checked on GitHub."],
+  window_closed: ["Approve the merge", "The list is frozen. Ready PRs in lcnc-backend, lcnc-services and lcnc-app get merged; frontend stays with QA ops."],
+  merging: ["Merging", "Each Ready PR is merged at the commit that was checked. PRs GitHub is still computing retry on the next tick."],
+  ready_to_release: ["Start the release", "Merges are done. Clear what's left, then start ReleasyAutomation for {version}."],
+  releasy_running: ["Releasy is building {version}", "Following the Jenkins build. Nothing to do until it finishes."],
+  release_done: ["Merge the bump and infra PRs", "Releasy succeeded. Merging these deploys backend and services."],
+  deploying: ["Deploying backend and services", "Merging the bump PRs (CI triggers posted if blocked), then the infra PR."],
+  fe_go: ["Waiting for the frontend deploy", "QA ops deploys the frontend. Mark it here once it's out."],
+  sanity: ["Sanity", "Each PR owner checks their change on prod."],
+  done: ["{version} is out", "Release finished."],
+  failed: ["Releasy failed", "Check the Jenkins build, fix the cause, then go back and start it again."],
+  skipped: ["No release today", "Nothing runs today."],
+};
+const MINOR = new Set(["skip_today", "open_window", "close_window", "finish_sanity", "unskip", "nudge_all", "sync"]);
+const ASK = { approve_merge: "Merge all Ready PRs now?", start_release: "Start ReleasyAutomation for production?", approve_deploy: "Merge the bump and infra PRs? This deploys backend and services.",
+  reload: "Re-read the thread (late PRs included) and merge every Ready PR?", skip_today: "Mark today as no release?", finish_sanity: "Close the release with sanity still pending?",
+  nudge_all: "Post one Slack reply tagging every blocked owner?", close_window: "Close the window now and freeze the list?" };
+
+async function api(path, body) {
+  const r = await fetch(conf.url.replace(/\/$/, "") + path, { method: body ? "POST" : "GET",
+    headers: Object.assign({ Authorization: "Bearer " + conf.token }, body ? { "Content-Type": "application/json" } : {}), body: body ? JSON.stringify(body) : undefined });
+  if (!r.ok) throw new Error(r.status === 401 ? "wrong token" : "HTTP " + r.status);
+  return r.json();
+}
+async function poll() { try { S = await api("/api/state"); conn(true); render(); } catch (e) { conn(false, e.message); } }
+function loop(ms) { clearTimeout(timer); timer = setTimeout(async () => { await poll(); loop(4000); }, ms); }
+async function act(body, ask) {
+  if (ask && !confirm(ask)) return;
+  try { await api("/api/action", body); [300, 1500, 3000].forEach((t) => setTimeout(poll, t)); } catch (e) { alert(e.message); }
+}
+function conn(ok, msg) {
+  $("conn").textContent = ok ? "Connected" : "Offline"; $("conn").className = ok ? "ok" : "bad";
+  $("banner").innerHTML = ok ? "" : `<div class="banner">Can't reach the backend at ${esc(conf.url)} (${esc(msg || "no response")}). Start <code>python3 backend/server.py</code> on your Mac, or check Backend.</div>`;
+}
+const fill = (t) => t.replace(/{open}/g, S.settings.open).replace(/{close}/g, S.settings.close).replace(/{sync}/g, S.settings.sync_minutes).replace(/{version}/g, S.version || "?");
+const isMerged = (p) => (p.merge || {}).result === "merged" || p.bucket === "merged";
+function status(p) {
+  if (isMerged(p)) return ["merged", "ok"];
+  if (NOT_OURS[p.repo]) return [NOT_OURS[p.repo], "muted"];
+  const m = (p.merge || {}).result;
+  if (m === "failed") return ["merge failed", "bad"]; if (m === "retrying") return ["retrying", "warn"];
+  if (!p.bucket) return ["checking", "muted"];
+  return p.bucket === "ready" ? ["ready", ""] : ["blocked", "bad"];
+}
+
+function render() {
+  const st = S.stage, ids = S.stages.map((x) => x.id), i = ids.indexOf(st), failAt = ids.indexOf("releasy_running");
+  $("date").textContent = new Date(S.date + "T00:00").toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" });
+  $("ver").textContent = S.version || "";
+  $("busy").textContent = S.busy ? S.busy + "…" : (S.queued ? "action queued…" : "");
+
+  $("trail").innerHTML = st === "skipped" ? '<span class="c">No release today</span>' : S.stages.map((x, k) => {
+    const cls = st === "failed" && k === failAt ? "f" : k === i ? "c" : (st === "done" || k < i || (st === "failed" && k < failAt)) ? "d" : "";
+    return `<span class="${cls}">${esc(cls === "f" ? "Releasy failed" : x.label)}</span>`;
+  }).join("");
+
+  const [ttl, txt] = NOW[st] || [st, ""], acts = S.actions || [], checks = S.checks || [];
+  const bad = checks.filter((c) => !c.ok), good = checks.filter((c) => c.ok);
+  const bumpable = ["waiting", "window_open", "window_closed", "merging", "ready_to_release"].includes(st);
+  const major = acts.filter((a) => !MINOR.has(a.id)).sort((a, b) => (b.primary ? 1 : 0) - (a.primary ? 1 : 0));
+  const sanity = st === "sanity" ? (S.sanity_owners || []).map((o) => `<li>${esc(o)}: ${(S.sanity || {})[o]
+      ? `<span class="ok">done ${fmtT(S.sanity[o])}</span>` : `<button class="link" data-san="${esc(o)}">mark done</button>`}</li>`).join("") : "";
+  $("now").innerHTML = `<h2>${esc(fill(ttl))}</h2><p>${esc(fill(txt))}</p>
+    ${bad.length ? `<ul class="blk">${bad.map((c) => `<li><b>${esc(c.name)}:</b> ${esc(c.detail)}</li>`).join("")}</ul>` : ""}
+    ${good.length ? `<details class="passed"><summary>${good.length} check${good.length > 1 ? "s" : ""} passed</summary>${good.map((c) => `<div>${esc(c.name)}: ${esc(c.detail)}</div>`).join("")}</details>` : ""}
+    ${sanity ? `<ul class="blk">${sanity}</ul>` : ""}
+    <div class="row">
+      ${bumpable ? `<span>lcnc-webapp bump</span><span class="seg"><button class="${S.fe_bump === false ? "on" : ""}" data-bump="0">No</button><button class="${S.fe_bump === true ? "on" : ""}" data-bump="1">Yes</button></span>` : ""}
+      ${major.map((a) => `<button class="${a.primary ? "pri" : ""}" data-act="${esc(a.id)}" title="${esc(a.hint || "")}" ${a.disabled ? "disabled" : ""}>${esc(a.label)}</button>`).join("")}
+      <span class="sp"></span>${acts.filter((a) => MINOR.has(a.id)).map((a) => `<button class="link" data-act="${esc(a.id)}" title="${esc(a.hint || "")}">${esc(a.label)}</button>`).join("")}
+    </div>`;
+  $("now").querySelectorAll("[data-act]").forEach((b) => b.onclick = () => act({ action: b.dataset.act }, ASK[b.dataset.act]));
+  $("now").querySelectorAll("[data-bump]").forEach((b) => b.onclick = () => act({ action: "set_fe_bump", value: b.dataset.bump === "1" }));
+  $("now").querySelectorAll("[data-san]").forEach((b) => b.onclick = () => act({ action: "sanity_done", owner: b.dataset.san }));
+
+  const all = Object.values(S.prs || {});
+  const n = { merged: all.filter(isMerged).length, ready: all.filter((p) => status(p)[0] === "ready").length, blocked: all.filter((p) => status(p)[1] === "bad").length };
+  $("counts").innerHTML = `${all.length} total · <span class="ok">${n.merged} merged</span>${n.ready ? ` · ${n.ready} ready` : ""}${n.blocked ? ` · <span class="bad">${n.blocked} blocked</span>` : ""}`;
+  $("filter").querySelectorAll("button").forEach((b) => { b.className = b.dataset.f === filter ? "on" : ""; b.onclick = () => { filter = b.dataset.f; store.set("lrd.filter", filter); render(); }; });
+  const shown = all.filter((p) => filter === "all" || (filter === "merged") === isMerged(p));
+  const early = ["waiting", "window_open", "window_closed"].includes(st);
+  const groups = {}; shown.forEach((p) => (groups[p.repo] = groups[p.repo] || []).push(p));
+  const repos = Object.keys(groups).sort((a, b) => ((ORDER.indexOf(a) + 1) || 99) - ((ORDER.indexOf(b) + 1) || 99));
+  $("prs").innerHTML = shown.length ? `<table><colgroup><col style="width:76px"><col><col style="width:112px"><col style="width:150px"></colgroup>${repos.map((r) => `<tr class="g"><td colspan="4">${esc(r)}</td></tr>` + groups[r].sort((a, b) => a.number - b.number).map((p) => {
+      const [sl, sc] = status(p), a = p.audit || {}, m = p.merge || {};
+      const why = sc === "bad" ? (m.result === "failed" ? m.note : p.why) : "";
+      const mig = (a.migrations || []).length;
+      const extra = [p.owner_name, mig ? `${mig} migration${mig > 1 ? "s" : ""}` : "", p.late ? "after 3 PM" : "", p.nudged_at ? "nudged " + fmtT(p.nudged_at) : ""].filter(Boolean);
+      return `<tr><td class="n mono"><a href="${esc(p.url)}" target="_blank" rel="noopener">#${esc(p.number)}</a></td>
+        <td class="t"><div class="x">${esc(a.title || "")}</div><div class="muted why">${esc(extra.join(" · "))}</div>${why ? `<div class="bad why">${esc(why)}</div>` : ""}</td>
+        <td class="s ${sc}">${esc(sl)}</td>
+        <td class="a">${p.can_merge ? `<button class="pri" data-merge="${esc(p.url)}">Merge</button>` : ""}${p.can_nudge ? `<button data-nudge="${esc(p.url)}">Nudge</button>` : ""}${early && !isMerged(p) ? `<button class="link" title="Remove from today's queue" data-rm="${esc(p.url)}">remove</button>` : ""}</td></tr>`;
+    }).join("")).join("")}</table>` : `<div class="empty">${all.length ? (filter === "pending" ? "Nothing pending." : "Nothing here.") : "No PRs yet. They show up once posted in the 3 PM queue thread, or add one below."}</div>`;
+  $("prs").querySelectorAll("[data-merge]").forEach((b) => b.onclick = () => act({ action: "merge_one", url: b.dataset.merge }, "Merge this PR now?"));
+  $("prs").querySelectorAll("[data-nudge]").forEach((b) => b.onclick = () => act({ action: "nudge", url: b.dataset.nudge }, "Post a Slack reply tagging the owner with what's blocking?"));
+  $("prs").querySelectorAll("[data-rm]").forEach((b) => b.onclick = () => act({ action: "remove_pr", url: b.dataset.rm }, "Remove this PR from today's queue?"));
+  $("addForm").hidden = !["waiting", "window_open", "window_closed", "merging", "ready_to_release"].includes(st);
+
+  $("tabs").querySelectorAll("button").forEach((b) => {
+    b.textContent = { activity: "Activity", slack: `Slack thread (${(S.thread || []).length})`, release: "Release", settings: "Settings" }[b.dataset.t];
+    b.className = b.dataset.t === tab ? "on" : ""; b.onclick = () => { tab = b.dataset.t; store.set("lrd.tab", tab); render(); };
+  });
+  $("pane").innerHTML = PANES[tab]();
+  $("pane").querySelectorAll("[data-set]").forEach((x) => x.onchange = () => {
+    if (x.checked && !confirm("Turn this on? It acts without asking.")) { x.checked = false; return; }
+    act({ action: "setting", key: x.dataset.set, value: x.checked });
+  });
+  $("pane").querySelectorAll("[data-act]").forEach((b) => b.onclick = () => act({ action: b.dataset.act }));
+}
+
+const linkify = (t) => esc(t).replace(/&lt;[@!](?:subteam\^)?[A-Z0-9]+\|?([^&]*?)&gt;/g, (m, nm) => `<b>@${nm || "someone"}</b>`)
+  .replace(/&lt;(https?:\/\/[^|&]+?)(?:\|([^&]*?))?&gt;|(https?:\/\/[^\s<>&]+)/g, (m, u1, lb, u2) => { const u = u1 || u2;
+    return `<a href="${u}" target="_blank" rel="noopener">${lb || u.replace(/^https:\/\/github\.com\/browserstack\//, "").replace("/pull/", "#")}</a>`; });
+const PANES = {
+  activity: () => (S.events || []).slice().reverse().map((e) => `<div class="li"><span class="tm">${fmtT(e.at)}</span><span class="${e.level === "error" ? "bad" : ""}" style="${e.level === "stage" ? "font-weight:600" : ""}">${esc(e.msg)}</span></div>`).join("") || '<div class="empty" style="border:0">Nothing yet today.</div>',
+  slack: () => {
+    const th = S.thread || [];
+    return `<div class="kv"><span class="muted">${S.thread_synced ? "Read at " + fmtT(S.thread_synced) : "Not read yet"}</span>${S.stage !== "waiting" ? '<button data-act="sync">Refresh</button>' : ""}</div>`
+      + (th.map((r) => `<div class="li ${r.bot ? "botmsg" : ""}"><span class="tm">${tsT(r.ts)}</span><div style="min-width:0"><b>${esc(r.user_name || r.user_id)}</b>
+          ${r.late ? '<span class="warn"> · after 3 PM</span>' : ""}${r.bot ? '<span class="muted"> · bot</span>' : ""}<div class="msg">${linkify(r.text)}</div></div></div>`).join("") || '<div class="empty">No replies.</div>');
+  },
+  release: () => {
+    const R = S.releasy || {}, L = S.release_log || {}, I = S.infra, D = S.deploy || {}, plan = S.plan || {};
+    const rows = [["Version", `<span class="mono">${esc(S.version || "—")}</span>`], ["Last prod release", `<span class="mono">${esc(S.last_version || "—")}</span>`],
+      ["lcnc-webapp bump", S.fe_bump === null ? '<span class="bad">not chosen</span>' : S.fe_bump ? "Yes" : "No"], ["Electron", plan.electron ? "Yes" : "No"]];
+    if (R.build || R.queue) rows.push(["ReleasyAutomation", `${R.build ? `<a class="mono" href="${esc(R.url || "")}" target="_blank" rel="noopener">#${esc(R.build)}</a>` : "in queue"}
+      <span class="${R.result === "SUCCESS" ? "ok" : R.result ? "bad" : ""}">${esc((R.result || (R.building ? "building" : "waiting")).toLowerCase())}</span>${R.adopted ? ' <span class="muted">(started outside)</span>' : ""}`]);
+    Object.entries(L.prs || {}).forEach(([k, p]) => rows.push([`${k} PR`, `<a class="mono" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.repo)}#${esc(p.number)}</a> <span class="${(D[k] || {}).result === "merged" ? "ok" : "muted"}" title="${esc((D[k] || {}).note || "")}">${esc((D[k] || {}).result || "open")}</span>`]));
+    if (I) rows.push(["Infra tags", I.ok ? '<span class="ok">match</span>' : `<span class="bad">${esc((I.problems || []).join("; "))}</span>`]);
+    return rows.map(([k, v]) => `<div class="kv"><span class="muted">${k}</span><span>${v}</span></div>`).join("") + (L.warnings || []).map((w) => `<div class="kv warn">${esc(w)}</div>`).join("");
+  },
+  settings: () => {
+    const sw = (k, t, d) => `<label class="kv"><span>${t}<div class="muted" style="font-size:12px">${d}</div></span><input type="checkbox" style="width:auto" data-set="${k}" ${S.settings[k] ? "checked" : ""}></label>`;
+    return sw("auto_merge", "Auto-merge at window close", "Merges once the close checks pass")
+      + sw("auto_releasy", "Auto-start Releasy", "Starts once merges, migrations and plan pass")
+      + sw("slack_notify", "Post stage changes to Slack", "Short replies in the queue thread")
+      + `<div class="kv"><span class="muted">Release window</span><span>${esc(S.settings.open)}–${esc(S.settings.close)} IST, weekdays</span></div>
+         <div class="kv"><span class="muted">Backend</span><span class="mono">${esc(conf.url)}</span></div>`;
+  },
+};
+
+$("addForm").onsubmit = (e) => { e.preventDefault(); act({ action: "add_pr", url: $("addUrl").value.trim() }); $("addUrl").value = ""; };
+$("themeBtn").onclick = () => { const d = matchMedia("(prefers-color-scheme: dark)").matches;
+  const n = (document.documentElement.dataset.theme || (d ? "dark" : "light")) === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = n; store.set("lrd.theme", n); };
+$("setBtn").onclick = () => { $("cUrl").value = conf.url; $("cTok").value = conf.token; $("dlg").showModal(); };
+$("dlg").addEventListener("close", () => { if ($("dlg").returnValue !== "ok") return;
+  conf = { url: $("cUrl").value.trim(), token: $("cTok").value.trim() }; store.set("lrd.url", conf.url); store.set("lrd.token", conf.token); loop(0); });
+if (!conf.token) $("setBtn").click();
+loop(0);
+</script>
+</body>
+</html>
