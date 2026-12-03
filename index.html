@@ -311,7 +311,7 @@ const PANES = {
   slack: () => {
     const th = S.thread || [];
     return `<div class="kv"><span class="muted">${S.thread_synced ? "Read at " + fmtT(S.thread_synced) : "Not read yet"}</span>${S.stage !== "waiting" ? '<button data-act="sync">Refresh</button>' : ""}</div>`
-      + (th.map((r) => `<div class="li ${r.bot ? "botmsg" : ""}"><span class="tm">${tsT(r.ts)}</span><div style="min-width:0"><b>${esc(r.user_name || r.user_id)}</b>
+      + (th.slice().sort((a, b) => parseFloat(b.ts) - parseFloat(a.ts)).map((r) => `<div class="li ${r.bot ? "botmsg" : ""}"><span class="tm">${tsT(r.ts)}</span><div style="min-width:0"><b>${esc(r.user_name || r.user_id)}</b>
           ${r.late ? '<span class="warn"> · after 3 PM</span>' : ""}${r.bot ? '<span class="muted"> · bot</span>' : ""}<div class="msg">${linkify(r.text)}</div></div></div>`).join("") || '<div class="empty">No replies.</div>');
   },
   release: () => {
