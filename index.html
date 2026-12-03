@@ -71,6 +71,11 @@ form.add { display: flex; gap: 8px; padding: 8px 12px; border-top: 1px solid var
 .msg { white-space: pre-wrap; word-break: break-word; }
 .kv { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 7px 12px; border-top: 1px solid var(--line); }
 .kv:first-child { border-top: 0; }
+.setup { padding: 16px; margin-top: 16px; } .setup h2 { margin: 0 0 4px; font-size: 18px; font-weight: 600; }
+.setup ol { margin: 12px 0 0; padding-left: 20px; } .setup li { margin: 0 0 14px; } .setup li b { display: block; margin-bottom: 4px; }
+.cmd { display: flex; gap: 8px; align-items: center; margin-top: 6px; } .cmd code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap;
+  font-family: var(--mono); font-size: 12.5px; background: var(--sub); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }
+.why-off { margin-top: 6px; font-weight: 600; }
 .banner { border: 1px solid var(--bad); color: var(--bad); padding: 8px 12px; border-radius: 6px; margin-top: 14px; font-size: 13px; }
 dialog { border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); width: min(420px, 92vw); padding: 16px; }
 dialog::backdrop { background: rgba(0,0,0,.4); } dialog label { display: block; margin: 12px 0 4px; font-weight: 600; font-size: 13px; }
@@ -85,6 +90,23 @@ dialog::backdrop { background: rgba(0,0,0,.4); } dialog label { display: block; 
 </div></header>
 
 <main class="wrap">
+  <section class="box setup" id="setup" hidden>
+    <h2>Connect to your backend</h2>
+    <div class="muted">This page is only the screen. The release runs on your Mac in <code>server.py</code>. Do this once per browser.</div>
+    <div class="why-off bad" id="whyOff"></div>
+    <ol>
+      <li><b>Start the backend on your Mac</b>Run this in a terminal and leave it running (or load its launchd job so it starts on its own).
+        <div class="cmd"><code id="c1">python3 ~/projects/lcnc-release-dashboard/backend/server.py</code><button data-copy="c1">Copy</button></div></li>
+      <li id="stepLna"><b>Allow Chrome's local network prompt</b>Chrome asks once: <i>"Allow bhutianimukul.github.io to access your loopback network?"</i>. Click <b style="display:inline">Allow</b>.
+        Clicked Not now or Block? Click the icon at the left of the address bar, set <i>Local network access</i> to Allow, then reload.</li>
+      <li><b>Copy your token</b>Run this in a terminal; it copies the token to your clipboard.
+        <div class="cmd"><code id="c2">python3 -c 'import json,os;print(json.load(open(os.path.expanduser("~/.lcnc-release/config.json")))["token"],end="")' | pbcopy</code><button data-copy="c2">Copy</button></div></li>
+      <li><b>Paste it here and connect</b>
+        <div class="cmd"><input id="sTok" type="password" placeholder="Paste the token (⌘V)" autocomplete="off"><button class="pri" id="sGo">Connect</button></div>
+        <div class="muted" style="font-size:12px;margin-top:4px">Backend URL: <span class="mono" id="sUrl"></span> · change it under Backend.</div></li>
+    </ol>
+  </section>
+  <div id="app" hidden>
   <div id="banner"></div>
   <div class="trail" id="trail"></div>
   <section class="box now" id="now"></section>
@@ -99,6 +121,7 @@ dialog::backdrop { background: rgba(0,0,0,.4); } dialog label { display: block; 
       <div class="tabs" id="tabs"><button data-t="activity">Activity</button><button data-t="slack">Slack thread</button><button data-t="release">Release</button><button data-t="settings">Settings</button></div>
       <div class="pane" id="pane"></div>
     </section>
+  </div>
   </div>
 </main>
 
@@ -159,6 +182,11 @@ async function act(body, ask) {
   try { await api("/api/action", body); [300, 1500, 3000].forEach((t) => setTimeout(poll, t)); } catch (e) { alert(e.message); }
 }
 function conn(ok, msg) {
+  $("setup").hidden = ok; $("app").hidden = !ok;
+  $("sUrl").textContent = conf.url; $("stepLna").hidden = location.protocol !== "https:";
+  if (!ok) $("whyOff").textContent = !conf.token ? "Not connected yet: follow the steps below." : /wrong token/.test(msg || "")
+    ? "The token doesn't match: copy it again and paste it below." : location.protocol === "https:"
+    ? "The backend isn't answering: make sure it's running, and that Chrome's local network prompt was allowed." : "The backend isn't answering: make sure it's running.";
   $("conn").textContent = ok ? "Connected" : "Offline"; $("conn").className = ok ? "ok" : "bad";
   const lna = location.protocol === "https:" ? ` If Chrome asked to let this site access devices on your local network, click <b>Allow</b> (or: lock icon in the address bar → Local network access → Allow), then reload.` : "";
   $("banner").innerHTML = ok ? "" : `<div class="banner">Can't reach the backend at ${esc(conf.url)} (${esc(/timed out|abort/i.test(msg || "") ? "no answer" : msg || "no response")}). Start <code>python3 backend/server.py</code> on your Mac, or check Backend.${lna}</div>`;
@@ -276,7 +304,12 @@ $("themeBtn").onclick = () => { const d = matchMedia("(prefers-color-scheme: dar
 $("setBtn").onclick = () => { $("cUrl").value = conf.url; $("cTok").value = conf.token; $("dlg").showModal(); };
 $("dlg").addEventListener("close", () => { if ($("dlg").returnValue !== "ok") return;
   conf = { url: $("cUrl").value.trim(), token: $("cTok").value.trim() }; store.set("lrd.url", conf.url); store.set("lrd.token", conf.token); loop(0); });
-if (!conf.token) $("setBtn").click();
+document.querySelectorAll("[data-copy]").forEach((b) => b.onclick = async () => {
+  try { await navigator.clipboard.writeText($(b.dataset.copy).textContent); b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500); } catch { alert("Select the text and copy it by hand."); }
+});
+$("sGo").onclick = () => { const v = $("sTok").value.trim(); if (!v) return; conf.token = v; store.set("lrd.token", v); $("sTok").value = ""; loop(0); };
+$("sTok").onkeydown = (e) => { if (e.key === "Enter") $("sGo").click(); };
+if (!conf.token) conn(false, "");
 loop(0);
 </script>
 </body>
