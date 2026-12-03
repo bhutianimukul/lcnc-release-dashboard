@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Grout</title>
 <meta name="robots" content="noindex">
-<meta name="grout-version" content="20261203173952">
+<meta name="grout-version" content="20261203174204">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='8' fill='%238250df'/%3E%3C/svg%3E">
 <style>
 /* Primer (GitHub) tokens */
@@ -117,6 +117,9 @@ form.add { display: flex; gap: 8px; padding: 12px 16px; border-top: 1px solid va
 .ev .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border); flex: none; margin-top: 6px; }
 .ev.stage .dot { background: var(--accent); } .ev.error .dot { background: var(--danger); } .ev.error .txt { color: var(--danger); } .ev.stage .txt { font-weight: 600; }
 .msg { white-space: pre-wrap; word-break: break-word; margin-top: 2px; } .ev.bot { opacity: .6; }
+.reacts { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.react { display: inline-flex; gap: 4px; align-items: center; font-size: 12px; padding: 0 8px; height: 22px; border: 1px solid var(--border); border-radius: 2em; background: var(--subtle); }
+.react.ok { border-color: var(--success); background: var(--success-soft); }
 .kv { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 16px; border-top: 1px solid var(--border-muted); }
 .kv:first-child { border-top: 0; } .kv > span:first-child { color: var(--muted); }
 .flash { padding: 12px 16px; border-top: 1px solid var(--border-muted); font-size: 13px; }
@@ -446,7 +449,7 @@ function render() {
   $("now").querySelectorAll("[data-san]").forEach((b) => b.onclick = () => act({ action: "sanity_done", owner: b.dataset.san }, null, "Marking " + b.dataset.san));
 
   // PR list
-  const nPend = allP.filter((p) => !isMerged(p)).length, f = filter === "pending" && !nPend && allP.length ? "all" : filter;
+  const nPend = allP.filter((p) => !isMerged(p)).length, f = filter;
   $("filter").innerHTML = `<button data-f="pending" class="${f === "pending" ? "on" : ""}">${ic("pr", 16)} ${nPend} Pending</button>
     <button data-f="merged" class="${f === "merged" ? "on" : ""}">${ic("check", 16)} ${mergedN} Merged</button><button data-f="all" class="${f === "all" ? "on" : ""}">All</button>`;
   $("filter").querySelectorAll("button").forEach((b) => b.onclick = () => { filter = b.dataset.f; store.set("lrd.filter", filter); render(); });
@@ -478,7 +481,9 @@ function render() {
           ${p.can_nudge ? `<button class="btn btn-sm" data-nudge="${esc(p.url)}" ${lock} title="Reply in the Slack thread tagging the owner with what's blocking">Nudge</button>` : ""}
           ${early && !isMerged(p) ? `<button class="btn btn-sm btn-invisible" title="Remove from today's queue" data-rm="${esc(p.url)}">Remove</button>` : ""}
           <span class="State State--${sm}">${ic(sic, 14)}${esc(sl)}</span><svg class="oct chev" viewBox="0 0 16 16" width="16" height="16"><path d="M6.22 3.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L9.94 8 6.22 4.28a.75.75 0 0 1 0-1.06Z"/></svg></div></div>`;
-    }).join("")).join("") : `<div class="blank">${allP.length ? (f === "pending" ? "Nothing pending." : "Nothing here.") : "No PRs yet. They show up once posted in the 3 PM queue thread, or add one below."}</div>`;
+    }).join("")).join("") : `<div class="blank">${allP.length ? (f === "pending" ? `${ic("check", 16, "fg-success")} Nothing pending: all ${mergedN} merged. <button class="btn btn-sm btn-invisible" data-f2="all">Show all</button>`
+      : `Nothing merged yet. <button class="btn btn-sm btn-invisible" data-f2="pending">Show pending</button>`) : "No PRs yet. They show up once posted in the 3 PM queue thread, or add one below."}</div>`;
+  $("prs").querySelectorAll("[data-f2]").forEach((b) => b.onclick = () => { filter = b.dataset.f2; store.set("lrd.filter", filter); render(); });
   $("prs").querySelectorAll(".pr").forEach((row) => row.onclick = (e) => {
     if (e.target.closest("a, button, [data-noexp]")) return;
     const u = row.dataset.url; expanded.has(u) ? expanded.delete(u) : expanded.add(u); render();
@@ -511,6 +516,9 @@ function render() {
   $("pane").querySelectorAll("[data-act]").forEach((b) => b.onclick = () => act({ action: b.dataset.act }, null, "Reading the Slack thread"));
 }
 
+const EMO = { white_check_mark: "✅", heavy_check_mark: "✔️", "+1": "👍", thumbsup: "👍", joy: "😂", rocket: "🚀", fire: "🔥", heavy_plus_sign: "➕",
+  x: "❌", eyes: "👀", pray: "🙏", rolling_on_the_floor_laughing: "🤣", goat: "🐐", tada: "🎉", raised_hands: "🙌", ok_hand: "👌", white_tick: "✅", ballot_box_with_check: "☑️" };
+const reacts = (r) => (r.reactions || []).length ? `<div class="reacts">${r.reactions.map((x) => `<span class="react ${/check|tick|done|^\+1$|thumbsup|approved/.test(x.name) ? "ok" : ""}" title=":${esc(x.name)}:${x.users && x.users.length ? " · " + x.users.length + " people" : ""}">${EMO[x.name] || ":" + esc(x.name) + ":"} ${x.count || (x.users || []).length || 1}</span>`).join("")}</div>` : "";
 const linkify = (t) => esc(t).replace(/&lt;[@!](?:subteam\^)?[A-Z0-9]+\|?([^&]*?)&gt;/g, (m, nm) => `<b>@${nm || "someone"}</b>`)
   .replace(/&lt;(https?:\/\/[^|&]+?)(?:\|([^&]*?))?&gt;|(https?:\/\/[^\s<>&]+)/g, (m, u1, lb, u2) => { const u = u1 || u2;
     return `<a href="${u}" target="_blank" rel="noopener">${lb || u.replace(/^https:\/\/github\.com\/browserstack\//, "").replace("/pull/", "#")}</a>`; });
@@ -521,7 +529,7 @@ const PANES = {
     const th = S.thread || [];
     return `<div class="kv"><span>${S.thread_synced ? "Read at " + fmtT(S.thread_synced) : "Not read yet"}</span>${S.stage !== "waiting" ? '<button class="btn btn-sm" data-act="sync">Refresh</button>' : ""}</div>`
       + (th.slice().sort((a, b) => parseFloat(b.ts) - parseFloat(a.ts)).map((r) => `<div class="ev ${r.bot ? "bot" : ""}"><time>${tsT(r.ts)}</time><div style="min-width:0"><b>${esc(r.user_name || r.user_id)}</b>
-          ${r.late ? ' <span class="Label Label--attention">after 3 PM</span>' : ""}${r.bot ? ' <span class="Label">bot</span>' : ""}<div class="msg">${linkify(r.text)}</div></div></div>`).join("") || '<div class="blank">No replies.</div>');
+          ${r.late ? ' <span class="Label Label--attention">after 3 PM</span>' : ""}${r.bot ? ' <span class="Label">bot</span>' : ""}<div class="msg">${linkify(r.text)}</div>${reacts(r)}</div></div>`).join("") || '<div class="blank">No replies.</div>');
   },
   release: () => {
     const R = S.releasy || {}, L = S.release_log || {}, I = S.infra, D = S.deploy || {}, plan = S.plan || {};
