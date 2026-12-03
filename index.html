@@ -6,7 +6,7 @@
 <title>Grout</title>
 <meta name="robots" content="noindex">
 <meta name="grout-version" content="20261203181107">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' width='28' height='28'%3E%3Crect width='32' height='32' rx='8' fill='%238250df'/%3E%3Cg fill='%23fff'%3E%3Crect x='6' y='6' width='9' height='9' rx='2'/%3E%3Crect x='17' y='6' width='9' height='9' rx='2' opacity='.85'/%3E%3Crect x='6' y='17' width='9' height='9' rx='2' opacity='.85'/%3E%3Crect x='17' y='17' width='9' height='9' rx='2'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" href="icon.png?v=2">
 <style>
 /* Primer (GitHub) tokens */
 :root {
@@ -154,6 +154,35 @@ header .wrap { height: 60px; }
 .tile .tv { font-size: 22px; font-weight: 600; line-height: 1.3; margin-top: 2px; } .tile .tv a { color: inherit; } .tile .of { font-size: 14px; color: var(--muted); font-weight: 500; }
 .tile .ts { font-size: 12px; color: var(--muted); } .tbar { height: 4px; margin: 8px 0 0; }
 .hero .steps { padding: 18px 0 8px; margin-top: 16px; border-top: 1px solid var(--border-muted); }
+/* home, crumb, collapsing */
+.crumb { display: flex; gap: 8px; align-items: center; font-size: 14px; padding: 16px 0 0; }
+.crumb a { display: inline-flex; gap: 6px; align-items: center; font-weight: 600; }
+.ro { margin-left: 4px; }
+.sec { font-size: 14px; font-weight: 600; margin: 24px 0 8px; display: flex; gap: 8px; align-items: center; }
+.relcard { display: block; border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; color: var(--fg); background: var(--canvas); transition: border-color .15s, box-shadow .15s; }
+.relcard:hover { text-decoration: none; border-color: var(--accent); box-shadow: 0 4px 16px rgba(9,105,218,.12); }
+.relcard .top { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.relcard .v { font-family: var(--mono); font-size: 28px; font-weight: 700; letter-spacing: -.5px; }
+.relcard .meta { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 10px; font-size: 13px; color: var(--muted); } .relcard .meta b { color: var(--fg); }
+.relcard .go { margin-left: auto; color: var(--accent); font-weight: 600; font-size: 14px; }
+.list { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.list a.li2, .list .li2 { display: flex; gap: 12px; align-items: center; padding: 10px 16px; border-top: 1px solid var(--border-muted); color: var(--fg); font-size: 14px; }
+.list .li2:first-child { border-top: 0; } .list a.li2:hover { background: var(--subtle); text-decoration: none; }
+.btn-lg { font-size: 16px; padding: 10px 22px; border-radius: 8px; }
+.home-cta { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.colbtn { border: 0; background: none; cursor: pointer; color: var(--muted); width: 28px; height: 28px; border-radius: 6px; display: inline-grid; place-items: center; flex: none; }
+.colbtn:hover { background: var(--btn-hover); color: var(--fg); }
+.colbtn::before { content: ""; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translate(-2px, -2px); transition: transform .15s; }
+.colbtn.shut::before { transform: rotate(-45deg); }
+.cl-row { display: flex; align-items: center; gap: 8px; margin-top: 16px; padding-top: 8px; border-top: 1px solid var(--border-muted); font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.hero .steps { margin-top: 0 !important; border-top: 0 !important; padding-top: 6px !important; }
+.hidden-col { display: none !important; }
+.cl-head { cursor: pointer; }
+.btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+#holdBtn.on { background: var(--danger); border-color: var(--danger); color: #fff; }
+.holdbar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 16px; padding: 12px 16px; border-radius: 8px;
+  background: var(--danger-soft); border: 1px solid var(--danger); color: var(--fg); }
+.holdbar b { color: var(--danger); }
 /* interaction */
 .toasts { position: fixed; right: 16px; bottom: 16px; z-index: 50; display: flex; flex-direction: column; gap: 8px; max-width: min(380px, calc(100vw - 32px)); }
 .toast { display: flex; gap: 10px; align-items: flex-start; padding: 10px 14px; border-radius: 8px; background: var(--fg); color: var(--canvas); font-size: 13px;
@@ -168,6 +197,40 @@ header .wrap { height: 60px; }
 .exp > div { display: flex; gap: 8px; } .exp .k { color: var(--muted); flex: none; width: 110px; } .exp .mono { word-break: break-all; }
 kbd { font-family: var(--mono); font-size: 11px; padding: 2px 6px; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 6px; background: var(--subtle); }
 .keys { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; align-items: center; font-size: 13px; }
+/* observability + insights */
+.hdot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; vertical-align: middle; }
+.hdot.green { background: var(--success); } .hdot.yellow { background: var(--attention); } .hdot.red { background: var(--danger); }
+.hbar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 12px 16px; margin: 8px 0; border-radius: 8px; border: 1px solid var(--border); }
+.hbar.green { background: var(--success-soft); } .hbar.yellow { background: var(--attention-soft); } .hbar.red { background: var(--danger-soft); border-color: var(--danger); }
+pre.notes { white-space: pre-wrap; font-family: var(--mono); font-size: 12px; background: var(--subtle); border: 1px solid var(--border-muted); border-radius: 6px; padding: 12px; margin: 8px 0; }
+.ins { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; border: 1px solid var(--border); border-radius: 8px; padding: 16px; font-size: 13px; }
+.ibar { display: grid; grid-template-columns: 120px 1fr 56px; gap: 8px; align-items: center; margin: 6px 0; } .ibar b { text-align: right; }
+.ibar .track { height: 8px; background: var(--subtle); border-radius: 4px; overflow: hidden; } .ibar .track span { display: block; height: 100%; background: var(--done); border-radius: 4px; }
+.irow { display: flex; gap: 8px; align-items: center; padding: 5px 0; border-top: 1px solid var(--border-muted); } .irow:first-of-type { border-top: 0; }
+.irow > span:first-child, .irow > a { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.trends { margin-top: 16px; } .tgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); }
+.tchart { margin: 0; padding: 10px 12px 6px; background: var(--canvas); min-width: 0; box-shadow: 0 0 0 1px var(--border-muted); }
+.tchart figcaption { display: flex; gap: 6px; align-items: baseline; font-size: 12px; flex-wrap: wrap; } .tchart figcaption b:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.tchart .tsum { margin-left: auto; } .tchart svg { width: 100%; height: auto; display: block; overflow: visible; }
+.tchart text { font-size: 9px; fill: var(--muted); } .tg { stroke: var(--border-muted); stroke-width: 1; }
+.tm, .tdot { fill: var(--accent); } .tl { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.tdep { stroke: var(--fg); stroke-width: 1; stroke-dasharray: 3 3; opacity: .55; } .tchart text.tdl { fill: var(--fg); opacity: .7; }
+.tx { stroke: var(--muted); stroke-width: 1; } .thit { fill: transparent; cursor: crosshair; }
+.tip { position: fixed; z-index: 70; pointer-events: none; background: var(--fg); color: var(--canvas); font-size: 12px; line-height: 1.5; padding: 8px 10px; border-radius: 6px; max-width: 230px; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+/* release calendar (weekdays only) */
+.cal { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; border: 1px solid var(--border); border-radius: 8px; padding: 16px; }
+.calh { font-weight: 600; font-size: 14px; margin-bottom: 8px; }
+.calg { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.calg .dow { font-size: 11px; color: var(--muted); text-align: center; }
+.cd { min-height: 54px; border: 1px solid var(--border-muted); border-radius: 6px; background: var(--canvas); color: var(--fg); cursor: pointer; padding: 4px 6px;
+  text-align: left; display: flex; flex-direction: column; gap: 1px; font: inherit; min-width: 0; }
+.cd:hover:not(:disabled) { border-color: var(--accent); } .cd:disabled { opacity: .45; cursor: default; }
+.cd .n { font-size: 13px; font-weight: 600; } .cd .tag { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+.cd .nt { font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cd.electron { background: color-mix(in srgb, var(--done) 12%, var(--canvas)); border-color: var(--done); } .cd.electron .tag { color: var(--done); }
+.cd.skip { background: var(--subtle); } .cd.skip .tag { color: var(--muted); } .cd.skip .n { text-decoration: line-through; color: var(--muted); }
+.cd.today { box-shadow: 0 0 0 2px var(--accent); }
+.calopts label { display: flex; gap: 8px; align-items: baseline; font-weight: 400; margin: 8px 0; } .calopts label b { flex: none; }
 #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 60; }
 .meme { max-width: 100%; border-radius: 6px; display: block; }
 .hint { font-size: 12px; color: var(--muted); }
@@ -176,11 +239,11 @@ kbd { font-family: var(--mono); font-size: 11px; padding: 2px 6px; border: 1px s
 </head>
 <body>
 <header><div class="wrap">
-  <span class="brand"><svg class="glogo" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#8250df"/><g fill="#fff"><rect x="6" y="6" width="9" height="9" rx="2"/><rect x="17" y="6" width="9" height="9" rx="2" opacity=".85"/><rect x="6" y="17" width="9" height="9" rx="2" opacity=".85"/><rect x="17" y="17" width="9" height="9" rx="2"/></g></svg><span class="word">Grout</span><span class="tagline">LCNC release desk</span></span>
+  <span class="brand" onclick="location.hash='#/'" style="cursor:pointer" title="All releases"><img class="glogo" src="icon.png?v=2" width="30" height="30" alt="" style="border-radius:8px;object-fit:cover"><span class="word">Grout</span><span class="tagline">LCNC release desk</span></span>
   <span class="meta"><span id="date"></span><span class="mono" id="ver"></span><span id="busy"></span></span>
   <span class="sp"></span>
   <span id="conn" class="Label">connecting…</span>
-  <button class="btn btn-sm btn-invisible" id="keysBtn" title="Keyboard shortcuts (?)">?</button><button class="btn btn-sm" id="themeBtn" title="Light / dark (t)">Theme</button><button class="btn btn-sm" id="setBtn">Backend</button>
+  <button class="btn btn-sm" id="holdBtn" title="Pause every merge and Releasy start (incident)">Hold deploys</button><button class="btn btn-sm btn-invisible" id="keysBtn" title="Keyboard shortcuts (?)">?</button><button class="btn btn-sm" id="themeBtn" title="Light / dark (t)">Theme</button><button class="btn btn-sm" id="setBtn">Backend</button>
 </div></header>
 
 <main class="wrap">
@@ -199,39 +262,53 @@ kbd { font-family: var(--mono); font-size: 11px; padding: 2px 6px; border: 1px s
     </div>
   </section>
 
+  <div id="holdBar" hidden></div>
+  <div id="home" hidden></div>
   <div id="app" hidden>
+    <div class="crumb" id="crumb"></div>
     <section class="hero">
       <div class="hero-top">
         <div><div class="eyebrow" id="heroRun">Release</div><div class="bigver" id="heroVer">—</div><div class="hero-sub" id="heroSub"></div></div>
         <div class="tiles" id="tiles"></div>
       </div>
-      <div class="steps" id="steps"></div>
+      <div class="cl-wrap" data-colbox="steps"><div class="cl-row cl-head" onclick="toggleCol('steps')"><span>Steps</span><span class="sp"></span><button class="colbtn" data-col="steps" title="Show / hide the steps"></button></div><div class="steps cl-b" id="steps"></div></div>
     </section>
     <section class="Box mbox" id="now"></section>
     <div class="grid">
       <section class="Box">
-        <div class="Box-header"><span class="tabsel" id="filter"></span><span class="sp"></span><span class="muted" id="counts" style="font-size:13px"></span></div>
-        <div id="prs"></div>
-        <form class="add" id="addForm" hidden><input id="addUrl" type="url" placeholder="Add a PR by URL" required><button class="btn">Add</button></form>
+        <div class="Box-header"><span class="tabsel" id="filter"></span><span class="sp"></span><span class="muted" id="counts" style="font-size:13px"></span><button class="colbtn" data-col="prs" title="Show / hide the PRs"></button></div>
+        <div id="prs" class="cl-b" data-colbody="prs"></div>
+        <form class="add cl-b" data-colbody="prs" id="addForm" hidden><input id="addUrl" type="url" placeholder="Add a PR by URL" required><button class="btn">Add</button></form>
       </section>
       <section class="Box">
-        <nav class="unav" id="tabs"><button data-t="releases">Releases</button><button data-t="activity">Activity</button><button data-t="slack">Slack thread</button><button data-t="release">Release</button><button data-t="settings">Settings</button></nav>
-        <div class="pane" id="pane"></div>
+        <nav class="unav" id="tabs"><button data-t="releases">Releases</button><button data-t="activity">Activity</button><button data-t="slack">Slack thread</button><button data-t="release">Release</button><button data-t="health">Observability</button><button data-t="settings">Settings</button></nav>
+        <div class="pane cl-b" data-colbody="tabs" id="pane"></div>
       </section>
     </div>
+    <section class="Box trends" id="trends" hidden></section>
   </div>
 </main>
 
 <div class="toasts" id="toasts"></div>
 <canvas id="confetti" hidden></canvas>
 <dialog id="ask"><form method="dialog">
-  <div class="dh" id="askT"></div><div class="db" id="askB"></div>
+  <div class="dh" id="askT"></div><div class="db"><div id="askB"></div><input id="askIn" type="text" hidden style="margin-top:12px"></div>
   <div class="df"><button class="btn" value="no" formnovalidate>Cancel</button><button class="btn btn-primary" value="yes" id="askOk">OK</button></div>
+</form></dialog>
+<div id="tip" class="tip" hidden></div>
+<dialog id="calDlg"><form method="dialog">
+  <div class="dh" id="calT"></div>
+  <div class="db"><div class="calopts">
+    <label><input type="radio" name="calType" value="normal"><b>Normal release</b></label>
+    <label><input type="radio" name="calType" value="electron"><b>Electron release</b><span class="muted">Releasy builds the app; QA GTG and Go live steps are added</span></label>
+    <label><input type="radio" name="calType" value="skip"><b>No release</b><span class="muted">holiday or freeze; the window doesn't open</span></label>
+  </div><label for="calNote">Note</label><input id="calNote" type="text" maxlength="100" placeholder="e.g. SMS OTP, Diwali"></div>
+  <div class="df"><button class="btn" value="no" formnovalidate>Cancel</button><button class="btn btn-primary" value="yes">Save</button></div>
 </form></dialog>
 <dialog id="help"><form method="dialog">
   <div class="dh">Keyboard shortcuts</div>
   <div class="db"><div class="keys">
-    <kbd>1</kbd><span>Releases</span><kbd>2</kbd><span>Activity</span><kbd>3</kbd><span>Slack thread</span><kbd>4</kbd><span>Release</span><kbd>5</kbd><span>Settings</span>
+    <kbd>1</kbd><span>Releases</span><kbd>2</kbd><span>Activity</span><kbd>3</kbd><span>Slack thread</span><kbd>4</kbd><span>Release</span><kbd>5</kbd><span>Observability</span><kbd>6</kbd><span>Settings</span>
     <kbd>p</kbd><span>Pending PRs</span><kbd>m</kbd><span>Merged PRs</span><kbd>a</kbd><span>All PRs</span>
     <kbd>r</kbd><span>Refresh now</span><kbd>t</kbd><span>Light / dark</span><kbd>?</kbd><span>This list</span>
   </div></div>
@@ -255,7 +332,7 @@ const local = /^(127\.0\.0\.1|localhost)$/.test(location.hostname) && location.p
 let conf = { url: store.get("lrd.url", local ? location.origin : "http://127.0.0.1:8765"), token: store.get("lrd.token", "") };
 const hp = new URLSearchParams(location.hash.slice(1));
 if (hp.get("token")) { conf.token = hp.get("token"); store.set("lrd.token", conf.token); history.replaceState(null, "", location.pathname); }
-let S = null, sending = "", timer = null, filter = store.get("lrd.filter", "pending"), tab = store.get("lrd.tab", "activity");
+let LIVE = null, viewing = null, view = "home", S = null, sending = "", timer = null, filter = store.get("lrd.filter", "pending"), tab = store.get("lrd.tab", "activity");
 if (store.get("lrd.theme", "")) document.documentElement.dataset.theme = store.get("lrd.theme", "");
 
 // Octicons (MIT, github.com/primer/octicons)
@@ -290,7 +367,7 @@ const NOW = {
   fe_go: ["Waiting for the frontend deploy", "QA ops deploys the frontend. It moves on when they reply \"FE deployed\" in the thread."],
   app_download: ["Waiting for QA's GTG on the latest app", "Electron release: QA ops was asked in the Slack thread to test the latest app. When they reply GTG, Grout merges the bump PRs and the infra PR (deploys backend and services)."],
   go_live: ["QA ops is making the electron app live", "Sanity is done and QA ops was asked in the Slack thread. It moves on by itself when they reply \"live\" there."],
-  sanity: ["Sanity checks", "Each PR owner got a personal link by DM: they check their change on prod and tap ✅ there (or report a problem)."],
+  sanity: ["Sanity checks", "Grout posted one roll-call in the Slack thread. Each owner checks their change on prod and reacts ✅ on it (or replies with the problem)."],
   done: ["{version} is out", "Release finished."],
   failed: ["Releasy failed", "Check the Jenkins build, fix the cause, then go back and start it again."],
   skipped: ["No release today", "Nothing runs today."],
@@ -298,8 +375,17 @@ const NOW = {
 const MINOR = new Set(["skip_today", "close_window", "finish_sanity", "unskip", "nudge_all", "sync"]);
 const ASK = { approve_merge: "Merge all Ready PRs now?", start_release: "Start ReleasyAutomation for production?", approve_deploy: "Merge the bump and infra PRs? This deploys backend and services.",
   reload: "Re-read the thread (late PRs included) and merge every Ready PR?", skip_today: "Mark today as no release?", finish_sanity: "Close the release with sanity still pending?",
-  nudge_all: "Post one Slack reply tagging every blocked owner?", qa_gtg: "Only if QA gave GTG somewhere other than the thread. Grout then merges the bump PRs and the infra PR, which deploys backend and services.", went_live: "Only if QA confirmed somewhere other than the thread: mark the electron app as live. This closes the release.", new_release: "Opens a release window now. PRs posted in the 3 PM queue thread from this moment on are picked up (and any you add here). Close the window when the list is ready.", sanity_nudge: "Send each owner who hasn't confirmed a Slack DM with their personal mark-done link? Nothing is posted in the thread.", close_window: "Close the window now and freeze the list?" };
+  nudge_all: "Post one Slack reply tagging every blocked owner?", qa_gtg: "Only if QA gave GTG somewhere other than the thread. Grout then merges the bump PRs and the infra PR, which deploys backend and services.", went_live: "Only if QA confirmed somewhere other than the thread: mark the electron app as live. This closes the release.", new_release: "Opens a release window now. PRs posted in the 3 PM queue thread from this moment on are picked up (and any you add here). Close the window when the list is ready.", sanity_nudge: "Post one reply in the Slack thread tagging only the owners who haven't confirmed?", close_window: "Close the window now and freeze the list?" };
 
+// ---- collapsible sections (remembered per browser)
+const COL = (() => { try { return JSON.parse(store.get("lrd.col", "{}")) || {}; } catch { return {}; } })();
+const isCol = (k) => !!COL[k];
+function toggleCol(k) { COL[k] = !COL[k]; store.set("lrd.col", JSON.stringify(COL)); draw(); }
+function applyCols() {
+  document.querySelectorAll("[data-col]").forEach((b) => { b.classList.toggle("shut", isCol(b.dataset.col)); b.onclick = (e) => { e.stopPropagation(); toggleCol(b.dataset.col); }; });
+  document.querySelectorAll("[data-colbody]").forEach((el) => el.classList.toggle("hidden-col", isCol(el.dataset.colbody)));
+  document.querySelectorAll("[data-colbox]").forEach((w) => w.querySelector(".cl-b").classList.toggle("hidden-col", isCol(w.dataset.colbox)));
+}
 // ---- interaction helpers
 function tickUpdated() {
   if (!S) return;
@@ -308,18 +394,20 @@ function tickUpdated() {
 }
 setInterval(tickUpdated, 1000);
 let prev = null, expanded = new Set(), passedOpen = false, flashUntil = {};
-const MEME = "https://bhutianimukul.github.io/lcnc-release-dashboard/grout.png";
+const MEME = "grout.png";  // served next to this page
 function toast(msg, kind = "", icon = kind === "bad" ? "x" : kind === "ok" ? "check" : "dot") {
   const el = document.createElement("div"); el.className = "toast " + kind; el.innerHTML = ic(icon, 16) + `<span>${msg}</span>`;
   const bye = () => { el.classList.add("out"); setTimeout(() => el.remove(), 200); };
   el.onclick = bye; $("toasts").appendChild(el); setTimeout(bye, kind === "bad" ? 9000 : 5000);
   while ($("toasts").children.length > 5) $("toasts").firstChild.remove();
 }
-function askBox(title, text, ok) {
+function askBox(title, text, ok, input) {  // input: placeholder -> resolves to the typed text (or null)
   return new Promise((res) => {
     $("askT").textContent = title; $("askB").textContent = text; $("askOk").textContent = ok || "OK";
-    $("ask").returnValue = ""; $("ask").showModal(); $("askOk").focus();
-    $("ask").addEventListener("close", () => res($("ask").returnValue === "yes"), { once: true });
+    $("askIn").hidden = !input; $("askIn").value = ""; $("askIn").placeholder = input || "";
+    $("askOk").className = "btn " + (/hold/i.test(ok || "") ? "btn-danger" : "btn-primary");
+    $("ask").returnValue = ""; $("ask").showModal(); (input ? $("askIn") : $("askOk")).focus();
+    $("ask").addEventListener("close", () => { const y = $("ask").returnValue === "yes"; res(input ? (y ? $("askIn").value.trim() || "no reason given" : null) : y); }, { once: true });
   });
 }
 function notify(title, body) {
@@ -377,23 +465,64 @@ async function pair() {  // the backend hands its token only to this page's orig
 async function poll() {
   try {
     if (!conf.token) await pair();
-    try { S = await api("/api/state"); } catch (e) { if (!/wrong token/.test(e.message)) throw e; await pair(); S = await api("/api/state"); }
+    try { LIVE = await api("/api/state"); } catch (e) { if (!/wrong token/.test(e.message)) throw e; await pair(); LIVE = await api("/api/state"); }
     sending = ""; conn(true);
-    try { diff(prev, S); } catch (e) { console.error(e); }
-    prev = S;
+    try { diff(prev, LIVE); } catch (e) { console.error(e); }
+    prev = LIVE;
   } catch (e) { return conn(false, e.message); }
-  try { render(); } catch (e) { console.error(e); $("busy").textContent = "display error: " + e.message; }  // a page bug isn't "offline"
+  draw();
 }
+// Pages: #/ = all releases, #/r/current = the live release, #/r/<date or date-runN> = a past one (read-only).
+async function route() {
+  const m = location.hash.match(/^#\/r\/([\w-]+)/);
+  view = m ? "release" : "home"; viewing = null;
+  if (m && m[1] !== "current" && LIVE) {
+    const cur = (LIVE.grout_releases || []).find((r) => r.current);
+    if (!cur || cur.id !== m[1]) {
+      try { viewing = await api("/api/release?id=" + encodeURIComponent(m[1])); } catch { toast("That release isn't there", "bad"); location.hash = "#/"; return; }
+    }
+  }
+  draw(); window.scrollTo({ top: 0 });
+}
+function drawHold() {
+  const h = LIVE.hold || {};
+  $("holdBtn").className = "btn btn-sm" + (h.on ? " on" : ""); $("holdBtn").textContent = h.on ? "On hold" : "Hold deploys";
+  $("holdBar").hidden = !h.on;
+  $("holdBar").innerHTML = h.on ? `<div class="holdbar">${ic("slash", 16, "fg-danger")}<div><b>Deploys on hold</b> · ${esc(h.reason || "no reason given")}
+      <span class="muted">· since ${fmtT(h.at)}${h.by && h.by !== "dashboard" ? " · by " + esc(h.by) : ""}</span>
+      <div class="muted" style="font-size:12px">No merges, no Releasy start, no deploy-PR merges until released. Reading Slack and GitHub carries on.</div></div>
+      <span class="sp"></span><button class="btn btn-sm" id="releaseHold">Release hold</button></div>` : "";
+  if ($("releaseHold")) $("releaseHold").onclick = toggleHold;
+}
+async function toggleHold() {
+  const on = !(LIVE.hold || {}).on;
+  if (on) {
+    const reason = await askBox("Hold all deploys?", "Pauses every merge, the Releasy start and the deploy-PR merges, automatic or clicked, until you release it.", "Hold deploys", "Reason, e.g. Cloudflare outage, P1 open");
+    if (reason === null) return;
+    return act({ action: "hold", on: true, reason }, null, "Holding deploys");
+  }
+  if (await askBox("Release the hold?", "Merges and Releasy can run again. Anything already approved continues right away.", "Release hold")) act({ action: "hold", on: false }, null, "Releasing the hold");
+}
+function draw() {
+  if (!LIVE) return;
+  drawHold();
+  const home = view === "home";
+  $("home").hidden = !home; $("app").hidden = home;
+  S = home ? LIVE : (viewing || LIVE);
+  try { home ? renderHome() : render(); applyCols(); } catch (e) { console.error(e); $("busy").textContent = "display error: " + e.message; }  // a page bug isn't "offline"
+}
+window.addEventListener("hashchange", route);
 function loop(ms) { clearTimeout(timer); timer = setTimeout(async () => { await poll(); loop(4000); }, ms); }
 async function act(body, ask, label) {
-  if (sending || (S && (S.busy || S.queued))) return;  // one action at a time
+  if (S && S.readonly) return toast("This is a past release: read-only");
+  if (!["hold", "calendar_set"].includes(body.action) && (sending || (S && (S.busy || S.queued)))) return;  // one action at a time (hold always goes through)
   if (ask && !(await askBox(label && label !== "Sending" ? label.replace(/…$/, "") : "Are you sure?", ask, label && label.length < 28 ? label : "Yes, go"))) return;
-  sending = label || "Sending"; if (S) render();
+  sending = label || "Sending"; draw();
   try { await api("/api/action", body); toast(`${esc(label || "Sent")}…`); [300, 1500, 3000].forEach((t) => setTimeout(poll, t)); }
-  catch (e) { sending = ""; toast("Didn't go through: " + esc(e.message), "bad"); if (S) render(); }
+  catch (e) { sending = ""; toast("Didn't go through: " + esc(e.message), "bad"); draw(); }
 }
 function conn(ok, msg) {
-  $("setup").hidden = ok; $("app").hidden = !ok;
+  $("setup").hidden = ok; if (!ok) { $("app").hidden = true; $("home").hidden = true; }
   $("stepLna").hidden = location.protocol !== "https:";
   if (!ok) $("whyOff").textContent = /pairing refused/.test(msg || "") ? "Your backend doesn't accept this page's address. Add it to \"origins\" in ~/.lcnc-release/config.json."
     : location.protocol === "https:" ? "Can't reach the backend on this Mac. Do step 1 if you haven't, and allow Chrome's prompt." : "Can't reach the backend. Do step 1.";
@@ -413,8 +542,96 @@ function status(p) {
   return p.bucket === "ready" ? ["Ready", "open", "pr", "fg-success"] : ["Blocked", "closed", "pr", "fg-danger"];
 }
 
+const dayKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const dayLong = (k) => new Date(k + "T00:00").toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" });
+function calHtml(L) {  // this month and next, weekdays only; past days are read-only
+  const cal = L.calendar || {}, today = L.date, base = new Date(today + "T00:00");
+  return [0, 1].map((m) => {
+    const first = new Date(base.getFullYear(), base.getMonth() + m, 1), lead = (first.getDay() + 6) % 7, cells = [];
+    for (let k = 0; k < (lead < 5 ? lead : 0); k++) cells.push("<span></span>");
+    for (const d = new Date(first); d.getMonth() === first.getMonth(); d.setDate(d.getDate() + 1)) {
+      if (d.getDay() === 0 || d.getDay() === 6) continue;
+      const k = dayKey(d), c = cal[k] || {};
+      cells.push(`<button class="cd ${c.type || ""}${k === today ? " today" : ""}" data-day="${k}"${k < today ? " disabled" : ""} title="${esc(c.note || "")}">
+        <span class="n">${d.getDate()}</span>${c.type ? `<span class="tag">${c.type === "electron" ? "electron" : "no release"}</span>` : ""}${c.note ? `<span class="nt">${esc(c.note)}</span>` : ""}</button>`);
+    }
+    return `<div><div class="calh">${first.toLocaleDateString([], { month: "long", year: "numeric" })}</div>
+      <div class="calg">${["Mon", "Tue", "Wed", "Thu", "Fri"].map((x) => `<span class="dow">${x}</span>`).join("")}${cells.join("")}</div></div>`;
+  }).join("");
+}
+function editDay(day) {
+  const c = (LIVE.calendar || {})[day] || {}, D = $("calDlg");
+  $("calT").textContent = new Date(day + "T00:00").toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" });
+  D.querySelector(`input[value="${c.type || "normal"}"]`).checked = true;
+  $("calNote").value = c.note || ""; D.returnValue = ""; D.showModal();
+  D.addEventListener("close", () => {
+    if (D.returnValue !== "yes") return;
+    act({ action: "calendar_set", date: day, type: D.querySelector("input[name=calType]:checked").value, note: $("calNote").value.trim() }, null, "Saving the calendar");
+  }, { once: true });
+}
+
+const hm = (m) => m == null ? "—" : m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} m` : `${m} m`;
+function insightsHtml(I) {  // retros: where release time goes, why PRs miss, who's slow on sanity
+  if (!I || !I.n) return "";
+  const mx = Math.max(1, ...I.steps.map((x) => x.minutes));
+  const bars = I.steps.map((x) => `<div class="ibar"><span>${esc(x.label)}</span><span class="track"><span style="width:${Math.round(100 * x.minutes / mx)}%"></span></span><b>${hm(x.minutes)}</b></div>`).join("");
+  const li = (rows, f) => rows.length ? rows.map(f).join("") : '<div class="muted">None yet</div>';
+  return `<div class="sec">Insights <span class="muted" style="font-weight:400">${I.n} release${I.n === 1 ? "" : "s"} · median ${hm(I.median_minutes)} from window close to done</span></div>
+    <div class="ins"><div><div class="calh">Time per step (median)</div>${bars}</div>
+      <div><div class="calh">Why PRs missed a release</div>${li(I.missed, ([w, n]) => `<div class="irow"><span>${esc(w)}</span><b>${n}</b></div>`)}
+        <div class="calh" style="margin-top:14px">Sanity, slowest owners (median)</div>${li(I.sanity, ([w, m, n]) => `<div class="irow"><span>${esc(w)}</span><b>${hm(m)}</b></div>`)}</div>
+      <div><div class="calh">Recent releases</div>${li(I.releases.slice().reverse(), (r) => `<div class="irow"><a href="#/r/${esc(r.id)}" class="mono">${esc(r.version || "—")}</a>
+          <span class="muted">${esc(r.date.slice(5))} · ${r.prs} PRs</span>${r.health ? `<span class="hdot ${r.health}" title="health: ${r.health}"></span>` : ""}<b>${hm(r.minutes)}</b></div>`)}</div></div>`;
+}
+function renderHome() {
+  const L = LIVE, st = L.stage, rows = L.sanity_rows || [], allP = Object.values(L.prs || {}), merged = allP.filter(isMerged).length;
+  const ids = L.stages.map((x) => x.id), i = Math.max(0, ids.indexOf(st)), label = st === "failed" ? "Releasy failed" : st === "skipped" ? "No release today" : (L.stages[i] || {}).label || st;
+  const start = (L.actions || []).find((a) => a.id === "new_release"), live = (L.jenkins_builds || []).filter((b) => b.building);
+  const past = (L.grout_releases || []).filter((r) => !r.current), doneN = rows.filter((r) => r.done_at).length;
+  const pill = (stg, lab) => `<span class="State State--${stg === "done" ? "merged" : stg === "failed" ? "closed" : stg === "skipped" || stg === "waiting" ? "neutral" : "attention"}" style="height:22px">${ic(stg === "done" ? "merge" : stg === "failed" ? "x" : "clock", 12)}${esc(lab)}</span>`;
+  const idle = st === "waiting" && !allP.length;
+  document.title = "Releases · Grout";
+  tickUpdated();
+  $("home").innerHTML = `
+    <section class="hero"><div class="hero-top">
+      <div><div class="eyebrow">LCNC release desk</div><div class="bigver" style="font-family:inherit;letter-spacing:-.5px">Releases</div>
+        <div class="hero-sub muted">${new Date(L.date + "T00:00").toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" })} · window ${esc(L.settings.open)}–${esc(L.settings.close)} IST</div></div>
+      <div class="home-cta">${start ? `<button class="btn btn-primary btn-lg" id="startRel">${ic("rocket", 16)} ${esc(start.label)}</button>
+          <span class="hint">${st === "waiting" ? "Opens today's window now" : "Starts a fresh release; this one stays in history"}</span>`
+        : `<a class="btn btn-primary btn-lg" href="#/r/current">Open the running release →</a><span class="hint">A release is in progress</span>`}</div>
+    </div></section>
+    <div class="sec">Current</div>
+    <a class="relcard" href="#/r/current"><div class="top">
+        <span class="v">${esc(L.version || "—")}</span>${pill(st, label)}${(L.electron || (L.plan || {}).electron) ? '<span class="Label">electron</span>' : ""}
+        ${L.run > 1 ? `<span class="muted">release #${L.run} today</span>` : ""}<span class="go">Open →</span></div>
+      <div class="meta">${idle ? `<span>No release yet today. The window opens at <b>${esc(L.settings.open)}</b>, or press Start release.</span>` : `
+        <span>Step <b>${i + 1}</b> of ${ids.length}</span><span>PRs <b>${merged}/${allP.length}</b> merged</span>
+        ${(L.releasy || {}).build ? `<span>Releasy <b>#${esc(L.releasy.build)}</b> ${esc(((L.releasy.result || (L.releasy.building ? "running" : "queued")) + "").toLowerCase())}</span>` : ""}
+        ${rows.length ? `<span>Sanity <b>${doneN}/${rows.length}</b></span>` : ""}`}</div></a>
+    <div class="sec">Calendar <span class="muted" style="font-weight:400">${(() => {
+        const cal = L.calendar || {}, nx = Object.keys(cal).filter((k) => k >= L.date && cal[k].type === "electron").sort()[0];
+        return nx ? `Next electron release: <b>${esc(dayLong(nx))}</b>${cal[nx].note ? " · " + esc(cal[nx].note) : ""}` : "No electron release marked";
+      })()} · click a day to mark it</span></div>
+    <div class="cal">${calHtml(L)}</div>
+    <div class="sec">Running in Jenkins <span class="Counter">${live.length}</span></div>
+    <div class="list">${L.jenkins_error ? `<div class="li2 fg-attention">Jenkins unreachable (VPN?)</div>` : live.length ? live.map((b) => `<a class="li2" href="${esc(b.url || "")}" target="_blank" rel="noopener">
+        ${ic("rocket", 16, "fg-attention")}<b class="mono" style="font-size:14px">#${esc(b.number)}</b><b>${esc(b.version || "?")}</b><span class="Label ${b.env === "production" ? "Label--attention" : ""}">${esc(b.env || "?")}</span>
+        <span class="muted">round ${esc(b.round || "?")}${b.electron ? " · electron" : ""}</span><span class="sp"></span><span class="fg-attention">running ${ago(b.started)}</span></a>`).join("")
+      : '<div class="li2 muted">No ReleasyAutomation build running</div>'}</div>
+    ${insightsHtml(L.insights)}
+    <div class="sec">Past releases</div>
+    <div class="list">${past.length ? past.map((r) => `<a class="li2" href="#/r/${esc(r.id)}">
+        <span class="mono" style="font-size:14px;font-weight:700;min-width:64px">${esc(r.version || "—")}</span>${pill(r.stage, r.label)}
+        <span class="muted">${esc(new Date(r.date + "T00:00").toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" }))}${r.run > 1 ? " · #" + r.run : ""} · ${r.prs} PRs${r.releasy ? " · Releasy #" + esc(r.releasy) : ""}</span>
+        <span class="sp"></span><span class="muted">→</span></a>`).join("") : '<div class="li2 muted">None yet. Earlier releases show here once Grout has run them.</div>'}</div>`;
+  $("home").querySelectorAll(".cd:not(:disabled)").forEach((b) => { b.onclick = () => editDay(b.dataset.day); });
+  if ($("startRel")) $("startRel").onclick = async () => { await act({ action: "new_release" }, ASK.new_release, start.label); location.hash = "#/r/current"; };
+}
+
 function render() {
   const st = S.stage, ids = S.stages.map((x) => x.id), i = ids.indexOf(st), failAt = ids.indexOf("releasy_running");
+  $("crumb").innerHTML = `<a href="#/">← All releases</a><span class="muted">/ ${esc(S.version || S.date)}${S.run > 1 ? " · #" + S.run : ""}</span>
+    ${S.readonly ? `<span class="Label ro">read-only · ${esc(new Date(S.date + "T00:00").toLocaleDateString([], { day: "numeric", month: "short" }))}</span>` : ""}`;
   $("date").textContent = new Date(S.date + "T00:00").toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" });
   $("ver").textContent = "";
   tickUpdated();
@@ -467,16 +684,16 @@ function render() {
   const work = S.busy ? S.busy : S.queued || sending ? (sending || "Starting") : "", lock = work ? "disabled" : "";
   const tone = st === "done" ? ["done", "merge"] : st === "failed" || bad.length ? ["danger", "x"] : st === "skipped" ? ["neutral", "slash"]
     : ["window_closed", "ready_to_release", "release_done"].includes(st) ? ["success", "check"] : ["attention", "clock"];
-  const sanity = rows.length ? `<div class="Box-row san"><div style="display:flex;gap:8px;align-items:baseline"><b>${doneN} of ${rows.length} confirmed</b>
-      <span class="muted" style="font-size:12px">owners tap ✅ on their personal link (sent by DM); a ✅ in Slack still counts</span></div>
+  const sanity = rows.length ? `<div class="Box-row san" data-colbody="now"><div class="cl-head" data-headcol="sanity" style="display:flex;gap:8px;align-items:center"><b>${doneN} of ${rows.length} confirmed</b>
+      <span class="muted" style="font-size:12px">owners react ✅ on Grout's roll-call in the Slack thread (or reply ✅); read every 3 min</span></div>
       <div class="progress"><span style="width:${rows.length ? Math.round(100 * doneN / rows.length) : 0}%"></span></div>
       ${rows.map((r) => `<div class="sr ${flashUntil["s:" + r.name] > Date.now() ? "flash" : ""}"><span class="who">${r.done_at ? ic("check", 16, "fg-success") : r.problem ? ic("x", 16, "fg-danger") : ic("dot", 16, "fg-attention")} ${esc(r.name)}</span>
         <span class="prs">${r.prs.map((p) => `<a class="mono" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.repo)}#${esc(p.number)}</a>`).join(", ")}
           ${r.problem && !r.done_at ? `<div class="fg-danger" style="font-size:12px;margin-top:2px">Problem reported: ${esc(r.problem.slice(0, 160))}</div>` : ""}</span>
         <span>${r.done_at ? `<span class="fg-success">${fmtT(r.done_at)}</span> <span class="muted">${esc(r.via || "")}</span>`
           : st === "sanity" ? `${r.link ? `<button class="btn btn-sm btn-invisible" data-copylink="${esc(r.link)}" title="Their personal mark-done link">Copy link</button>` : ""}<button class="btn btn-sm" data-san="${esc(r.name)}" ${lock}>Mark done</button>` : '<span class="muted">not confirmed</span>'}</span></div>`).join("")}</div>` : "";
-  $("now").innerHTML = `<div class="Box-row head"><span class="mic ${tone[0]}">${ic(tone[1], 16)}</span>
-      <div style="min-width:0"><h3>${esc(fill(ttl))}</h3><p>${esc(fill(txt))}</p></div></div>
+  $("now").innerHTML = `<div class="Box-row head cl-head" data-headcol="now"><span class="mic ${tone[0]}">${ic(tone[1], 16)}</span>
+      <div style="min-width:0;flex:1"><h3>${esc(fill(ttl))}</h3><p>${esc(fill(txt))}</p></div><button class="colbtn" data-col="now" title="Show / hide details"></button></div>
     ${work ? `<div class="Box-row working"><span class="spin"></span>Working on it: ${esc(work)}…</div>` : ""}
     ${bad.map((c) => `<div class="Box-row crow">${ic("x", 16, "fg-danger")}<div><span class="nm">${esc(c.name)}</span> <span class="dt">— ${esc(c.detail)}</span></div></div>`).join("")}
     ${good.length ? `<div class="Box-row"><details id="passed" ${passedOpen ? "open" : ""}><summary>${ic("check", 16, "fg-success")} ${good.length} check${good.length > 1 ? "s" : ""} passed</summary>
@@ -491,6 +708,9 @@ function render() {
       <span class="sp"></span>${acts.filter((a) => MINOR.has(a.id)).map((a) => `<button class="btn btn-invisible btn-sm" data-act="${esc(a.id)}" title="${esc(a.hint || "")}" ${lock}>${esc(a.label)}</button>`).join("")}
     </div>`;
   if ($("party")) $("party").onclick = confetti;
+  $("now").querySelectorAll("[data-headcol]").forEach((h) => h.onclick = (e) => { if (!e.target.closest("a, button")) toggleCol(h.dataset.headcol); });
+  if (isCol("now")) $("now").querySelectorAll(".Box-row:not(.head):not(.foot)").forEach((r) => r.classList.add("hidden-col"));
+  const sanTable = $("now").querySelector(".san"); if (sanTable && isCol("sanity")) sanTable.querySelectorAll(".sr, .progress").forEach((x) => x.classList.add("hidden-col"));
   if ($("passed")) $("passed").ontoggle = () => { passedOpen = $("passed").open; };
   $("now").querySelectorAll("[data-act]").forEach((b) => b.onclick = () => act({ action: b.dataset.act }, ASK[b.dataset.act], b.textContent));
   $("now").querySelectorAll("[data-elec]").forEach((b) => b.onclick = () => (b.dataset.elec === "1") === !!S.electron ? null
@@ -551,17 +771,21 @@ function render() {
 
   // tabs
   const running = (S.jenkins_builds || []).filter((b) => b.building).length + (["waiting", "done", "skipped"].includes(st) ? 0 : 1);
+  const hv = ((S.health || {}).verdict || {}).level;
   const counts = { releases: running, activity: (S.events || []).length, slack: (S.thread || []).length };
   $("tabs").querySelectorAll("button").forEach((b) => {
     const t = b.dataset.t; b.className = t === tab ? "on" : "";
-    b.innerHTML = { releases: "Releases", activity: "Activity", slack: "Slack", release: "Release", settings: "Settings" }[t] + (counts[t] ? ` <span class="Counter">${counts[t]}</span>` : "");
-    b.onclick = () => { tab = t; store.set("lrd.tab", tab); render(); };
+    b.innerHTML = { releases: "Releases", activity: "Activity", slack: "Slack", release: "Release", health: "Observability", settings: "Settings" }[t] + (counts[t] ? ` <span class="Counter">${counts[t]}</span>` : "") + (t === "health" && hv ? ` <span class="hdot ${hv}"></span>` : "");
+    b.title = t === tab ? "Click again to hide / show" : "";
+    b.onclick = () => { if (t === tab) return toggleCol("tabs"); tab = t; store.set("lrd.tab", tab); COL.tabs = false; store.set("lrd.col", JSON.stringify(COL)); draw(); };
   });
   $("pane").innerHTML = PANES[tab]();
+  renderTrends();
   $("pane").querySelectorAll("[data-set]").forEach((x) => x.onchange = async () => {
     if (x.checked && !(await askBox("Turn this on?", "It acts on its own, without asking first.", "Turn on"))) { x.checked = false; return; }
     act({ action: "setting", key: x.dataset.set, value: x.checked }, null, x.checked ? "Turning on" : "Turning off");
   });
+  if ($("copyNotes")) $("copyNotes").onclick = async () => { try { await navigator.clipboard.writeText(S.notes); toast("Release notes copied", "ok"); } catch { toast("Select the notes and copy them by hand", "bad"); } };
   if ($("copyAdd2")) $("copyAdd2").onclick = async () => { try { await navigator.clipboard.writeText(S.add_link); toast("Add-PR link copied", "ok"); } catch { prompt("Copy this link:", S.add_link); } };
   if ($("notifyBtn")) $("notifyBtn").onclick = async () => {
     if (store.get("lrd.notify", "") === "on") { store.set("lrd.notify", "off"); toast("Desktop notifications off"); return render(); }
@@ -581,6 +805,86 @@ const linkify = (t) => esc(t).replace(/&lt;[@!](?:subteam\^)?[A-Z0-9]+\|?([^&]*?
   .replace(/&lt;(https?:\/\/[^|&]+?)(?:\|([^&]*?))?&gt;|(https?:\/\/[^\s<>&]+)/g, (m, u1, lb, u2) => { const u = u1 || u2;
     return `<a href="${u}" target="_blank" rel="noopener">${lb || u.replace(/^https:\/\/github\.com\/browserstack\//, "").replace("/pull/", "#")}</a>`; });
 const ago = (iso) => { if (!iso) return ""; const m = Math.round((Date.now() - new Date(iso)) / 60000); return m < 60 ? m + "m" : Math.floor(m / 60) + "h " + (m % 60) + "m"; };
+// "a of n" failure rows for APIs / desktop actions that failed in either hour; quiet ones are counted, not listed
+function failTable(title, rows, what) {
+  if (!rows) return "";
+  const bad = rows.filter((r) => r.before.failed || r.after.failed), f = (x) => `${x.failed} of ${x.n}`;
+  return `<div class="grp">${title} <span class="muted" style="font-weight:400">failed, hour before → after</span></div>`
+    + bad.slice(0, 12).map((r) => `<div class="kv"><span style="color:var(--fg)">${esc(r.name)}${r.after.c5xx ? ` <span class="Label Label--danger">${r.after.c5xx} 5xx</span>` : ""}</span>
+        <span><span class="muted">${f(r.before)}</span> → <b>${f(r.after)}</b></span></div>`).join("")
+    + `<div class="kv"><span class="muted">${bad.length ? `${rows.length - bad.length} other ${what} had no failures` : `No failures in ${rows.length} ${what}`}</span></div>`;
+}
+
+// Trend per feature: small multiples, one series each, 5-min steps, a dashed line at the deploy
+let trendMetric = store.get("lrd.trend", "failed"), trendQ = "", trendSig = "";
+const TM = { failed: ["Failures", (p) => p[2], "bar"], p90: ["p90 latency", (p) => p[3] == null ? null : p[3] / 1000, "line"], n: ["Calls / runs", (p) => p[1], "line"] };
+function renderTrends() {
+  const box = $("trends"), H = S.health || {}, T = H.trends, t0 = (S.stage_at || {}).fe_go;
+  box.hidden = tab !== "health" || !T || !T.length || !t0;
+  if (box.hidden) return;
+  if (!box.dataset.built) {
+    box.dataset.built = 1;
+    box.innerHTML = `<div class="Box-header" style="flex-wrap:wrap;gap:10px"><b>Trend per feature</b>
+        <span class="muted" style="font-size:12px">5-min steps · 2 h before the deploy → 1 h after · biggest rise after the deploy first</span><span class="sp"></span>
+        <span class="tabsel" id="tMetric">${Object.entries(TM).map(([k, m]) => `<button data-m="${k}">${m[0]}</button>`).join("")}</span>
+        <input id="tQ" type="search" placeholder="Find a feature" style="width:180px"></div><div class="tgrid" id="tGrid"></div>`;
+    $("tMetric").onclick = (e) => { const m = e.target.dataset.m; if (m) { trendMetric = m; store.set("lrd.trend", m); renderTrends(); } };
+    $("tQ").oninput = (e) => { trendQ = e.target.value.trim().toLowerCase(); renderTrends(); };
+  }
+  $("tMetric").querySelectorAll("button").forEach((b) => b.className = b.dataset.m === trendMetric ? "on" : "");
+  const sig = [H.checked_at, trendMetric, trendQ, S.id || "live"].join("|");
+  if (sig === trendSig) return;
+  trendSig = sig;
+  const [, val, kind] = TM[trendMetric], T0 = new Date(t0).getTime();
+  const lo = Math.min(...T.flatMap((f) => f.pts.map((p) => p[0]))), hi = Math.max(...T.flatMap((f) => f.pts.map((p) => p[0])));
+  const series = (f) => { const at = new Map(f.pts.map((p) => [p[0], p])); const out = [];
+    for (let b = lo; b <= hi; b += 5) { const p = at.get(b); out.push([b, p ? val(p) : (trendMetric === "p90" ? null : 0), p]); } return out; };
+  const mean = (xs) => { xs = xs.filter((x) => x != null); return xs.length ? xs.reduce((a, c) => a + c, 0) / xs.length : 0; };
+  let list = T.filter((f) => !trendQ || f.name.toLowerCase().includes(trendQ)).map((f) => {
+    const sr = series(f), after = mean(sr.filter((x) => x[0] >= 0).map((x) => x[1])), before = mean(sr.filter((x) => x[0] < 0).map((x) => x[1]));
+    return { f, sr, after, before, rise: before ? (after - before) / before : after ? 9 : 0 };
+  }).filter((x) => trendMetric === "failed" ? x.f.failed || x.f.kind === "run" : trendMetric !== "p90" || x.sr.some((y) => y[1]));
+  list.sort((a, b) => (b.f.kind === "run") - (a.f.kind === "run") || b.rise - a.rise || b.f.total - a.f.total);
+  const W = 300, Hh = 96, L = 34, R = 6, Tp = 14, B = 16, xs = (b) => L + (b - lo) / Math.max(5, hi - lo + 5) * (W - L - R);
+  const sum = (sr, a, b) => sr.filter((x) => x[0] >= a && x[0] < b).reduce((t, x) => t + (x[1] || 0), 0);
+  const summary = (sr, before, after) => trendMetric === "failed"  // counts: totals per hour; latency: the average
+    ? `${sum(sr, -60, 0)} → <b>${sum(sr, 0, 60)}</b> failed, hour before → after`
+    : `${fmtV(before)} → <b>${fmtV(after)}</b> ${trendMetric === "p90" ? "avg p90" : "per 5 min"}`;
+  const fmtV = (v) => v == null ? "—" : trendMetric === "p90" ? v.toFixed(2) + " s" : Math.round(v).toLocaleString();
+  $("tGrid").innerHTML = list.slice(0, 60).map(({ f, sr, after, before }, i) => {
+    const mx = Math.max(trendMetric === "p90" ? 0.5 : 1, ...sr.map((x) => x[1] || 0)), ys = (v) => Tp + (1 - v / mx) * (Hh - Tp - B), bw = Math.max(2, (W - L - R) / sr.length - 2);
+    const marks = kind === "bar"
+      ? sr.filter((x) => x[1]).map((x) => `<rect x="${xs(x[0]) + 1}" y="${ys(x[1])}" width="${bw}" height="${Math.max(1, ys(0) - ys(x[1]))}" rx="1.5" class="tm"/>`).join("")
+      : `<path class="tl" d="${sr.map((x, k) => x[1] == null ? "" : `${k && sr[k - 1][1] != null ? "L" : "M"}${xs(x[0]) + bw / 2},${ys(x[1])}`).join("")}"/>`
+        + sr.filter((x, k) => x[1] != null && (sr[k - 1] || [])[1] == null && (sr[k + 1] || [])[1] == null)  // a lone step has no line to draw
+            .map((x) => `<circle class="tdot" cx="${xs(x[0]) + bw / 2}" cy="${ys(x[1])}" r="2.5"/>`).join("");
+    const tick = (b, lab) => `<text x="${xs(b) + bw / 2}" y="${Hh - 3}" text-anchor="middle">${lab}</text>`;
+    return `<figure class="tchart" data-i="${i}"><figcaption><b>${esc(f.name)}</b><span class="muted">${f.kind === "api" ? "API" : f.kind === "core" ? "desktop" : "cloud"}</span>
+        <span class="muted tsum">${summary(sr, before, after)}</span></figcaption>
+      <svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="${esc(f.name)} ${TM[trendMetric][0]}">
+        <line class="tg" x1="${L}" x2="${W - R}" y1="${ys(0)}" y2="${ys(0)}"/><line class="tg" x1="${L}" x2="${W - R}" y1="${ys(mx)}" y2="${ys(mx)}"/>
+        <text x="${L - 4}" y="${ys(mx) + 3}" text-anchor="end">${fmtV(mx)}</text><text x="${L - 4}" y="${ys(0) + 3}" text-anchor="end">0</text>
+        ${marks}<line class="tdep" x1="${xs(0)}" x2="${xs(0)}" y1="${Tp - 6}" y2="${Hh - B}"/><text class="tdl" x="${xs(0) + 3}" y="${Tp - 4}">deploy</text>
+        ${tick(lo, fmtT(new Date(T0 + lo * 60000).toISOString()))}${tick(hi, fmtT(new Date(T0 + hi * 60000).toISOString()))}
+        <line class="tx" x1="0" x2="0" y1="${Tp}" y2="${Hh - B}" visibility="hidden"/><rect class="thit" x="${L}" y="0" width="${W - L - R}" height="${Hh}"/></svg></figure>`;
+  }).join("") || '<div class="blank" style="border:0">No feature matches.</div>';
+  // hover: crosshair + one tooltip, nearest 5-min step
+  $("tGrid").querySelectorAll(".tchart").forEach((fig) => {
+    const { f, sr } = list[+fig.dataset.i], svg = fig.querySelector("svg"), cross = fig.querySelector(".tx");
+    svg.onmousemove = (e) => {
+      const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, k = Math.max(0, Math.min(sr.length - 1, Math.round((x - L) / ((W - L - R) / sr.length) - 0.5)));
+      const [b, , p] = sr[k], cx = xs(b) + bw0(sr) / 2;
+      cross.setAttribute("x1", cx); cross.setAttribute("x2", cx); cross.setAttribute("visibility", "visible");
+      const from = new Date(T0 + b * 60000).toISOString(), to = new Date(T0 + (b + 5) * 60000).toISOString();
+      $("tip").innerHTML = `<b>${esc(f.name)}</b><br>${fmtT(from)}–${fmtT(to)} ${b < 0 ? "(before deploy)" : "(after deploy)"}<br>`
+        + (p ? `${p[1].toLocaleString()} ${f.kind === "run" ? "runs" : "calls"} · <b>${p[2]} failed</b>${p[3] != null ? ` · p90 ${(p[3] / 1000).toFixed(2)} s` : ""}` : "no events");
+      $("tip").hidden = false; $("tip").style.left = Math.min(innerWidth - 240, e.clientX + 12) + "px"; $("tip").style.top = e.clientY + 14 + "px";
+    };
+    svg.onmouseleave = () => { cross.setAttribute("visibility", "hidden"); $("tip").hidden = true; };
+  });
+  function bw0(sr) { return Math.max(2, (W - L - R) / sr.length - 2); }
+}
+
 const PANES = {
   releases: () => {
     const jb = S.jenkins_builds || [], live = jb.filter((b) => b.building), recent = jb.filter((b) => !b.building).slice(0, 6), gr = S.grout_releases || [];
@@ -617,7 +921,42 @@ const PANES = {
       : /RELEASE AUTOMATION COMPLETED/.test(w) ? "Releasy's log has no completion line. The run may have failed or the log is cut; check the build." : esc(w)).filter(Boolean);
     (S.history || []).slice().reverse().forEach((h) => rows.push([`Earlier today · #${h.run}`, `<span class="mono">${esc(h.version || "—")}</span> ${h.stage === "done"
       ? `<span class="State State--merged" style="height:20px">${ic("merge", 12)}Done</span>` : `<span class="muted">${esc(h.stage)}</span>`}${h.releasy ? ` · Releasy #${esc(h.releasy)}` : ""} · ${h.prs} PRs`]));
-    return rows.map(([k, v]) => `<div class="kv"><span>${k}</span><span>${v}</span></div>`).join("") + notes.map((n) => `<div class="flash flash-warn">${ic("slash", 16, "fg-attention")} ${n}</div>`).join("");
+    return rows.map(([k, v]) => `<div class="kv"><span>${k}</span><span>${v}</span></div>`).join("") + notes.map((n) => `<div class="flash flash-warn">${ic("slash", 16, "fg-attention")} ${n}</div>`).join("")
+      + `<div class="grp">Release notes ${S.notes ? '<button class="btn btn-sm" id="copyNotes" style="margin-left:auto">Copy</button>' : ""}</div>`
+      + (S.notes ? `<pre class="notes" id="notesText">${esc(S.notes)}</pre>` : '<div class="kv"><span>Written from the merged PRs once they merge</span></div>');
+  },
+  health: () => {
+    const H = S.health || {}, v = H.verdict, U = H.usage, P = H.pods, t0 = (S.stage_at || {}).fe_go;
+    if (!t0) return `<div class="blank" style="border:0">The report starts when the backend is deployed and covers the hour after it,
+      against the hour before: P1/P2 alerts in Zenduty, cloud stability, API TAT and pod health.</div>`;
+    if (!v) return `<div class="blank" style="border:0">${H.error ? "Couldn't build the report: " + esc(H.error) : "Building the report (takes about a minute)…"}</div>`;
+    const lv = { green: ["fg-success", "Healthy"], yellow: ["fg-attention", "Look at this"], red: ["fg-danger", "Unhealthy"] }[v.level];
+    const stab = (x) => x.runs ? (100 * (1 - x.failures / x.runs)).toFixed(2) + "%" : "—", sec = (ms) => ms ? (ms / 1000).toFixed(2) + " s" : "—";
+    const cmp = (label, b, a, bad, hint) => `<div class="kv"><span>${label}${hint ? `<div class="muted" style="font-size:12px">${hint}</div>` : ""}</span>
+      <span><span class="muted">${b}</span> → <b class="${bad ? "fg-danger" : ""}">${a}</b></span></div>`;
+    const err = (k, what) => H[k + "_error"] ? `<div class="flash flash-warn">${ic("slash", 16, "fg-attention")} Couldn't read ${what}: ${esc(H[k + "_error"])}</div>` : "";
+    return `<div class="hbar ${v.level}"><b class="${lv[0]}">${lv[1]}</b><span>${v.why.length ? v.why.map((w) => `<div>• ${esc(w)}</div>`).join("") : "No P1/P2 alerts; stability, API TAT and pods normal"}</span>
+        <span class="muted" style="margin-left:auto">${fmtT(H.from)}–${fmtT(H.to)}${H.final ? "" : " · so far, updates every 5 min"}</span></div>`
+      + `<div class="grp">Zenduty: P1 / P2 in the hour after deploy <span class="Counter">${(H.alerts || []).length}</span></div>` + err("alerts", "Zenduty")
+      + ((H.alerts || []).map((i) => `<div class="kv"><span style="color:var(--fg)"><span class="Label Label--danger">${esc(i.priority)}</span>
+          <a href="${esc(i.url)}" target="_blank" rel="noopener">#${esc(i.number)}</a> ${esc(i.title)}</span><span class="muted">${esc(i.status)} · ${fmtT(i.created)}</span></div>`).join("")
+        || (H.alerts ? '<div class="kv"><span>None</span></div>' : ""))
+      + `<div class="grp">Health metrics <span class="muted" style="font-weight:400">hour before → hour after</span></div>` + err("usage", "BigQuery")
+      + (U ? cmp("Cloud stability", stab(U.before), stab(U.after), U.after.runs >= 50 && 100 * (1 - U.after.failures / U.after.runs) < 99.595, `${U.after.failures} failed of ${U.after.runs} runs · healthy ≥ 99.6%`)
+          + cmp("API TAT (p90)", sec(U.before.p90_ms), sec(U.after.p90_ms), U.after.p90_ms > 10000, `${U.after.calls} calls · yellow > 5 s, red > 10 s`)
+          + cmp("API 5xx", U.before.c5xx, U.after.c5xx, U.after.c5xx > Math.max(5, 2 * U.before.c5xx)) : "")
+      + err("breakdown", "the per-API breakdown")
+      + failTable("Failures by API", H.apis, "APIs") + failTable("Desktop actions (recording, replay)", H.core, "actions")
+      + (H.run_errors ? `<div class="grp">Test-run failures by error <span class="Counter">${H.run_errors.reduce((a, e) => a + e.after.n, 0)}</span></div>`
+          + (H.run_errors.map((e) => `<div class="kv"><span style="color:var(--fg);min-width:0;word-break:break-word">${e.before.n ? "" : '<span class="Label Label--attention">new</span> '}${esc(e.name)}</span>
+              <span style="flex:none"><span class="muted">${e.before.n}</span> → <b>${e.after.n}</b></span></div>`).join("") || '<div class="kv"><span>None</span></div>') : "")
+      + ((H.trends || []).length ? `<div class="kv"><a href="#trends" onclick="event.preventDefault();$('trends').scrollIntoView({behavior:'smooth'})">Trend per feature (${H.trends.length}) ↓</a></div>` : "")
+      + `<div class="grp">Pod health <span class="muted" style="font-weight:400">namespace lcnc, all prod clusters</span></div>` + err("pods", "Grafana")
+      + (P ? `<div class="kv"><span>Pods</span><span>${P.pods}</span></div>`
+          + cmp("Not ready", P.not_ready_before, P.not_ready, P.not_ready > P.not_ready_before)
+          + `<div class="kv"><span>Restarts since deploy</span><b class="${P.restarts ? "fg-attention" : ""}">${P.restarts}</b></div>`
+          + `<div class="kv"><span>OOM kills since deploy</span><b class="${P.oom ? "fg-danger" : ""}">${P.oom}</b></div>` : "")
+      + `<div class="kv"><span class="muted" style="font-size:12px">Sources: Zenduty (teams lcnc, app-lcnc), BigQuery web_events (the Daily Digest's queries), Bifrost via hoothoot. Checked ${fmtT(H.checked_at)}.</span></div>`;
   },
   settings: () => {
     const sw = (k, t, d) => `<label class="kv" style="cursor:pointer"><span style="color:var(--fg)"><b>${t}</b><div class="muted" style="font-size:12px">${d}</div></span><input type="checkbox" data-set="${k}" ${S.settings[k] ? "checked" : ""}></label>`;
@@ -644,25 +983,28 @@ document.querySelectorAll("[data-copy]").forEach((b) => b.onclick = async () => 
 });
 $("retry").onclick = () => loop(0);
 $("keysBtn").onclick = () => $("help").showModal();
+$("holdBtn").onclick = () => LIVE && toggleHold();
 document.addEventListener("keydown", (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey || /INPUT|TEXTAREA/.test(document.activeElement.tagName) || document.querySelector("dialog[open]")) return;
-  const tabs = { 1: "releases", 2: "activity", 3: "slack", 4: "release", 5: "settings" }, filt = { p: "pending", m: "merged", a: "all" };
+  const tabs = { 1: "releases", 2: "activity", 3: "slack", 4: "release", 5: "health", 6: "settings" }, filt = { p: "pending", m: "merged", a: "all" };
   if (tabs[e.key]) { tab = tabs[e.key]; store.set("lrd.tab", tab); render(); }
   else if (filt[e.key]) { filter = filt[e.key]; store.set("lrd.filter", filter); render(); }
   else if (e.key === "r") { loop(0); toast("Refreshing…"); }
   else if (e.key === "t") $("themeBtn").click();
   else if (e.key === "?") $("help").showModal();
 });
-// Self-update: a tab left open must not keep running an old page. publish.sh stamps grout-version.
-const VER = document.querySelector('meta[name="grout-version"]').content;
-setInterval(async () => {
+// Self-update: a tab left open must not keep running an old page; reload when the served file changes.
+const pageSig = (s) => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return s.length + ":" + h; };
+let PAGE_SIG = null;
+const checkPage = async () => {
   try {
-    const t = await (await fetch(location.pathname, { cache: "no-store" })).text();
-    const v = (t.match(/grout-version"\s+content="([0-9]*)"/) || [])[1];  // not the meta's exact text: publish.sh must not touch this
-    if (v && v !== VER) location.reload();
+    const sig = pageSig(await (await fetch(location.pathname, { cache: "no-store" })).text());
+    if (PAGE_SIG && sig !== PAGE_SIG) location.reload(); else PAGE_SIG = sig;
   } catch {}
-}, 120000);
+};
+checkPage(); setInterval(checkPage, 60000);
 loop(0);
+(async () => { for (let i = 0; i < 50 && !LIVE; i++) await new Promise((r) => setTimeout(r, 200)); route(); })();
 </script>
 </body>
 </html>
