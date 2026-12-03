@@ -35,8 +35,12 @@ header { border-bottom: 1px solid var(--line); background: var(--sub); }
 header .wrap { display: flex; align-items: center; gap: 14px; height: 48px; font-size: 13px; }
 header b { font-size: 14px; }
 .trail { display: flex; flex-wrap: wrap; gap: 4px 0; font-size: 13px; color: var(--muted); padding: 14px 0 10px; }
-.trail span::after { content: "›"; margin: 0 8px; color: var(--line); }
-.trail span:last-child::after { content: ""; }
+.trail span { display: inline-flex; flex-direction: column; position: relative; padding-right: 22px; }
+.trail span::after { content: "›"; position: absolute; right: 8px; top: 0; color: var(--line); }
+.trail small { font-size: 11px; color: var(--muted); font-family: var(--mono); line-height: 1.3; font-weight: 400; }
+.strip { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 13px; padding: 0 0 12px; color: var(--muted); }
+.strip b { color: var(--ink); font-weight: 600; } .strip b.ok { color: var(--ok); } .strip b.bad { color: var(--bad); }
+.trail span:last-child::after { content: ""; } .trail span:last-child { padding-right: 0; }
 .trail .d { color: var(--muted); } .trail .c { color: var(--ink); font-weight: 600; border-bottom: 2px solid var(--cur); }
 .trail .f { color: var(--bad); font-weight: 600; }
 .box { border: 1px solid var(--line); border-radius: 6px; }
@@ -108,6 +112,7 @@ dialog::backdrop { background: rgba(0,0,0,.4); } dialog label { display: block; 
   <div id="app" hidden>
   <div id="banner"></div>
   <div class="trail" id="trail"></div>
+  <div class="strip" id="strip"></div>
   <section class="box now" id="now"></section>
   <div class="grid">
     <section class="box">
@@ -222,9 +227,20 @@ function render() {
 
   $("trail").innerHTML = st === "skipped" ? '<span class="c">No release today</span>' : S.stages.map((x, k) => {
     const cls = st === "failed" && k === failAt ? "f" : k === i ? "c" : (st === "done" || k < i || (st === "failed" && k < failAt)) ? "d" : "";
-    return `<span class="${cls}">${esc(cls === "f" ? "Releasy failed" : x.label)}</span>`;
+    const at = (S.stage_at || {})[x.id], when = at && (cls === "d" || cls === "c" || cls === "f") ? `<small>${cls === "c" ? "since " : ""}${fmtT(at)}</small>` : "";
+    return `<span class="${cls}">${esc(cls === "f" ? "Releasy failed" : x.label)}${when}</span>`;
   }).join("");
 
+  const label = st === "failed" ? "Releasy failed" : st === "skipped" ? "No release today" : (S.stages.find((x) => x.id === st) || {}).label || st;
+  const allP = Object.values(S.prs || {}), mergedN = allP.filter(isMerged).length, R = S.releasy || {}, D = S.deploy || {};
+  const rowsS = S.sanity_rows || [], sanDone = rowsS.filter((r) => r.done_at).length;
+  const strip = [allP.length ? `PRs <b>${mergedN}/${allP.length} merged</b>` : "",
+    R.build ? `Releasy <a class="mono" href="${esc(R.url || "")}" target="_blank" rel="noopener">#${esc(R.build)}</a> <b class="${R.result === "SUCCESS" ? "ok" : R.result ? "bad" : ""}">${esc((R.result || "running").toLowerCase())}</b>${R.minutes ? ` in ${R.minutes} min` : ""}` : "",
+    ["fe_go", "sanity", "done"].includes(st) || (D.infra || {}).result === "merged" ? "Backend + services <b class=\"ok\">deployed</b>" : "",
+    ["sanity", "done"].includes(st) ? "Frontend <b class=\"ok\">deployed</b>" : "",
+    rowsS.length ? `Sanity <b class="${sanDone === rowsS.length ? "ok" : ""}">${sanDone}/${rowsS.length}</b>` : ""].filter(Boolean);
+  $("strip").innerHTML = strip.map((x) => `<span>${x}</span>`).join("");
+  document.title = `${label}${rowsS.length && st === "sanity" ? ` ${sanDone}/${rowsS.length}` : ""} · ${S.version || "LCNC release"}`;
   const [ttl, txt] = NOW[st] || [st, ""], acts = S.actions || [], checks = S.checks || [];
   const bad = checks.filter((c) => !c.ok), good = checks.filter((c) => c.ok);
   const bumpable = ["waiting", "window_open", "window_closed", "merging", "ready_to_release"].includes(st);
@@ -254,8 +270,9 @@ function render() {
   const all = Object.values(S.prs || {});
   const n = { merged: all.filter(isMerged).length, ready: all.filter((p) => status(p)[0] === "ready").length, blocked: all.filter((p) => status(p)[1] === "bad").length };
   $("counts").innerHTML = `${all.length} total · <span class="ok">${n.merged} merged</span>${n.ready ? ` · ${n.ready} ready` : ""}${n.blocked ? ` · <span class="bad">${n.blocked} blocked</span>` : ""}`;
-  $("filter").querySelectorAll("button").forEach((b) => { b.className = b.dataset.f === filter ? "on" : ""; b.onclick = () => { filter = b.dataset.f; store.set("lrd.filter", filter); render(); }; });
-  const shown = all.filter((p) => filter === "all" || (filter === "merged") === isMerged(p));
+  const nPend = all.filter((p) => !isMerged(p)).length, f = filter === "pending" && !nPend && all.length ? "all" : filter;
+  $("filter").querySelectorAll("button").forEach((b) => { b.className = b.dataset.f === f ? "on" : ""; b.onclick = () => { filter = b.dataset.f; store.set("lrd.filter", filter); render(); }; });
+  const shown = all.filter((p) => f === "all" || (f === "merged") === isMerged(p));
   const early = ["waiting", "window_open", "window_closed"].includes(st);
   const groups = {}; shown.forEach((p) => (groups[p.repo] = groups[p.repo] || []).push(p));
   const repos = Object.keys(groups).sort((a, b) => ((ORDER.indexOf(a) + 1) || 99) - ((ORDER.indexOf(b) + 1) || 99));
@@ -268,7 +285,7 @@ function render() {
         <td class="t"><div class="x">${esc(a.title || "")}</div><div class="muted why">${esc(extra.join(" · "))}</div>${why ? `<div class="bad why">${esc(why)}</div>` : ""}</td>
         <td class="s ${sc}">${esc(sl)}</td>
         <td class="a">${p.can_merge ? `<button class="pri" data-merge="${esc(p.url)}" ${lock}>Merge</button>` : ""}${p.can_nudge ? `<button data-nudge="${esc(p.url)}" ${lock} title="Reply in the Slack thread tagging the owner with what's blocking">Nudge</button>` : ""}${early && !isMerged(p) ? `<button class="link" title="Remove from today's queue" data-rm="${esc(p.url)}">remove</button>` : ""}</td></tr>`;
-    }).join("")).join("")}</table>` : `<div class="empty">${all.length ? (filter === "pending" ? "Nothing pending." : "Nothing here.") : "No PRs yet. They show up once posted in the 3 PM queue thread, or add one below."}</div>`;
+    }).join("")).join("")}</table>` : `<div class="empty">${all.length ? (f === "pending" ? "Nothing pending." : "Nothing here.") : "No PRs yet. They show up once posted in the 3 PM queue thread, or add one below."}</div>`;
   $("prs").querySelectorAll("[data-merge]").forEach((b) => b.onclick = () => act({ action: "merge_one", url: b.dataset.merge }, "Merge this PR now?", "Merging"));
   $("prs").querySelectorAll("[data-nudge]").forEach((b) => b.onclick = () => act({ action: "nudge", url: b.dataset.nudge }, "Post a Slack reply tagging the owner with what's blocking?", "Nudging the owner"));
   $("prs").querySelectorAll("[data-rm]").forEach((b) => b.onclick = () => act({ action: "remove_pr", url: b.dataset.rm }, "Remove this PR from today's queue?"));
