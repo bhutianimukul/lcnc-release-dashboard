@@ -215,7 +215,7 @@ function render() {
   const st = S.stage, ids = S.stages.map((x) => x.id), i = ids.indexOf(st), failAt = ids.indexOf("releasy_running");
   $("date").textContent = new Date(S.date + "T00:00").toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" });
   $("ver").textContent = S.version || "";
-  $("busy").textContent = S.busy ? S.busy + "…" : (S.queued ? "action queued…" : "");
+  $("busy").textContent = S.busy ? S.busy + "…" : (S.queued ? "action queued…" : S.checked_at ? "updated " + fmtT(S.checked_at) : "");
 
   $("trail").innerHTML = st === "skipped" ? '<span class="c">No release today</span>' : S.stages.map((x, k) => {
     const cls = st === "failed" && k === failAt ? "f" : k === i ? "c" : (st === "done" || k < i || (st === "failed" && k < failAt)) ? "d" : "";
