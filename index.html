@@ -322,7 +322,10 @@ const PANES = {
       <span class="${R.result === "SUCCESS" ? "ok" : R.result ? "bad" : ""}">${esc((R.result || (R.building ? "building" : "waiting")).toLowerCase())}</span>${R.adopted ? ' <span class="muted">(started outside)</span>' : ""}`]);
     Object.entries(L.prs || {}).forEach(([k, p]) => rows.push([`${k} PR`, `<a class="mono" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.repo)}#${esc(p.number)}</a> <span class="${(D[k] || {}).result === "merged" ? "ok" : "muted"}" title="${esc((D[k] || {}).note || "")}">${esc((D[k] || {}).result || "open")}</span>`]));
     if (I) rows.push(["Infra tags", I.ok ? '<span class="ok">match</span>' : `<span class="bad">${esc((I.problems || []).join("; "))}</span>`]);
-    return rows.map(([k, v]) => `<div class="kv"><span class="muted">${k}</span><span>${v}</span></div>`).join("") + (L.warnings || []).map((w) => `<div class="kv warn">${esc(w)}</div>`).join("");
+    const notes = (L.warnings || []).map((w) => /IMAGE CREATED/.test(w) ? (I && I.ok ? "" : "Releasy's log shows an empty image tag. Check the infra tags before merging the infra PR.")
+      : /backmerge failed/i.test(w) ? "<b>To do:</b> Releasy couldn't merge trunk back into the release branch. Do that merge by hand."
+      : /RELEASE AUTOMATION COMPLETED/.test(w) ? "Releasy's log has no completion line. The run may have failed or the log is cut; check the build." : esc(w)).filter(Boolean);
+    return rows.map(([k, v]) => `<div class="kv"><span class="muted">${k}</span><span>${v}</span></div>`).join("") + notes.map((n) => `<div class="kv warn"><span>${n}</span></div>`).join("");
   },
   settings: () => {
     const sw = (k, t, d) => `<label class="kv"><span>${t}<div class="muted" style="font-size:12px">${d}</div></span><input type="checkbox" style="width:auto" data-set="${k}" ${S.settings[k] ? "checked" : ""}></label>`;
