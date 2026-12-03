@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Grout</title>
 <meta name="robots" content="noindex">
-<meta name="grout-version" content="20261203175327">
+<meta name="grout-version" content="20261203175426">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='8' fill='%238250df'/%3E%3C/svg%3E">
 <style>
 /* Primer (GitHub) tokens */
@@ -265,7 +265,7 @@ const NOW = {
   deploying: ["Deploying backend and services", "Merging the bump PRs (CI triggers posted if blocked), then the infra PR."],
   fe_go: ["Waiting for the frontend deploy", "QA ops deploys the frontend. It moves on when they reply \"FE deployed\" in the thread."],
   app_download: ["Download the latest app", "Electron release: download the latest app from the release build and check it opens. Sanity starts once you confirm."],
-  go_live: ["Make the electron app live", "Sanity is done. Release the electron app to customers, then confirm here."],
+  go_live: ["QA ops is making the electron app live", "Sanity is done and QA ops was asked in the Slack thread. It moves on by itself when they reply \"live\" there."],
   sanity: ["Sanity checks", "Each PR owner checks their change on prod, then replies or reacts ✅ in the Slack thread."],
   done: ["{version} is out", "Release finished."],
   failed: ["Releasy failed", "Check the Jenkins build, fix the cause, then go back and start it again."],
@@ -274,7 +274,7 @@ const NOW = {
 const MINOR = new Set(["skip_today", "close_window", "finish_sanity", "unskip", "nudge_all", "sync"]);
 const ASK = { approve_merge: "Merge all Ready PRs now?", start_release: "Start ReleasyAutomation for production?", approve_deploy: "Merge the bump and infra PRs? This deploys backend and services.",
   reload: "Re-read the thread (late PRs included) and merge every Ready PR?", skip_today: "Mark today as no release?", finish_sanity: "Close the release with sanity still pending?",
-  nudge_all: "Post one Slack reply tagging every blocked owner?", app_downloaded: "Confirm the latest electron app downloads and opens. Sanity starts next.", went_live: "Confirm the electron app is live for customers. This closes the release.", new_release: "Opens a release window now. PRs posted in the 3 PM queue thread from this moment on are picked up (and any you add here). Close the window when the list is ready.", sanity_nudge: "Post one Slack reply tagging the owners who haven't confirmed sanity?", close_window: "Close the window now and freeze the list?" };
+  nudge_all: "Post one Slack reply tagging every blocked owner?", app_downloaded: "Confirm the latest electron app downloads and opens. Sanity starts next.", went_live: "Only if QA confirmed somewhere other than the thread: mark the electron app as live. This closes the release.", new_release: "Opens a release window now. PRs posted in the 3 PM queue thread from this moment on are picked up (and any you add here). Close the window when the list is ready.", sanity_nudge: "Post one Slack reply tagging the owners who haven't confirmed sanity?", close_window: "Close the window now and freeze the list?" };
 
 // ---- interaction helpers
 function tickUpdated() {
