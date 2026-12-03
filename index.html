@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Grout</title>
 <meta name="robots" content="noindex">
-<meta name="grout-version" content="20261203175834">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='8' fill='%238250df'/%3E%3C/svg%3E">
+<meta name="grout-version" content="20261203180019">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' width='28' height='28'%3E%3Crect width='32' height='32' rx='8' fill='%238250df'/%3E%3Cg fill='%23fff'%3E%3Crect x='6' y='6' width='9' height='9' rx='2'/%3E%3Crect x='17' y='6' width='9' height='9' rx='2' opacity='.85'/%3E%3Crect x='6' y='17' width='9' height='9' rx='2' opacity='.85'/%3E%3Crect x='17' y='17' width='9' height='9' rx='2'/%3E%3C/g%3E%3C/svg%3E">
 <style>
 /* Primer (GitHub) tokens */
 :root {
@@ -135,6 +135,25 @@ form.add { display: flex; gap: 8px; padding: 12px 16px; border-top: 1px solid va
 dialog { border: 1px solid var(--border); border-radius: 12px; background: var(--canvas); color: var(--fg); width: min(440px, 92vw); padding: 0; box-shadow: 0 8px 24px rgba(140,149,159,.2); }
 dialog::backdrop { background: rgba(31,35,40,.5); } dialog label { display: block; margin: 12px 0 6px; font-weight: 600; font-size: 14px; }
 dialog .dh { padding: 16px; border-bottom: 1px solid var(--border); font-weight: 600; } dialog .db { padding: 16px; } dialog .df { padding: 16px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; }
+/* brand + hero */
+header .wrap { height: 60px; }
+.brand { gap: 10px !important; } .glogo { display: block; filter: drop-shadow(0 1px 2px rgba(130,80,223,.35)); }
+.brand .word { font-size: 20px; font-weight: 700; letter-spacing: -.3px; }
+.brand .tagline { font-size: 13px; font-weight: 400; color: var(--muted); padding-left: 10px; border-left: 1px solid var(--border); }
+@media (max-width: 600px) { .brand .tagline { display: none; } }
+.hero { border: 1px solid var(--border); border-radius: 12px; margin: 20px 0 16px; padding: 20px 20px 8px;
+  background: radial-gradient(1200px 200px at 0% 0%, color-mix(in srgb, var(--done) 10%, transparent), transparent 60%), var(--canvas); }
+.hero-top { display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; }
+.eyebrow { font-size: 12px; font-weight: 600; color: var(--done); text-transform: uppercase; letter-spacing: .06em; }
+.bigver { font-family: var(--mono); font-size: 40px; font-weight: 700; line-height: 1.1; letter-spacing: -1px; margin: 2px 0 8px; }
+.hero-sub { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 13px; }
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(130px, 1fr)); gap: 10px; flex: 1; max-width: 720px; }
+@media (max-width: 760px) { .tiles { grid-template-columns: repeat(2, 1fr); } }
+.tile { border: 1px solid var(--border-muted); border-radius: 8px; padding: 10px 12px; background: var(--canvas); }
+.tile .tl { font-size: 12px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+.tile .tv { font-size: 22px; font-weight: 600; line-height: 1.3; margin-top: 2px; } .tile .tv a { color: inherit; } .tile .of { font-size: 14px; color: var(--muted); font-weight: 500; }
+.tile .ts { font-size: 12px; color: var(--muted); } .tbar { height: 4px; margin: 8px 0 0; }
+.hero .steps { padding: 18px 0 8px; margin-top: 16px; border-top: 1px solid var(--border-muted); }
 /* interaction */
 .toasts { position: fixed; right: 16px; bottom: 16px; z-index: 50; display: flex; flex-direction: column; gap: 8px; max-width: min(380px, calc(100vw - 32px)); }
 .toast { display: flex; gap: 10px; align-items: flex-start; padding: 10px 14px; border-radius: 8px; background: var(--fg); color: var(--canvas); font-size: 13px;
@@ -157,7 +176,7 @@ kbd { font-family: var(--mono); font-size: 11px; padding: 2px 6px; border: 1px s
 </head>
 <body>
 <header><div class="wrap">
-  <span class="brand"><span id="logo"></span>Grout <span class="muted" style="font-weight:400;font-size:14px">LCNC release</span></span>
+  <span class="brand"><svg class="glogo" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#8250df"/><g fill="#fff"><rect x="6" y="6" width="9" height="9" rx="2"/><rect x="17" y="6" width="9" height="9" rx="2" opacity=".85"/><rect x="6" y="17" width="9" height="9" rx="2" opacity=".85"/><rect x="17" y="17" width="9" height="9" rx="2"/></g></svg><span class="word">Grout</span><span class="tagline">LCNC release desk</span></span>
   <span class="meta"><span id="date"></span><span class="mono" id="ver"></span><span id="busy"></span></span>
   <span class="sp"></span>
   <span id="conn" class="Label">connecting…</span>
@@ -181,8 +200,13 @@ kbd { font-family: var(--mono); font-size: 11px; padding: 2px 6px; border: 1px s
   </section>
 
   <div id="app" hidden>
-    <div class="steps" id="steps"></div>
-    <div class="stats" id="stats"></div>
+    <section class="hero">
+      <div class="hero-top">
+        <div><div class="eyebrow" id="heroRun">Release</div><div class="bigver" id="heroVer">—</div><div class="hero-sub" id="heroSub"></div></div>
+        <div class="tiles" id="tiles"></div>
+      </div>
+      <div class="steps" id="steps"></div>
+    </section>
     <section class="Box mbox" id="now"></section>
     <div class="grid">
       <section class="Box">
@@ -247,7 +271,7 @@ const OCT = {
   slash: "M4.47.22A.749.749 0 0 1 5 0h6c.199 0 .389.079.53.22l4.25 4.25c.141.14.22.331.22.53v6a.749.749 0 0 1-.22.53l-4.25 4.25A.749.749 0 0 1 11 16H5a.749.749 0 0 1-.53-.22L.22 11.53A.749.749 0 0 1 0 11V5c0-.199.079-.389.22-.53Zm.84 1.28L1.5 5.31v5.38l3.81 3.81h5.38l3.81-3.81V5.31L10.69 1.5ZM8 4a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-1.5 0v-3.5A.75.75 0 0 1 8 4Zm0 8a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z",
 };
 const ic = (n, size = 16, cls = "") => `<svg class="oct ${cls}" viewBox="0 0 16 16" width="${size}" height="${size}" aria-hidden="true"><path d="${OCT[n]}"/></svg>`;
-$("logo").innerHTML = ic("rocket", 20, "fg-done");
+
 
 const ORDER = ["lcnc-backend", "lcnc-services", "lcnc-app", "frontend", "electron-app", "BStackAutomation"];
 const NOT_OURS = { frontend: "QA ops merges", "electron-app": "Merge by hand", BStackAutomation: "After prod" };
@@ -392,19 +416,20 @@ function status(p) {
 function render() {
   const st = S.stage, ids = S.stages.map((x) => x.id), i = ids.indexOf(st), failAt = ids.indexOf("releasy_running");
   $("date").textContent = new Date(S.date + "T00:00").toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" });
-  $("ver").textContent = (S.run > 1 ? `Release #${S.run} · ` : "") + (S.version ? "v" + S.version : "");
+  $("ver").textContent = "";
   tickUpdated();
   const label = st === "failed" ? "Releasy failed" : st === "skipped" ? "No release today" : (S.stages.find((x) => x.id === st) || {}).label || st;
 
   // steps
   $("steps").innerHTML = st === "skipped" ? `<span class="step cur"><span class="ic"></span>No release today</span>` : S.stages.map((x, k) => {
-    const cls = st === "failed" && k === failAt ? "fail" : k === i ? "cur" : (st === "done" || k < i || (st === "failed" && k < failAt)) ? "done" : "";
+    if (x.id === "waiting" && st !== "waiting") return "";  // says nothing once the window opened
+    const cls = st === "failed" && k === failAt ? "fail" : st === "done" ? "done" : k === i ? "cur" : (k < i || (st === "failed" && k < failAt)) ? "done" : "";
     const at = (S.stage_at || {})[x.id], when = at && cls ? `<small>${cls === "cur" ? "since " : ""}${fmtT(at)}</small>` : "";
     const icon = cls === "done" ? ic("check", 16) : cls === "fail" ? ic("x", 16) : "";
     return `<span class="step ${cls}"><span class="ic">${icon}</span><span>${esc(cls === "fail" ? "Releasy failed" : x.label)}${when}</span></span>`;
   }).join("");
 
-  // stats
+  // hero + tiles
   const allP = Object.values(S.prs || {}), mergedN = allP.filter(isMerged).length, R = S.releasy || {}, D = S.deploy || {};
   const rows = S.sanity_rows || [], doneN = rows.filter((r) => r.done_at).length;
   const stats = [allP.length ? `${ic("merge", 16, "fg-done")} <b>${mergedN}/${allP.length}</b> merged` : "",
@@ -413,7 +438,23 @@ function render() {
     ["app_download", "sanity", "go_live", "done"].includes(st) ? `${ic("check", 16, "fg-success")} Frontend deployed` : "",
     (S.electron || (S.plan || {}).electron) ? `${ic("rocket", 16)} Electron ${st === "done" ? '<b class="fg-success">live</b>' : st === "go_live" ? "<b>going live</b>" : "release"}` : "",
     rows.length ? `${ic("people", 16)} Sanity <b>${doneN}/${rows.length}</b>` : ""].filter(Boolean);
-  $("stats").innerHTML = stats.map((x) => `<span>${x}</span>`).join("");
+  const beOut = ["fe_go", "sanity", "go_live", "done"].includes(st) || (D.infra || {}).result === "merged", feOut = ["sanity", "go_live", "done"].includes(st);
+  const tile = (icon, cls, label, val, sub, bar) => `<div class="tile"><div class="tl">${ic(icon, 14, cls)} ${label}</div><div class="tv">${val}</div>
+    <div class="ts">${sub}</div>${bar !== undefined ? `<div class="progress tbar"><span style="width:${bar}%"></span></div>` : ""}</div>`;
+  $("tiles").innerHTML = [
+    tile("merge", "fg-done", "PRs merged", allP.length ? `${mergedN}<span class="of">/${allP.length}</span>` : "—", allP.length - mergedN ? `${allP.length - mergedN} pending` : allP.length ? "all in" : "none yet",
+      allP.length ? Math.round(100 * mergedN / allP.length) : 0),
+    tile("rocket", R.result === "SUCCESS" ? "fg-success" : R.result ? "fg-danger" : "fg-attention", "Releasy", R.build ? `<a href="${esc(R.url || "")}" target="_blank" rel="noopener">#${esc(R.build)}</a>` : "—",
+      R.build ? `${esc((R.result || (R.building ? "running" : "queued")).toLowerCase())}${R.minutes ? " · " + R.minutes + " min" : ""}` : "not started"),
+    tile("check", beOut ? "fg-success" : "muted", "Deployed", beOut && feOut ? "BE · FE" : beOut ? "BE" : "—",
+      beOut ? (feOut ? "backend, services, frontend" : "backend + services; FE next") : "after the infra PR"),
+    tile("people", rows.length && doneN === rows.length ? "fg-success" : "fg-attention", "Sanity", rows.length ? `${doneN}<span class="of">/${rows.length}</span>` : "—",
+      rows.length ? (doneN === rows.length ? "all confirmed" : `${rows.length - doneN} waiting`) : "after FE deploy", rows.length ? Math.round(100 * doneN / rows.length) : undefined),
+  ].join("");
+  $("heroRun").textContent = (S.run > 1 ? `Release #${S.run}` : "Release") + ((S.electron || (S.plan || {}).electron) ? " · electron" : "");
+  $("heroVer").textContent = S.version || "—";
+  $("heroSub").innerHTML = `<span class="State State--${st === "done" ? "merged" : st === "failed" ? "closed" : st === "skipped" ? "neutral" : "attention"}">${ic(st === "done" ? "merge" : st === "failed" ? "x" : "clock", 14)}${esc(label)}</span>
+    <span class="muted">${new Date(S.date + "T00:00").toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" })}</span>`;
   document.title = `${label}${rows.length && st === "sanity" ? ` ${doneN}/${rows.length}` : ""} · ${S.version ? S.version + " · " : ""}Grout`;
 
   // merge box
