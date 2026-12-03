@@ -5,136 +5,185 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LCNC release</title>
 <meta name="robots" content="noindex">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23444'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='8' fill='%238250df'/%3E%3C/svg%3E">
 <style>
+/* Primer (GitHub) tokens */
 :root {
-  --bg: #fff; --sub: #f6f7f8; --ink: #1f2328; --muted: #656d76; --line: #d0d7de; --soft: #eaeef2;
-  --link: #0969da; --btn: #f6f8fa; --pri: #1f883d; --pri-ink: #fff; --ok: #1a7f37; --bad: #cf222e; --warn: #9a6700; --cur: #0969da;
-  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --canvas: #ffffff; --subtle: #f6f8fa; --inset: #f6f8fa; --fg: #1f2328; --muted: #59636e; --border: #d1d9e0; --border-muted: #d1d9e0b3;
+  --accent: #0969da; --success: #1a7f37; --btn-pri: #1f883d; --btn-pri-hover: #1c8139; --danger: #d1242f; --attention: #9a6700; --done: #8250df;
+  --neutral: #59636e; --btn: #f6f8fa; --btn-hover: #eff2f5; --btn-border: #d1d9e0; --counter: #818b981f; --underline: #fd8c73;
+  --success-soft: #dafbe1; --danger-soft: #ffebe9; --attention-soft: #fff8c5; --accent-soft: #ddf4ff;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #0d1117; --sub: #161b22; --ink: #e6edf3; --muted: #8d96a0; --line: #30363d; --soft: #21262d;
-  --link: #4493f8; --btn: #21262d; --pri: #238636; --pri-ink: #fff; --ok: #3fb950; --bad: #f85149; --warn: #d29922; --cur: #4493f8; } }
+  --canvas: #0d1117; --subtle: #151b23; --inset: #010409; --fg: #f0f6fc; --muted: #9198a1; --border: #3d444d; --border-muted: #3d444db3;
+  --accent: #4493f8; --success: #3fb950; --btn-pri: #238636; --btn-pri-hover: #29903b; --danger: #f85149; --attention: #d29922; --done: #ab7df8;
+  --neutral: #9198a1; --btn: #212830; --btn-hover: #262c36; --btn-border: #3d444d; --counter: #2f3742; --underline: #f78166;
+  --success-soft: #2ea04326; --danger-soft: #f8514926; --attention-soft: #bb800926; --accent-soft: #388bfd1a; } }
 :root[data-theme="dark"] {
-  --bg: #0d1117; --sub: #161b22; --ink: #e6edf3; --muted: #8d96a0; --line: #30363d; --soft: #21262d;
-  --link: #4493f8; --btn: #21262d; --pri: #238636; --pri-ink: #fff; --ok: #3fb950; --bad: #f85149; --warn: #d29922; --cur: #4493f8; }
+  --canvas: #0d1117; --subtle: #151b23; --inset: #010409; --fg: #f0f6fc; --muted: #9198a1; --border: #3d444d; --border-muted: #3d444db3;
+  --accent: #4493f8; --success: #3fb950; --btn-pri: #238636; --btn-pri-hover: #29903b; --danger: #f85149; --attention: #d29922; --done: #ab7df8;
+  --neutral: #9198a1; --btn: #212830; --btn-hover: #262c36; --btn-border: #3d444d; --counter: #2f3742; --underline: #f78166;
+  --success-soft: #2ea04326; --danger-soft: #f8514926; --attention-soft: #bb800926; --accent-soft: #388bfd1a; }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; }
-a { color: var(--link); text-decoration: none; } a:hover { text-decoration: underline; }
-.mono { font-family: var(--mono); font-size: 12.5px; }
-.muted { color: var(--muted); } .ok { color: var(--ok); } .bad { color: var(--bad); } .warn { color: var(--warn); } .sp { flex: 1; }
-button { font: inherit; font-size: 13px; cursor: pointer; border: 1px solid var(--line); border-radius: 6px; background: var(--btn); color: var(--ink); padding: 4px 12px; line-height: 20px; }
-button:hover:not(:disabled) { background: var(--soft); }
-button.pri { background: var(--pri); border-color: var(--pri); color: var(--pri-ink); font-weight: 600; }
-button.link { border: 0; background: none; color: var(--link); padding: 4px 6px; }
-button.link:hover { text-decoration: underline; background: none; }
-button:disabled { opacity: .5; cursor: not-allowed; }
-input { font: inherit; width: 100%; padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); }
-.wrap { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
-header { border-bottom: 1px solid var(--line); background: var(--sub); }
-header .wrap { display: flex; align-items: center; gap: 14px; height: 48px; font-size: 13px; }
-header b { font-size: 14px; }
-.trail { display: flex; flex-wrap: wrap; gap: 4px 0; font-size: 13px; color: var(--muted); padding: 14px 0 10px; }
-.trail span { display: inline-flex; flex-direction: column; position: relative; padding-right: 22px; }
-.trail span::after { content: "›"; position: absolute; right: 8px; top: 0; color: var(--line); }
-.trail small { font-size: 11px; color: var(--muted); font-family: var(--mono); line-height: 1.3; font-weight: 400; }
-.strip { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 13px; padding: 0 0 12px; color: var(--muted); }
-.strip b { color: var(--ink); font-weight: 600; } .strip b.ok { color: var(--ok); } .strip b.bad { color: var(--bad); }
-.trail span:last-child::after { content: ""; } .trail span:last-child { padding-right: 0; }
-.trail .d { color: var(--muted); } .trail .c { color: var(--ink); font-weight: 600; border-bottom: 2px solid var(--cur); }
-.trail .f { color: var(--bad); font-weight: 600; }
-.box { border: 1px solid var(--line); border-radius: 6px; }
-.now { border-left: 3px solid var(--cur); padding: 14px 16px; margin-bottom: 16px; }
-.now h2 { margin: 0 0 2px; font-size: 18px; font-weight: 600; } .now p { margin: 0; color: var(--muted); }
-.blk { margin: 10px 0 0; padding: 0; list-style: none; }
-.blk li { padding: 2px 0; } .blk li b { color: var(--bad); font-weight: 600; }
-.passed { margin-top: 6px; font-size: 13px; color: var(--muted); } .passed summary { cursor: pointer; width: max-content; }
-.passed div { padding-left: 14px; }
-.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
-.seg { display: inline-flex; } .seg button { border-radius: 0; margin-left: -1px; } .seg button:first-child { border-radius: 6px 0 0 6px; margin: 0; }
-.seg button:last-child { border-radius: 0 6px 6px 0; } .seg button.on { background: var(--soft); font-weight: 600; box-shadow: inset 0 0 0 1px var(--muted); }
-.grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 16px; align-items: start; }
-@media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
-.bar { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: var(--sub); border-bottom: 1px solid var(--line); flex-wrap: wrap; font-size: 13px; }
-.bar b { font-size: 14px; }
-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-td { padding: 7px 12px; border-top: 1px solid var(--line); vertical-align: top; }
-tr.g td { background: var(--sub); font-weight: 600; color: var(--muted); padding: 4px 12px; font-size: 12px; }
-table { table-layout: fixed; } td.t .x { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-td.a { text-align: right; } td.n, td.s, td.a { white-space: nowrap; }
-.why { font-size: 12px; }
-.empty { padding: 20px 12px; color: var(--muted); border-top: 1px solid var(--line); }
-form.add { display: flex; gap: 8px; padding: 8px 12px; border-top: 1px solid var(--line); }
-.tabs { display: flex; gap: 16px; padding: 0 12px; border-bottom: 1px solid var(--line); background: var(--sub); font-size: 13px; }
-.tabs button { border: 0; border-radius: 0; background: none; padding: 9px 0 7px; color: var(--muted); border-bottom: 2px solid transparent; }
-.tabs button.on { color: var(--ink); font-weight: 600; border-bottom-color: var(--cur); }
-.pane { max-height: 560px; overflow: auto; font-size: 13px; }
-.li { display: flex; gap: 10px; padding: 6px 12px; border-top: 1px solid var(--line); } .li:first-child { border-top: 0; }
-.li .tm { width: 40px; flex: none; color: var(--muted); font-family: var(--mono); font-size: 12px; padding-top: 1px; }
-.li.botmsg { color: var(--muted); }
-.msg { white-space: pre-wrap; word-break: break-word; }
-.kv { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 7px 12px; border-top: 1px solid var(--line); }
-.kv:first-child { border-top: 0; }
-.setup { padding: 16px; margin-top: 16px; } .setup h2 { margin: 0 0 4px; font-size: 18px; font-weight: 600; }
-.setup ol { margin: 12px 0 0; padding-left: 20px; } .setup li { margin: 0 0 14px; } .setup li b { display: block; margin-bottom: 4px; }
-.cmd { display: flex; gap: 8px; align-items: center; margin-top: 6px; } .cmd code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap;
-  font-family: var(--mono); font-size: 12.5px; background: var(--sub); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }
-.why-off { margin-top: 6px; font-weight: 600; }
-.san { margin-top: 12px; } .san table { margin-top: 6px; border: 1px solid var(--line); border-radius: 6px; border-collapse: separate; border-spacing: 0; overflow: hidden; }
-.san td { padding: 6px 10px; } .san tr:first-child td { border-top: 0; }
-.working { margin-top: 10px; color: var(--cur); font-weight: 600; }
-.banner { border: 1px solid var(--bad); color: var(--bad); padding: 8px 12px; border-radius: 6px; margin-top: 14px; font-size: 13px; }
-dialog { border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); width: min(420px, 92vw); padding: 16px; }
-dialog::backdrop { background: rgba(0,0,0,.4); } dialog label { display: block; margin: 12px 0 4px; font-weight: 600; font-size: 13px; }
+body { margin: 0; background: var(--canvas); color: var(--fg); font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; }
+a { color: var(--accent); text-decoration: none; } a:hover { text-decoration: underline; }
+code, .mono { font-family: var(--mono); font-size: 12px; }
+.muted { color: var(--muted); } .fg-success { color: var(--success); } .fg-danger { color: var(--danger); } .fg-attention { color: var(--attention); } .fg-done { color: var(--done); }
+.sp { flex: 1; }
+.oct { display: inline-block; vertical-align: text-bottom; fill: currentColor; flex: none; }
+/* buttons */
+.btn { font: inherit; font-size: 14px; font-weight: 500; line-height: 20px; cursor: pointer; padding: 5px 16px; border: 1px solid var(--btn-border); border-radius: 6px;
+  background: var(--btn); color: var(--fg); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.btn:hover:not(:disabled) { background: var(--btn-hover); }
+.btn-primary { background: var(--btn-pri); border-color: rgba(31,35,40,.15); color: #fff; } .btn-primary:hover:not(:disabled) { background: var(--btn-pri-hover); }
+.btn-sm { font-size: 12px; padding: 3px 12px; }
+.btn-invisible { border-color: transparent; background: none; color: var(--accent); padding: 5px 8px; } .btn-invisible:hover:not(:disabled) { background: var(--btn-hover); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+input[type=url], input[type=text], input[type=password] { font: inherit; width: 100%; padding: 5px 12px; line-height: 20px; border: 1px solid var(--border); border-radius: 6px; background: var(--canvas); color: var(--fg); }
+input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+/* layout */
+.wrap { max-width: 1216px; margin: 0 auto; padding: 0 24px; } @media (max-width: 600px) { .wrap { padding: 0 16px; } }
+header { background: var(--subtle); border-bottom: 1px solid var(--border); }
+header .wrap { display: flex; align-items: center; gap: 12px; height: 56px; }
+header .brand { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 16px; }
+header .meta { color: var(--muted); font-size: 14px; display: flex; gap: 10px; align-items: center; }
+.Box { border: 1px solid var(--border); border-radius: 6px; background: var(--canvas); }
+.Box-header { background: var(--subtle); border-bottom: 1px solid var(--border); border-radius: 6px 6px 0 0; padding: 12px 16px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.Box-row { padding: 12px 16px; border-top: 1px solid var(--border-muted); } .Box-row:first-child { border-top: 0; }
+.Counter { display: inline-block; min-width: 20px; padding: 0 6px; font-size: 12px; font-weight: 500; line-height: 18px; text-align: center; border-radius: 2em; background: var(--counter); color: var(--fg); }
+.State { display: inline-flex; align-items: center; gap: 4px; padding: 0 10px 0 8px; height: 24px; border-radius: 2em; font-size: 12px; font-weight: 500; color: #fff; white-space: nowrap; }
+.State--merged { background: var(--done); } .State--open { background: var(--btn-pri); } .State--closed { background: var(--danger); } .State--neutral { background: var(--neutral); }
+.State--attention { background: var(--attention); }
+.Label { display: inline-flex; align-items: center; padding: 0 7px; height: 20px; border: 1px solid var(--border); border-radius: 2em; font-size: 12px; font-weight: 500; color: var(--muted); white-space: nowrap; }
+.Label--attention { border-color: var(--attention); color: var(--attention); } .Label--danger { border-color: var(--danger); color: var(--danger); }
+/* steps */
+.steps { display: flex; flex-wrap: wrap; gap: 8px 4px; padding: 20px 0 6px; }
+.step { display: flex; gap: 6px; align-items: flex-start; font-size: 13px; color: var(--muted); padding-right: 14px; position: relative; }
+.step::after { content: ""; position: absolute; right: 2px; top: 9px; width: 6px; height: 1px; background: var(--border); }
+.step:last-child::after { display: none; }
+.step .ic { width: 16px; height: 16px; margin-top: 1px; border-radius: 50%; display: grid; place-items: center; flex: none; border: 1px solid var(--border); }
+.step.done .ic { border: 0; color: var(--success); } .step.cur { color: var(--fg); font-weight: 600; }
+.step.cur .ic { border: 0; background: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); width: 10px; height: 10px; margin: 4px 3px 0; }
+.step.fail { color: var(--danger); font-weight: 600; } .step.fail .ic { border: 0; color: var(--danger); }
+.step small { display: block; font-family: var(--mono); font-size: 11px; font-weight: 400; color: var(--muted); line-height: 1.2; }
+.stats { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 13px; color: var(--muted); padding: 6px 0 16px; }
+.stats span { display: inline-flex; gap: 6px; align-items: center; } .stats b { color: var(--fg); font-weight: 600; }
+/* merge box */
+.mbox { margin-bottom: 24px; }
+.mbox .head { display: flex; gap: 14px; align-items: flex-start; }
+.mic { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; color: #fff; flex: none; }
+.mic.success { background: var(--btn-pri); } .mic.danger { background: var(--danger); } .mic.attention { background: var(--attention); } .mic.done { background: var(--done); } .mic.neutral { background: var(--neutral); }
+.mbox h3 { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.4; } .mbox .head p { margin: 2px 0 0; color: var(--muted); }
+.crow { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; }
+.crow .nm { font-weight: 600; } .crow .dt { color: var(--muted); }
+.mbox details summary { cursor: pointer; font-size: 13px; color: var(--muted); }
+.mbox details[open] summary { margin-bottom: 8px; }
+.foot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--subtle); border-radius: 0 0 6px 6px; }
+.seg { display: inline-flex; border: 1px solid var(--btn-border); border-radius: 6px; overflow: hidden; background: var(--btn); }
+.seg button { font: inherit; font-size: 13px; border: 0; background: none; color: var(--fg); padding: 4px 12px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--btn-border); } .seg button.on { background: var(--canvas); font-weight: 600; box-shadow: inset 0 0 0 1px var(--fg); border-radius: 6px; }
+.working { display: flex; gap: 8px; align-items: center; color: var(--attention); font-size: 13px; font-weight: 600; }
+.spin { width: 14px; height: 14px; border: 2px solid var(--attention-soft); border-top-color: var(--attention); border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+/* grid */
+.grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 24px; align-items: start; margin-bottom: 40px; }
+@media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+/* PR list (issue-list style) */
+.tabsel { display: flex; gap: 16px; font-size: 14px; }
+.tabsel button { font: inherit; border: 0; background: none; color: var(--muted); padding: 0; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+.tabsel button.on { color: var(--fg); font-weight: 600; }
+.grp { padding: 6px 16px; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--subtle); border-top: 1px solid var(--border-muted); }
+.pr { display: flex; gap: 10px; padding: 10px 16px; border-top: 1px solid var(--border-muted); align-items: flex-start; }
+.pr:hover { background: var(--subtle); }
+.pr .oct { margin-top: 3px; }
+.pr .main { flex: 1; min-width: 0; }
+.pr .ttl { font-weight: 600; color: var(--fg); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pr .ttl:hover { color: var(--accent); text-decoration: none; }
+.pr .meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.pr .why { font-size: 12px; color: var(--danger); margin-top: 2px; }
+.pr .side { display: flex; gap: 8px; align-items: center; flex: none; }
+.blank { padding: 32px 16px; text-align: center; color: var(--muted); border-top: 1px solid var(--border-muted); }
+form.add { display: flex; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--border); background: var(--subtle); border-radius: 0 0 6px 6px; }
+/* tabs */
+.unav { display: flex; gap: 8px; padding: 0 8px; border-bottom: 1px solid var(--border); overflow-x: auto; }
+.unav button { font: inherit; font-size: 14px; border: 0; background: none; color: var(--fg); padding: 12px 8px 10px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center;
+  border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+.unav button.on { font-weight: 600; border-bottom-color: var(--underline); }
+.pane { max-height: 600px; overflow: auto; font-size: 13px; }
+.ev { display: flex; gap: 10px; padding: 8px 16px; border-top: 1px solid var(--border-muted); } .ev:first-child { border-top: 0; }
+.ev time { width: 40px; flex: none; color: var(--muted); font-family: var(--mono); font-size: 12px; padding-top: 1px; }
+.ev .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border); flex: none; margin-top: 6px; }
+.ev.stage .dot { background: var(--accent); } .ev.error .dot { background: var(--danger); } .ev.error .txt { color: var(--danger); } .ev.stage .txt { font-weight: 600; }
+.msg { white-space: pre-wrap; word-break: break-word; margin-top: 2px; } .ev.bot { opacity: .6; }
+.kv { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 16px; border-top: 1px solid var(--border-muted); }
+.kv:first-child { border-top: 0; } .kv > span:first-child { color: var(--muted); }
+.flash { padding: 12px 16px; border-top: 1px solid var(--border-muted); font-size: 13px; }
+.flash-warn { background: var(--attention-soft); color: var(--fg); } .flash-danger { background: var(--danger-soft); color: var(--fg); border: 1px solid var(--danger); border-radius: 6px; margin-top: 16px; }
+/* sanity */
+.san .sr { display: flex; gap: 12px; align-items: center; font-size: 13px; padding: 8px 0; border-top: 1px solid var(--border-muted); }
+.san .sr:first-of-type { border-top: 0; } .san .who { width: 170px; flex: none; font-weight: 600; } .san .prs { flex: 1; min-width: 0; }
+.progress { height: 8px; border-radius: 6px; background: var(--counter); overflow: hidden; margin: 6px 0 10px; } .progress span { display: block; height: 100%; background: var(--success); }
+/* setup */
+.setup { margin-top: 24px; } .setup ol { margin: 8px 0 0; padding-left: 20px; } .setup li { margin-bottom: 14px; } .setup li > b { display: block; margin-bottom: 2px; }
+.cmd { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
+.cmd code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; background: var(--subtle); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; }
+dialog { border: 1px solid var(--border); border-radius: 12px; background: var(--canvas); color: var(--fg); width: min(440px, 92vw); padding: 0; box-shadow: 0 8px 24px rgba(140,149,159,.2); }
+dialog::backdrop { background: rgba(31,35,40,.5); } dialog label { display: block; margin: 12px 0 6px; font-weight: 600; font-size: 14px; }
+dialog .dh { padding: 16px; border-bottom: 1px solid var(--border); font-weight: 600; } dialog .db { padding: 16px; } dialog .df { padding: 16px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; }
 </style>
 </head>
 <body>
 <header><div class="wrap">
-  <b>LCNC release</b><span class="muted" id="date"></span><span class="mono" id="ver"></span>
-  <span class="muted" id="busy"></span><span class="sp"></span>
-  <span id="conn" class="muted">connecting…</span>
-  <button class="link" id="themeBtn">Theme</button><button class="link" id="setBtn">Backend</button>
+  <span class="brand"><span id="logo"></span>LCNC release</span>
+  <span class="meta"><span id="date"></span><span class="mono" id="ver"></span><span id="busy"></span></span>
+  <span class="sp"></span>
+  <span id="conn" class="Label">connecting…</span>
+  <button class="btn btn-sm" id="themeBtn" title="Light / dark">Theme</button><button class="btn btn-sm" id="setBtn">Backend</button>
 </div></header>
 
 <main class="wrap">
-  <section class="box setup" id="setup" hidden>
-    <h2>Connect to your backend</h2>
-    <div class="muted">This page is only the screen; the release runs on your Mac. It connects by itself once these are done.</div>
-    <div class="why-off bad" id="whyOff"></div>
-    <ol>
-      <li><b>Start the backend (one time)</b>Run this once in a terminal. It keeps running in the background and starts again after a restart.
-        <div class="cmd"><code id="c1">zsh ~/projects/lcnc-release-dashboard/backend/install.sh</code><button data-copy="c1">Copy</button></div></li>
-      <li id="stepLna"><b>Allow Chrome's prompt</b>Chrome asks once: <i>"Allow bhutianimukul.github.io to access your loopback network?"</i>. Click <b style="display:inline">Allow</b>.
-        Clicked Not now or Block? Click the icon at the left of the address bar, set <i>Local network access</i> to Allow.</li>
-    </ol>
-    <div class="row" style="margin-top:0"><button class="pri" id="retry">Try again</button><span class="muted" id="retryNote" style="font-size:12px">Retries every few seconds on its own.</span></div>
+  <section class="Box setup" id="setup" hidden>
+    <div class="Box-header"><b>Connect to your backend</b></div>
+    <div class="Box-row">
+      <div class="muted">This page is only the screen; the release runs on your Mac. It connects by itself once these are done.</div>
+      <div class="fg-danger" id="whyOff" style="font-weight:600;margin-top:8px"></div>
+      <ol>
+        <li><b>Start the backend (one time)</b>Run this once in a terminal. It keeps running in the background and starts again after a restart.
+          <div class="cmd"><code id="c1">zsh ~/projects/lcnc-release-dashboard/backend/install.sh</code><button class="btn btn-sm" data-copy="c1">Copy</button></div></li>
+        <li id="stepLna"><b>Allow Chrome's prompt</b>Chrome asks once: <i>"Allow bhutianimukul.github.io to access your loopback network?"</i>. Click <b style="display:inline">Allow</b>.
+          Clicked Not now or Block? Click the icon at the left of the address bar, set <i>Local network access</i> to Allow.</li>
+      </ol>
+      <div style="display:flex;gap:10px;align-items:center"><button class="btn btn-primary" id="retry">Try again</button><span class="muted" style="font-size:12px">Retries every few seconds on its own.</span></div>
+    </div>
   </section>
+
   <div id="app" hidden>
-  <div id="banner"></div>
-  <div class="trail" id="trail"></div>
-  <div class="strip" id="strip"></div>
-  <section class="box now" id="now"></section>
-  <div class="grid">
-    <section class="box">
-      <div class="bar"><b>Pull requests</b><span id="counts" class="muted"></span><span class="sp"></span>
-        <span class="seg" id="filter"><button data-f="pending">Pending</button><button data-f="merged">Merged</button><button data-f="all">All</button></span></div>
-      <div id="prs"></div>
-      <form class="add" id="addForm" hidden><input id="addUrl" type="url" placeholder="Add a PR by URL" required><button>Add</button></form>
-    </section>
-    <section class="box">
-      <div class="tabs" id="tabs"><button data-t="activity">Activity</button><button data-t="slack">Slack thread</button><button data-t="release">Release</button><button data-t="settings">Settings</button></div>
-      <div class="pane" id="pane"></div>
-    </section>
-  </div>
+    <div class="steps" id="steps"></div>
+    <div class="stats" id="stats"></div>
+    <section class="Box mbox" id="now"></section>
+    <div class="grid">
+      <section class="Box">
+        <div class="Box-header"><span class="tabsel" id="filter"></span><span class="sp"></span><span class="muted" id="counts" style="font-size:13px"></span></div>
+        <div id="prs"></div>
+        <form class="add" id="addForm" hidden><input id="addUrl" type="url" placeholder="Add a PR by URL" required><button class="btn">Add</button></form>
+      </section>
+      <section class="Box">
+        <nav class="unav" id="tabs"><button data-t="activity">Activity</button><button data-t="slack">Slack thread</button><button data-t="release">Release</button><button data-t="settings">Settings</button></nav>
+        <div class="pane" id="pane"></div>
+      </section>
+    </div>
   </div>
 </main>
 
 <dialog id="dlg"><form method="dialog">
-  <b>Backend</b>
-  <div class="muted" style="font-size:13px;margin-top:4px">The page talks to <code>server.py</code> on your Mac. The token fills in by itself; change it only if you point this page at another backend.</div>
-  <label for="cUrl">URL</label><input id="cUrl">
-  <label for="cTok">Token</label><input id="cTok" type="password">
-  <div class="row" style="justify-content:flex-end"><button value="cancel" formnovalidate>Cancel</button><button class="pri" value="ok">Save</button></div>
+  <div class="dh">Backend</div>
+  <div class="db">
+    <div class="muted" style="font-size:13px">The page talks to <code>server.py</code> on your Mac. The token fills in by itself; change it only if you point this page at another backend.</div>
+    <label for="cUrl">URL</label><input id="cUrl" type="text">
+    <label for="cTok">Token</label><input id="cTok" type="password">
+  </div>
+  <div class="df"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn btn-primary" value="ok">Save</button></div>
 </form></dialog>
 
 <script>
@@ -148,8 +197,23 @@ if (hp.get("token")) { conf.token = hp.get("token"); store.set("lrd.token", conf
 let S = null, sending = "", timer = null, filter = store.get("lrd.filter", "pending"), tab = store.get("lrd.tab", "activity");
 if (store.get("lrd.theme", "")) document.documentElement.dataset.theme = store.get("lrd.theme", "");
 
+// Octicons (MIT, github.com/primer/octicons)
+const OCT = {
+  merge: "M5.45 5.154A4.25 4.25 0 0 0 9.25 7.5h1.378a2.251 2.251 0 1 1 0 1.5H9.25A5.734 5.734 0 0 1 5 7.123v3.505a2.25 2.25 0 1 1-1.5 0V5.372a2.25 2.25 0 1 1 1.95-.218ZM4.25 13.5a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm8.5-4.5a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5ZM5 3.25a.75.75 0 1 0 0 .005V3.25Z",
+  pr: "M1.5 3.25a2.25 2.25 0 1 1 3 2.122v5.256a2.251 2.251 0 1 1-1.5 0V5.372A2.25 2.25 0 0 1 1.5 3.25Zm5.677-.177L9.573.677A.25.25 0 0 1 10 .854V2.5h1A2.5 2.5 0 0 1 13.5 5v5.628a2.251 2.251 0 1 1-1.5 0V5a1 1 0 0 0-1-1h-1v1.646a.25.25 0 0 1-.427.177L7.177 3.427a.25.25 0 0 1 0-.354ZM3.75 2.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Zm0 9.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Zm8.25.75a.75.75 0 1 0 1.5 0 .75.75 0 0 0-1.5 0Z",
+  check: "M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z",
+  x: "M3.72 3.72a.75.75 0 0 1 1.06 0L8 6.94l3.22-3.22a.749.749 0 0 1 1.275.326.749.749 0 0 1-.215.734L9.06 8l3.22 3.22a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215L8 9.06l-3.22 3.22a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L6.94 8 3.72 4.78a.75.75 0 0 1 0-1.06Z",
+  dot: "M8 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z",
+  clock: "M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM1.5 8a6.5 6.5 0 1 0 13 0 6.5 6.5 0 0 0-13 0Zm7-3.25v2.992l2.028.812a.75.75 0 0 1-.557 1.392l-2.5-1A.751.751 0 0 1 7 8.25v-3.5a.75.75 0 0 1 1.5 0Z",
+  people: "M2 5.5a3.5 3.5 0 1 1 5.898 2.549 5.508 5.508 0 0 1 3.034 4.084.75.75 0 1 1-1.482.235 4 4 0 0 0-7.9 0 .75.75 0 0 1-1.482-.236A5.507 5.507 0 0 1 3.102 8.05 3.493 3.493 0 0 1 2 5.5ZM11 4a3.001 3.001 0 0 1 2.22 5.018 5.01 5.01 0 0 1 2.56 3.012.749.749 0 0 1-.885.954.752.752 0 0 1-.549-.514 3.507 3.507 0 0 0-2.522-2.372.75.75 0 0 1-.574-.73v-.352a.75.75 0 0 1 .416-.672A1.5 1.5 0 0 0 11 5.5.75.75 0 0 1 11 4Zm-5.5-.5a2 2 0 1 0-.001 3.999A2 2 0 0 0 5.5 3.5Z",
+  rocket: "M14.064 0h.186C15.216 0 16 .784 16 1.75v.186a8.752 8.752 0 0 1-2.564 6.186l-.458.459c-.314.314-.641.616-.979.904v3.207c0 .608-.315 1.172-.833 1.49l-2.774 1.707a.749.749 0 0 1-1.11-.418l-.954-3.102a1.214 1.214 0 0 1-.145-.125L3.754 9.816a1.218 1.218 0 0 1-.124-.145L.528 8.717a.749.749 0 0 1-.418-1.11l1.71-2.774A1.748 1.748 0 0 1 3.31 4h3.204c.288-.338.59-.665.904-.979l.459-.458A8.749 8.749 0 0 1 14.064 0ZM8.938 3.623h-.002l-.458.458c-.76.76-1.437 1.598-2.02 2.5l-1.5 2.317 2.143 2.143 2.317-1.5c.902-.583 1.74-1.26 2.499-2.02l.459-.458a7.25 7.25 0 0 0 2.123-5.127V1.75a.25.25 0 0 0-.25-.25h-.186a7.249 7.249 0 0 0-5.125 2.123ZM3.56 14.56c-.732.732-2.334 1.045-3.005 1.148a.234.234 0 0 1-.201-.064.234.234 0 0 1-.064-.201c.103-.671.416-2.273 1.15-3.003a1.502 1.502 0 1 1 2.12 2.12Zm6.94-3.935c-.088.06-.177.118-.266.175l-2.35 1.521.548 1.783 1.949-1.2a.25.25 0 0 0 .119-.213ZM3.678 8.116 5.2 5.766c.058-.09.117-.178.176-.266H3.309a.25.25 0 0 0-.213.119l-1.2 1.95ZM12 5a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z",
+  slash: "M4.47.22A.749.749 0 0 1 5 0h6c.199 0 .389.079.53.22l4.25 4.25c.141.14.22.331.22.53v6a.749.749 0 0 1-.22.53l-4.25 4.25A.749.749 0 0 1 11 16H5a.749.749 0 0 1-.53-.22L.22 11.53A.749.749 0 0 1 0 11V5c0-.199.079-.389.22-.53Zm.84 1.28L1.5 5.31v5.38l3.81 3.81h5.38l3.81-3.81V5.31L10.69 1.5ZM8 4a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-1.5 0v-3.5A.75.75 0 0 1 8 4Zm0 8a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z",
+};
+const ic = (n, size = 16, cls = "") => `<svg class="oct ${cls}" viewBox="0 0 16 16" width="${size}" height="${size}" aria-hidden="true"><path d="${OCT[n]}"/></svg>`;
+$("logo").innerHTML = ic("rocket", 20, "fg-done");
+
 const ORDER = ["lcnc-backend", "lcnc-services", "lcnc-app", "frontend", "electron-app", "BStackAutomation"];
-const NOT_OURS = { frontend: "QA ops merges", "electron-app": "merge by hand", BStackAutomation: "after prod" };
+const NOT_OURS = { frontend: "QA ops merges", "electron-app": "Merge by hand", BStackAutomation: "After prod" };
 const fmtT = (iso) => iso ? new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false }) : "";
 const tsT = (ts) => fmtT(new Date(parseFloat(ts) * 1000).toISOString());
 
@@ -162,8 +226,8 @@ const NOW = {
   releasy_running: ["Releasy is building {version}", "Following the Jenkins build. Nothing to do until it finishes."],
   release_done: ["Merge the bump and infra PRs", "Releasy succeeded. Merging these deploys backend and services."],
   deploying: ["Deploying backend and services", "Merging the bump PRs (CI triggers posted if blocked), then the infra PR."],
-  fe_go: ["Waiting for the frontend deploy", "QA ops deploys the frontend. Mark it here once it's out."],
-  sanity: ["Sanity", "Each PR owner checks their change on prod."],
+  fe_go: ["Waiting for the frontend deploy", "QA ops deploys the frontend. It moves on when they reply \"FE deployed\" in the thread."],
+  sanity: ["Sanity checks", "Each PR owner checks their change on prod and replies ✅ in the Slack thread."],
   done: ["{version} is out", "Release finished."],
   failed: ["Releasy failed", "Check the Jenkins build, fix the cause, then go back and start it again."],
   skipped: ["No release today", "Nothing runs today."],
@@ -204,136 +268,156 @@ function conn(ok, msg) {
   $("stepLna").hidden = location.protocol !== "https:";
   if (!ok) $("whyOff").textContent = /pairing refused/.test(msg || "") ? "Your backend doesn't accept this page's address. Add it to \"origins\" in ~/.lcnc-release/config.json."
     : location.protocol === "https:" ? "Can't reach the backend on this Mac. Do step 1 if you haven't, and allow Chrome's prompt." : "Can't reach the backend. Do step 1.";
-  $("conn").textContent = ok ? "Connected" : "Offline"; $("conn").className = ok ? "ok" : "bad";
-  const lna = location.protocol === "https:" ? ` If Chrome asked to let this site access devices on your local network, click <b>Allow</b> (or: lock icon in the address bar → Local network access → Allow), then reload.` : "";
-  $("banner").innerHTML = ok ? "" : `<div class="banner">Can't reach the backend at ${esc(conf.url)} (${esc(/timed out|abort/i.test(msg || "") ? "no answer" : msg || "no response")}). Start <code>python3 backend/server.py</code> on your Mac, or check Backend.${lna}</div>`;
+  $("conn").innerHTML = ok ? `${ic("dot", 12)} Connected` : `${ic("dot", 12)} Offline`;
+  $("conn").className = "Label " + (ok ? "" : "Label--danger"); $("conn").style.color = ok ? "var(--success)" : "";
 }
 const fill = (t) => t.replace(/{open}/g, S.settings.open).replace(/{close}/g, S.settings.close).replace(/{sync}/g, S.settings.sync_minutes).replace(/{version}/g, S.version || "?");
 const isMerged = (p) => (p.merge || {}).result === "merged" || p.bucket === "merged";
+// [label, State modifier, icon, icon colour]
 function status(p) {
-  if (isMerged(p)) return ["merged", "ok"];
-  if (NOT_OURS[p.repo]) return [NOT_OURS[p.repo], "muted"];
+  if (isMerged(p)) return ["Merged", "merged", "merge", "fg-done"];
+  if (NOT_OURS[p.repo]) return [NOT_OURS[p.repo], "neutral", "pr", "muted"];
   const m = (p.merge || {}).result;
-  if (m === "failed") return ["merge failed", "bad"]; if (m === "retrying") return ["retrying", "warn"];
-  if (!p.bucket) return ["checking", "muted"];
-  return p.bucket === "ready" ? ["ready", ""] : ["blocked", "bad"];
+  if (m === "failed") return ["Merge failed", "closed", "pr", "fg-danger"];
+  if (m === "retrying") return ["Retrying", "attention", "pr", "fg-attention"];
+  if (!p.bucket) return ["Checking", "neutral", "pr", "muted"];
+  return p.bucket === "ready" ? ["Ready", "open", "pr", "fg-success"] : ["Blocked", "closed", "pr", "fg-danger"];
 }
 
 function render() {
   const st = S.stage, ids = S.stages.map((x) => x.id), i = ids.indexOf(st), failAt = ids.indexOf("releasy_running");
   $("date").textContent = new Date(S.date + "T00:00").toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" });
-  $("ver").textContent = S.version || "";
+  $("ver").textContent = S.version ? "v" + S.version : "";
   $("busy").textContent = S.busy ? S.busy + "…" : (S.queued ? "action queued…" : S.checked_at ? "updated " + fmtT(S.checked_at) : "");
+  const label = st === "failed" ? "Releasy failed" : st === "skipped" ? "No release today" : (S.stages.find((x) => x.id === st) || {}).label || st;
 
-  $("trail").innerHTML = st === "skipped" ? '<span class="c">No release today</span>' : S.stages.map((x, k) => {
-    const cls = st === "failed" && k === failAt ? "f" : k === i ? "c" : (st === "done" || k < i || (st === "failed" && k < failAt)) ? "d" : "";
-    const at = (S.stage_at || {})[x.id], when = at && (cls === "d" || cls === "c" || cls === "f") ? `<small>${cls === "c" ? "since " : ""}${fmtT(at)}</small>` : "";
-    return `<span class="${cls}">${esc(cls === "f" ? "Releasy failed" : x.label)}${when}</span>`;
+  // steps
+  $("steps").innerHTML = st === "skipped" ? `<span class="step cur"><span class="ic"></span>No release today</span>` : S.stages.map((x, k) => {
+    const cls = st === "failed" && k === failAt ? "fail" : k === i ? "cur" : (st === "done" || k < i || (st === "failed" && k < failAt)) ? "done" : "";
+    const at = (S.stage_at || {})[x.id], when = at && cls ? `<small>${cls === "cur" ? "since " : ""}${fmtT(at)}</small>` : "";
+    const icon = cls === "done" ? ic("check", 16) : cls === "fail" ? ic("x", 16) : "";
+    return `<span class="step ${cls}"><span class="ic">${icon}</span><span>${esc(cls === "fail" ? "Releasy failed" : x.label)}${when}</span></span>`;
   }).join("");
 
-  const label = st === "failed" ? "Releasy failed" : st === "skipped" ? "No release today" : (S.stages.find((x) => x.id === st) || {}).label || st;
+  // stats
   const allP = Object.values(S.prs || {}), mergedN = allP.filter(isMerged).length, R = S.releasy || {}, D = S.deploy || {};
-  const rowsS = S.sanity_rows || [], sanDone = rowsS.filter((r) => r.done_at).length;
-  const strip = [allP.length ? `PRs <b>${mergedN}/${allP.length} merged</b>` : "",
-    R.build ? `Releasy <a class="mono" href="${esc(R.url || "")}" target="_blank" rel="noopener">#${esc(R.build)}</a> <b class="${R.result === "SUCCESS" ? "ok" : R.result ? "bad" : ""}">${esc((R.result || "running").toLowerCase())}</b>${R.minutes ? ` in ${R.minutes} min` : ""}` : "",
-    ["fe_go", "sanity", "done"].includes(st) || (D.infra || {}).result === "merged" ? "Backend + services <b class=\"ok\">deployed</b>" : "",
-    ["sanity", "done"].includes(st) ? "Frontend <b class=\"ok\">deployed</b>" : "",
-    rowsS.length ? `Sanity <b class="${sanDone === rowsS.length ? "ok" : ""}">${sanDone}/${rowsS.length}</b>` : ""].filter(Boolean);
-  $("strip").innerHTML = strip.map((x) => `<span>${x}</span>`).join("");
-  document.title = `${label}${rowsS.length && st === "sanity" ? ` ${sanDone}/${rowsS.length}` : ""} · ${S.version || "LCNC release"}`;
+  const rows = S.sanity_rows || [], doneN = rows.filter((r) => r.done_at).length;
+  const stats = [allP.length ? `${ic("merge", 16, "fg-done")} <b>${mergedN}/${allP.length}</b> merged` : "",
+    R.build ? `${ic("rocket", 16)} Releasy <a class="mono" href="${esc(R.url || "")}" target="_blank" rel="noopener">#${esc(R.build)}</a> <b class="${R.result === "SUCCESS" ? "fg-success" : R.result ? "fg-danger" : ""}">${esc((R.result || "running").toLowerCase())}</b>${R.minutes ? ` in ${R.minutes} min` : ""}` : "",
+    ["fe_go", "sanity", "done"].includes(st) || (D.infra || {}).result === "merged" ? `${ic("check", 16, "fg-success")} Backend + services deployed` : "",
+    ["sanity", "done"].includes(st) ? `${ic("check", 16, "fg-success")} Frontend deployed` : "",
+    rows.length ? `${ic("people", 16)} Sanity <b>${doneN}/${rows.length}</b>` : ""].filter(Boolean);
+  $("stats").innerHTML = stats.map((x) => `<span>${x}</span>`).join("");
+  document.title = `${label}${rows.length && st === "sanity" ? ` ${doneN}/${rows.length}` : ""} · ${S.version || "LCNC release"}`;
+
+  // merge box
   const [ttl, txt] = NOW[st] || [st, ""], acts = S.actions || [], checks = S.checks || [];
   const bad = checks.filter((c) => !c.ok), good = checks.filter((c) => c.ok);
   const bumpable = ["waiting", "window_open", "window_closed", "merging", "ready_to_release"].includes(st);
   const major = acts.filter((a) => !MINOR.has(a.id)).sort((a, b) => (b.primary ? 1 : 0) - (a.primary ? 1 : 0));
   const work = S.busy ? S.busy : S.queued || sending ? (sending || "Starting") : "", lock = work ? "disabled" : "";
-  const rows = S.sanity_rows || [], doneN = rows.filter((r) => r.done_at).length;
-  const sanity = rows.length ? `<div class="san"><div><b>${doneN} of ${rows.length} done</b> <span class="muted">· owners reply ✅ in the Slack thread; it's read every 3 min</span></div>
-    <table><colgroup><col style="width:190px"><col><col style="width:200px"></colgroup>${rows.map((r) => `<tr>
-      <td>${esc(r.name)}</td>
-      <td>${r.prs.map((p) => `<a class="mono" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.repo)}#${esc(p.number)}</a>`).join(", ")}</td>
-      <td style="text-align:right">${r.done_at ? `<span class="ok">done ${fmtT(r.done_at)}</span> <span class="muted">${esc(r.via || "")}</span>`
-        : st === "sanity" ? `<span class="muted">waiting</span> <button class="link" data-san="${esc(r.name)}" ${lock}>mark done</button>` : '<span class="muted">not confirmed</span>'}</td></tr>`).join("")}</table></div>` : "";
-  $("now").innerHTML = `<h2>${esc(fill(ttl))}</h2><p>${esc(fill(txt))}</p>
-    ${work ? `<div class="working">Working on it: ${esc(work)}…</div>` : ""}
-    ${bad.length ? `<ul class="blk">${bad.map((c) => `<li><b>${esc(c.name)}:</b> ${esc(c.detail)}</li>`).join("")}</ul>` : ""}
-    ${good.length ? `<details class="passed"><summary>${good.length} check${good.length > 1 ? "s" : ""} passed</summary>${good.map((c) => `<div>${esc(c.name)}: ${esc(c.detail)}</div>`).join("")}</details>` : ""}
+  const tone = st === "done" ? ["done", "merge"] : st === "failed" || bad.length ? ["danger", "x"] : st === "skipped" ? ["neutral", "slash"]
+    : ["window_closed", "ready_to_release", "release_done"].includes(st) ? ["success", "check"] : ["attention", "clock"];
+  const sanity = rows.length ? `<div class="Box-row san"><div style="display:flex;gap:8px;align-items:baseline"><b>${doneN} of ${rows.length} confirmed</b>
+      <span class="muted" style="font-size:12px">owners reply ✅ in the Slack thread; read every 3 min</span></div>
+      <div class="progress"><span style="width:${rows.length ? Math.round(100 * doneN / rows.length) : 0}%"></span></div>
+      ${rows.map((r) => `<div class="sr"><span class="who">${r.done_at ? ic("check", 16, "fg-success") : ic("dot", 16, "fg-attention")} ${esc(r.name)}</span>
+        <span class="prs">${r.prs.map((p) => `<a class="mono" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.repo)}#${esc(p.number)}</a>`).join(", ")}</span>
+        <span>${r.done_at ? `<span class="fg-success">${fmtT(r.done_at)}</span> <span class="muted">${esc(r.via || "")}</span>`
+          : st === "sanity" ? `<button class="btn btn-sm" data-san="${esc(r.name)}" ${lock}>Mark done</button>` : '<span class="muted">not confirmed</span>'}</span></div>`).join("")}</div>` : "";
+  $("now").innerHTML = `<div class="Box-row head"><span class="mic ${tone[0]}">${ic(tone[1], 16)}</span>
+      <div style="min-width:0"><h3>${esc(fill(ttl))}</h3><p>${esc(fill(txt))}</p></div></div>
+    ${work ? `<div class="Box-row working"><span class="spin"></span>Working on it: ${esc(work)}…</div>` : ""}
+    ${bad.map((c) => `<div class="Box-row crow">${ic("x", 16, "fg-danger")}<div><span class="nm">${esc(c.name)}</span> <span class="dt">— ${esc(c.detail)}</span></div></div>`).join("")}
+    ${good.length ? `<div class="Box-row"><details><summary>${ic("check", 16, "fg-success")} ${good.length} check${good.length > 1 ? "s" : ""} passed</summary>
+      ${good.map((c) => `<div class="crow" style="padding:3px 0">${ic("check", 16, "fg-success")}<div><span class="nm">${esc(c.name)}</span> <span class="dt">— ${esc(c.detail)}</span></div></div>`).join("")}</details></div>` : ""}
     ${sanity}
-    <div class="row">
-      ${bumpable ? `<span>lcnc-webapp bump</span><span class="seg"><button class="${S.fe_bump === false ? "on" : ""}" data-bump="0">No</button><button class="${S.fe_bump === true ? "on" : ""}" data-bump="1">Yes</button></span>` : ""}
-      ${major.map((a) => `<button class="${a.primary ? "pri" : ""}" data-act="${esc(a.id)}" title="${esc(a.hint || "")}" ${a.disabled ? "disabled" : lock}>${esc(a.label)}</button>`).join("")}
-      <span class="sp"></span>${acts.filter((a) => MINOR.has(a.id)).map((a) => `<button class="link" data-act="${esc(a.id)}" title="${esc(a.hint || "")}" ${lock}>${esc(a.label)}</button>`).join("")}
+    <div class="Box-row foot">
+      ${bumpable ? `<span style="font-size:13px;font-weight:600">lcnc-webapp bump</span><span class="seg"><button class="${S.fe_bump === false ? "on" : ""}" data-bump="0">No</button><button class="${S.fe_bump === true ? "on" : ""}" data-bump="1">Yes</button></span>` : ""}
+      ${major.map((a) => `<button class="btn ${a.primary ? "btn-primary" : ""}" data-act="${esc(a.id)}" title="${esc(a.hint || "")}" ${a.disabled ? "disabled" : lock}>${esc(a.label)}</button>`).join("")}
+      <span class="sp"></span>${acts.filter((a) => MINOR.has(a.id)).map((a) => `<button class="btn btn-invisible btn-sm" data-act="${esc(a.id)}" title="${esc(a.hint || "")}" ${lock}>${esc(a.label)}</button>`).join("")}
     </div>`;
   $("now").querySelectorAll("[data-act]").forEach((b) => b.onclick = () => act({ action: b.dataset.act }, ASK[b.dataset.act], b.textContent));
   $("now").querySelectorAll("[data-bump]").forEach((b) => b.onclick = () => act({ action: "set_fe_bump", value: b.dataset.bump === "1" }));
-  $("now").querySelectorAll("[data-san]").forEach((b) => b.onclick = () => act({ action: "sanity_done", owner: b.dataset.san }));
+  $("now").querySelectorAll("[data-san]").forEach((b) => b.onclick = () => act({ action: "sanity_done", owner: b.dataset.san }, null, "Marking " + b.dataset.san));
 
-  const all = Object.values(S.prs || {});
-  const n = { merged: all.filter(isMerged).length, ready: all.filter((p) => status(p)[0] === "ready").length, blocked: all.filter((p) => status(p)[1] === "bad").length };
-  $("counts").innerHTML = `${all.length} total · <span class="ok">${n.merged} merged</span>${n.ready ? ` · ${n.ready} ready` : ""}${n.blocked ? ` · <span class="bad">${n.blocked} blocked</span>` : ""}`;
-  const nPend = all.filter((p) => !isMerged(p)).length, f = filter === "pending" && !nPend && all.length ? "all" : filter;
-  $("filter").querySelectorAll("button").forEach((b) => { b.className = b.dataset.f === f ? "on" : ""; b.onclick = () => { filter = b.dataset.f; store.set("lrd.filter", filter); render(); }; });
-  const shown = all.filter((p) => f === "all" || (f === "merged") === isMerged(p));
+  // PR list
+  const nPend = allP.filter((p) => !isMerged(p)).length, f = filter === "pending" && !nPend && allP.length ? "all" : filter;
+  $("filter").innerHTML = `<button data-f="pending" class="${f === "pending" ? "on" : ""}">${ic("pr", 16)} ${nPend} Pending</button>
+    <button data-f="merged" class="${f === "merged" ? "on" : ""}">${ic("check", 16)} ${mergedN} Merged</button><button data-f="all" class="${f === "all" ? "on" : ""}">All</button>`;
+  $("filter").querySelectorAll("button").forEach((b) => b.onclick = () => { filter = b.dataset.f; store.set("lrd.filter", filter); render(); });
+  const blockedN = allP.filter((p) => status(p)[1] === "closed").length;
+  $("counts").innerHTML = blockedN ? `<span class="fg-danger">${blockedN} blocked</span>` : "";
+  const shown = allP.filter((p) => f === "all" || (f === "merged") === isMerged(p));
   const early = ["waiting", "window_open", "window_closed"].includes(st);
   const groups = {}; shown.forEach((p) => (groups[p.repo] = groups[p.repo] || []).push(p));
   const repos = Object.keys(groups).sort((a, b) => ((ORDER.indexOf(a) + 1) || 99) - ((ORDER.indexOf(b) + 1) || 99));
-  $("prs").innerHTML = shown.length ? `<table><colgroup><col style="width:76px"><col><col style="width:112px"><col style="width:150px"></colgroup>${repos.map((r) => `<tr class="g"><td colspan="4">${esc(r)}</td></tr>` + groups[r].sort((a, b) => a.number - b.number).map((p) => {
-      const [sl, sc] = status(p), a = p.audit || {}, m = p.merge || {};
-      const why = sc === "bad" ? (m.result === "failed" ? m.note : p.why) : "";
+  $("prs").innerHTML = shown.length ? repos.map((r) => `<div class="grp">${esc(r)} <span class="Counter">${groups[r].length}</span></div>` + groups[r].sort((a, b) => a.number - b.number).map((p) => {
+      const [sl, sm, sic, scol] = status(p), a = p.audit || {}, m = p.merge || {};
+      const why = sm === "closed" ? (m.result === "failed" ? m.note : p.why) : "";
       const mig = (a.migrations || []).length;
-      const extra = [p.owner_name, mig ? `${mig} migration${mig > 1 ? "s" : ""}` : "", p.late ? "after 3 PM" : "", p.nudged_at ? "nudged " + fmtT(p.nudged_at) : ""].filter(Boolean);
-      return `<tr><td class="n mono"><a href="${esc(p.url)}" target="_blank" rel="noopener">#${esc(p.number)}</a></td>
-        <td class="t"><div class="x">${esc(a.title || "")}</div><div class="muted why">${esc(extra.join(" · "))}</div>${why ? `<div class="bad why">${esc(why)}</div>` : ""}</td>
-        <td class="s ${sc}">${esc(sl)}</td>
-        <td class="a">${p.can_merge ? `<button class="pri" data-merge="${esc(p.url)}" ${lock}>Merge</button>` : ""}${p.can_nudge ? `<button data-nudge="${esc(p.url)}" ${lock} title="Reply in the Slack thread tagging the owner with what's blocking">Nudge</button>` : ""}${early && !isMerged(p) ? `<button class="link" title="Remove from today's queue" data-rm="${esc(p.url)}">remove</button>` : ""}</td></tr>`;
-    }).join("")).join("")}</table>` : `<div class="empty">${all.length ? (f === "pending" ? "Nothing pending." : "Nothing here.") : "No PRs yet. They show up once posted in the 3 PM queue thread, or add one below."}</div>`;
+      const meta = [`#${p.number}`, p.owner_name ? `by ${esc(p.owner_name)}` : "", mig ? `${mig} migration${mig > 1 ? "s" : ""}` : "", p.late ? "after 3 PM" : "", p.nudged_at ? "nudged " + fmtT(p.nudged_at) : ""].filter(Boolean);
+      return `<div class="pr">${ic(sic, 16, scol)}<div class="main">
+          <a class="ttl" href="${esc(p.url)}" target="_blank" rel="noopener" title="${esc(a.title || "")}">${esc(a.title || p.repo + "#" + p.number)}</a>
+          <div class="meta">${meta.join(" · ")}</div>${why ? `<div class="why">${esc(why)}</div>` : ""}</div>
+        <div class="side">${p.can_merge ? `<button class="btn btn-sm btn-primary" data-merge="${esc(p.url)}" ${lock}>Merge</button>` : ""}
+          ${p.can_nudge ? `<button class="btn btn-sm" data-nudge="${esc(p.url)}" ${lock} title="Reply in the Slack thread tagging the owner with what's blocking">Nudge</button>` : ""}
+          ${early && !isMerged(p) ? `<button class="btn btn-sm btn-invisible" title="Remove from today's queue" data-rm="${esc(p.url)}">Remove</button>` : ""}
+          <span class="State State--${sm}">${ic(sic, 14)}${esc(sl)}</span></div></div>`;
+    }).join("")).join("") : `<div class="blank">${allP.length ? (f === "pending" ? "Nothing pending." : "Nothing here.") : "No PRs yet. They show up once posted in the 3 PM queue thread, or add one below."}</div>`;
   $("prs").querySelectorAll("[data-merge]").forEach((b) => b.onclick = () => act({ action: "merge_one", url: b.dataset.merge }, "Merge this PR now?", "Merging"));
   $("prs").querySelectorAll("[data-nudge]").forEach((b) => b.onclick = () => act({ action: "nudge", url: b.dataset.nudge }, "Post a Slack reply tagging the owner with what's blocking?", "Nudging the owner"));
   $("prs").querySelectorAll("[data-rm]").forEach((b) => b.onclick = () => act({ action: "remove_pr", url: b.dataset.rm }, "Remove this PR from today's queue?"));
   $("addForm").hidden = !["waiting", "window_open", "window_closed", "merging", "ready_to_release"].includes(st);
 
+  // tabs
+  const counts = { activity: (S.events || []).length, slack: (S.thread || []).length };
   $("tabs").querySelectorAll("button").forEach((b) => {
-    b.textContent = { activity: "Activity", slack: `Slack thread (${(S.thread || []).length})`, release: "Release", settings: "Settings" }[b.dataset.t];
-    b.className = b.dataset.t === tab ? "on" : ""; b.onclick = () => { tab = b.dataset.t; store.set("lrd.tab", tab); render(); };
+    const t = b.dataset.t; b.className = t === tab ? "on" : "";
+    b.innerHTML = { activity: "Activity", slack: "Slack thread", release: "Release", settings: "Settings" }[t] + (counts[t] ? ` <span class="Counter">${counts[t]}</span>` : "");
+    b.onclick = () => { tab = t; store.set("lrd.tab", tab); render(); };
   });
   $("pane").innerHTML = PANES[tab]();
   $("pane").querySelectorAll("[data-set]").forEach((x) => x.onchange = () => {
     if (x.checked && !confirm("Turn this on? It acts without asking.")) { x.checked = false; return; }
     act({ action: "setting", key: x.dataset.set, value: x.checked });
   });
-  $("pane").querySelectorAll("[data-act]").forEach((b) => b.onclick = () => act({ action: b.dataset.act }));
+  $("pane").querySelectorAll("[data-act]").forEach((b) => b.onclick = () => act({ action: b.dataset.act }, null, "Reading the Slack thread"));
 }
 
 const linkify = (t) => esc(t).replace(/&lt;[@!](?:subteam\^)?[A-Z0-9]+\|?([^&]*?)&gt;/g, (m, nm) => `<b>@${nm || "someone"}</b>`)
   .replace(/&lt;(https?:\/\/[^|&]+?)(?:\|([^&]*?))?&gt;|(https?:\/\/[^\s<>&]+)/g, (m, u1, lb, u2) => { const u = u1 || u2;
     return `<a href="${u}" target="_blank" rel="noopener">${lb || u.replace(/^https:\/\/github\.com\/browserstack\//, "").replace("/pull/", "#")}</a>`; });
 const PANES = {
-  activity: () => (S.events || []).slice().reverse().map((e) => `<div class="li"><span class="tm">${fmtT(e.at)}</span><span class="${e.level === "error" ? "bad" : ""}" style="${e.level === "stage" ? "font-weight:600" : ""}">${esc(e.msg)}</span></div>`).join("") || '<div class="empty" style="border:0">Nothing yet today.</div>',
+  activity: () => (S.events || []).slice().reverse().map((e) => `<div class="ev ${esc(e.level)}"><time>${fmtT(e.at)}</time><span class="dot"></span><span class="txt">${esc(e.msg)}</span></div>`).join("")
+    || '<div class="blank" style="border:0">Nothing yet today.</div>',
   slack: () => {
     const th = S.thread || [];
-    return `<div class="kv"><span class="muted">${S.thread_synced ? "Read at " + fmtT(S.thread_synced) : "Not read yet"}</span>${S.stage !== "waiting" ? '<button data-act="sync">Refresh</button>' : ""}</div>`
-      + (th.slice().sort((a, b) => parseFloat(b.ts) - parseFloat(a.ts)).map((r) => `<div class="li ${r.bot ? "botmsg" : ""}"><span class="tm">${tsT(r.ts)}</span><div style="min-width:0"><b>${esc(r.user_name || r.user_id)}</b>
-          ${r.late ? '<span class="warn"> · after 3 PM</span>' : ""}${r.bot ? '<span class="muted"> · bot</span>' : ""}<div class="msg">${linkify(r.text)}</div></div></div>`).join("") || '<div class="empty">No replies.</div>');
+    return `<div class="kv"><span>${S.thread_synced ? "Read at " + fmtT(S.thread_synced) : "Not read yet"}</span>${S.stage !== "waiting" ? '<button class="btn btn-sm" data-act="sync">Refresh</button>' : ""}</div>`
+      + (th.slice().sort((a, b) => parseFloat(b.ts) - parseFloat(a.ts)).map((r) => `<div class="ev ${r.bot ? "bot" : ""}"><time>${tsT(r.ts)}</time><div style="min-width:0"><b>${esc(r.user_name || r.user_id)}</b>
+          ${r.late ? ' <span class="Label Label--attention">after 3 PM</span>' : ""}${r.bot ? ' <span class="Label">bot</span>' : ""}<div class="msg">${linkify(r.text)}</div></div></div>`).join("") || '<div class="blank">No replies.</div>');
   },
   release: () => {
     const R = S.releasy || {}, L = S.release_log || {}, I = S.infra, D = S.deploy || {}, plan = S.plan || {};
     const rows = [["Version", `<span class="mono">${esc(S.version || "—")}</span>`], ["Last prod release", `<span class="mono">${esc(S.last_version || "—")}</span>`],
-      ["lcnc-webapp bump", S.fe_bump === null ? '<span class="bad">not chosen</span>' : S.fe_bump ? "Yes" : "No"], ["Electron", plan.electron ? "Yes" : "No"]];
+      ["lcnc-webapp bump", S.fe_bump === null ? '<span class="fg-danger">not chosen</span>' : S.fe_bump ? "Yes" : "No"], ["Electron", plan.electron ? "Yes" : "No"]];
     if (R.build || R.queue) rows.push(["ReleasyAutomation", `${R.build ? `<a class="mono" href="${esc(R.url || "")}" target="_blank" rel="noopener">#${esc(R.build)}</a>` : "in queue"}
-      <span class="${R.result === "SUCCESS" ? "ok" : R.result ? "bad" : ""}">${esc((R.result || (R.building ? "building" : "waiting")).toLowerCase())}</span>${R.adopted ? ' <span class="muted">(started outside)</span>' : ""}`]);
-    Object.entries(L.prs || {}).forEach(([k, p]) => rows.push([`${k} PR`, `<a class="mono" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.repo)}#${esc(p.number)}</a> <span class="${(D[k] || {}).result === "merged" ? "ok" : "muted"}" title="${esc((D[k] || {}).note || "")}">${esc((D[k] || {}).result || "open")}</span>`]));
-    if (I) rows.push(["Infra tags", I.ok ? '<span class="ok">match</span>' : `<span class="bad">${esc((I.problems || []).join("; "))}</span>`]);
+      <span class="${R.result === "SUCCESS" ? "fg-success" : R.result ? "fg-danger" : ""}">${esc((R.result || (R.building ? "building" : "waiting")).toLowerCase())}</span>${R.adopted ? ' <span class="muted">(started outside)</span>' : ""}`]);
+    Object.entries(L.prs || {}).forEach(([k, p]) => rows.push([`${k} PR`, `<a class="mono" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.repo)}#${esc(p.number)}</a> ${(D[k] || {}).result === "merged"
+      ? `<span class="State State--merged" style="height:20px">${ic("merge", 12)}Merged</span>` : `<span class="muted" title="${esc((D[k] || {}).note || "")}">${esc((D[k] || {}).result || "open")}</span>`}`]));
+    if (I) rows.push(["Infra tags", I.ok ? `<span class="fg-success">${ic("check", 16)} match</span>` : `<span class="fg-danger">${esc((I.problems || []).join("; "))}</span>`]);
     const notes = (L.warnings || []).map((w) => /IMAGE CREATED/.test(w) ? (I && I.ok ? "" : "Releasy's log shows an empty image tag. Check the infra tags before merging the infra PR.")
       : /backmerge failed/i.test(w) ? "<b>To do:</b> Releasy couldn't merge trunk back into the release branch. Do that merge by hand."
       : /RELEASE AUTOMATION COMPLETED/.test(w) ? "Releasy's log has no completion line. The run may have failed or the log is cut; check the build." : esc(w)).filter(Boolean);
-    return rows.map(([k, v]) => `<div class="kv"><span class="muted">${k}</span><span>${v}</span></div>`).join("") + notes.map((n) => `<div class="kv warn"><span>${n}</span></div>`).join("");
+    return rows.map(([k, v]) => `<div class="kv"><span>${k}</span><span>${v}</span></div>`).join("") + notes.map((n) => `<div class="flash flash-warn">${ic("slash", 16, "fg-attention")} ${n}</div>`).join("");
   },
   settings: () => {
-    const sw = (k, t, d) => `<label class="kv"><span>${t}<div class="muted" style="font-size:12px">${d}</div></span><input type="checkbox" style="width:auto" data-set="${k}" ${S.settings[k] ? "checked" : ""}></label>`;
+    const sw = (k, t, d) => `<label class="kv" style="cursor:pointer"><span style="color:var(--fg)"><b>${t}</b><div class="muted" style="font-size:12px">${d}</div></span><input type="checkbox" data-set="${k}" ${S.settings[k] ? "checked" : ""}></label>`;
     return sw("auto_merge", "Auto-merge at window close", "Merges once the close checks pass")
       + sw("auto_releasy", "Auto-start Releasy", "Starts once merges, migrations and plan pass")
       + sw("slack_notify", "Post stage changes to Slack", "Short replies in the queue thread")
-      + `<div class="kv"><span class="muted">Release window</span><span>${esc(S.settings.open)}–${esc(S.settings.close)} IST, weekdays</span></div>
-         <div class="kv"><span class="muted">Backend</span><span class="mono">${esc(conf.url)}</span></div>`;
+      + `<div class="kv"><span>Release window</span><span>${esc(S.settings.open)}–${esc(S.settings.close)} IST, weekdays</span></div>
+         <div class="kv"><span>Backend</span><span class="mono">${esc(conf.url)}</span></div>`;
   },
 };
 
