@@ -7,6 +7,8 @@
 <meta name="robots" content="noindex">
 <meta name="grout-version" content="20261203181107">
 <link rel="icon" href="icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
 /* Primer (GitHub) tokens */
 :root {
@@ -213,7 +215,7 @@ pre.notes { white-space: pre-wrap; font-family: var(--mono); font-size: 12px; ba
 .tchart figcaption { display: flex; gap: 6px; align-items: baseline; font-size: 12px; flex-wrap: wrap; } .tchart figcaption b:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
 .tchart .tsum { margin-left: auto; } .tchart svg { width: 100%; height: auto; display: block; overflow: visible; }
 .tchart text { font-size: 9px; fill: var(--muted); } .tg { stroke: var(--border-muted); stroke-width: 1; }
-.tm, .tdot { fill: var(--accent); } .tl { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.tm, .tdot { fill: var(--chart, var(--accent)); } .tl { fill: none; stroke: var(--chart, var(--accent)); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .tdep { stroke: var(--fg); stroke-width: 1; stroke-dasharray: 3 3; opacity: .55; } .tchart text.tdl { fill: var(--fg); opacity: .7; }
 .tx { stroke: var(--muted); stroke-width: 1; } .thit { fill: transparent; cursor: crosshair; }
 .tip { position: fixed; z-index: 70; pointer-events: none; background: var(--fg); color: var(--canvas); font-size: 12px; line-height: 1.5; padding: 8px 10px; border-radius: 6px; max-width: 230px; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
@@ -252,6 +254,41 @@ svg.chart text { font-size: 10px; fill: var(--muted); } svg.chart text.tdl { fil
 .re-t { min-width: 0; display: grid; gap: 4px; justify-items: start; } .re-t .etext, .re-t .likely { justify-self: stretch; }
 .ctl-l { font-size: 12px; color: var(--muted); margin-left: 10px; } .obs-ctl .tabsel { background: var(--subtle); border-radius: 8px; padding: 4px 10px; } .etext { font-family: var(--mono); font-size: 12px; word-break: break-word; }
 .obs-src { font-size: 12px; margin: 16px 0 32px; } .podlist { font-size: 12px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+/* stepper, done mark, browser tabs, charts' second series, release insights, today card */
+.stepper { overflow-x: auto; padding: 20px 0 8px; margin-top: 18px; border-top: 1px solid var(--border-muted); }
+.stepper-in { display: grid; grid-template-columns: repeat(var(--n), minmax(86px, 1fr)); min-width: calc(var(--n) * 86px); }
+.st { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; font-size: 12px; color: var(--muted); padding: 0 4px; }
+.st::before, .st::after { content: ""; position: absolute; top: 12px; height: 2px; width: 50%; background: var(--border); }
+.st::before { left: 0; } .st::after { right: 0; } .st:first-child::before, .st:last-child::after { display: none; }
+.st.done::before, .st.done::after, .st.cur::before, .st.fail::before { background: var(--gold); }
+.st .dot { position: relative; z-index: 1; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--canvas); border: 2px solid var(--border); }
+.st.done .dot { background: var(--gold); border-color: var(--gold); color: #121212; }
+.st.cur .dot { border-color: var(--gold); box-shadow: 0 0 0 5px var(--accent-soft); } .st.cur .dot::after { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--gold); animation: pulse 1.6s ease-in-out infinite; }
+.st.fail .dot { background: var(--danger); border-color: var(--danger); color: #fff; }
+.st.done, .st.cur { color: var(--fg); } .st.cur .sl { font-weight: 800; } .st .sl { line-height: 1.25; } .st .stime { font-family: var(--mono); font-size: 11px; color: var(--muted); min-height: 14px; }
+@keyframes pulse { 50% { transform: scale(.55); opacity: .5; } }
+.verrow { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.donemark { display: inline-flex; gap: 8px; align-items: center; padding: 6px 14px 6px 10px; border: 2px solid var(--success); color: var(--success); font-weight: 800; font-size: 14px; letter-spacing: .06em; text-transform: uppercase; border-radius: 2px; transform: rotate(-2deg); }
+.navdone { margin-left: auto; color: var(--success); font-weight: 800; }
+#relObs { padding: 0 22px 22px; } #relObs .obs-title { padding-top: 22px; } #relObs .obs-src { margin-bottom: 0; }
+.btabs { display: flex; gap: 4px; align-items: flex-end; padding: 0 6px; margin-top: 28px; overflow-x: auto; overflow-y: hidden; }
+.btabs button { font: inherit; font-size: 13px; font-weight: 700; color: var(--muted); background: var(--subtle); border: 1px solid var(--border-muted); border-bottom: 0; padding: 10px 18px 9px;
+  border-radius: 8px 8px 0 0; cursor: pointer; display: inline-flex; gap: 8px; align-items: center; white-space: nowrap; position: relative; top: 1px; }
+.btabs button:hover { color: var(--fg); background: var(--btn-hover); }
+.btabs button.on { background: var(--canvas); color: var(--fg); z-index: 2; box-shadow: inset 0 2px 0 var(--gold); }
+.rtabs { border-top-left-radius: 0 !important; position: relative; z-index: 1; }
+form.addtop { border-top: 0; border-bottom: 1px solid var(--border-muted); background: var(--subtle); padding: 14px 16px; } form.addtop input { font-size: 14px; }
+.tyd { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 4 3; opacity: .8; }
+.lgd { display: inline-flex; gap: 6px; align-items: center; font-size: 11px; color: var(--muted); font-weight: 500; margin-left: 8px; }
+.lgd i { display: inline-block; width: 14px; height: 0; border-top: 2px solid var(--chart); margin-left: 6px; } .lgd i.ly { border-top: 2px dashed var(--muted); } .lgd i.lm { border-top: 6px solid var(--border); }
+.ev-chart .lgd { margin: 0 0 4px; }
+.cmp { display: grid; grid-template-columns: 150px 1fr 64px 120px; gap: 12px; align-items: center; padding: 6px 0; font-size: 13px; }
+.cmp .bars { position: relative; height: 18px; } .cmp .bars span { position: absolute; left: 0; height: 6px; } .cmp .b1 { top: 2px; background: var(--chart); } .cmp .b2 { top: 10px; background: var(--border); }
+.cmp b { text-align: right; } .insrel { padding: 16px 0 8px; } .insrel .kpis { padding: 0 16px; }
+.daycard { display: block; margin-top: 16px; border: 1px solid var(--border-muted); border-left: 3px solid var(--border); background: var(--canvas); padding: 16px 20px; color: var(--fg); border-radius: 4px; }
+.daycard:hover { text-decoration: none; border-color: var(--gold); } .daycard.ok { border-left-color: var(--success); } .daycard.warn { border-left-color: var(--attention); } .daycard.bad { border-left-color: var(--danger); }
+.dhead { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; } .dhead .go { margin-left: auto; color: var(--gold); font-weight: 700; }
+.dgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; margin-top: 14px; } .dnum { font-size: 22px; font-weight: 800; letter-spacing: -.02em; margin: 2px 0; }
 /* release calendar (weekdays only) */
 .cal { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; border: 1px solid var(--border); border-radius: 8px; padding: 16px; }
 .calh { font-weight: 600; font-size: 14px; margin-bottom: 8px; }
@@ -315,6 +352,59 @@ body { background: var(--page); }
   .snav { display: flex; } .sfoot { margin: 0 0 0 auto; display: flex; flex: none; } .sfoot #holdBtn { width: auto; }
   .main .wrap { padding: 0 16px 48px; } .phead h1 { font-size: 22px; }
 }
+/* ===== theme: dark-first, minimal, warm off-white on near-black, one gold accent, sharp "pop" buttons ===== */
+:root {
+  --page: #f3f0e8; --canvas: #fffdf8; --subtle: #ece8dd; --inset: #f3f0e8; --fg: #121212; --muted: #6b675e; --border: #d9d3c4; --border-muted: #e4dfd2;
+  --accent: #8a6623; --chart: #9a7426; --gold: #b58a32; --done: #b58a32; --success: #1f8a4c; --danger: #c43c3c; --attention: #9a6a00; --neutral: #6b675e;
+  --btn: #fffdf8; --btn-hover: #f1ede2; --btn-border: #121212; --counter: #1212120f; --underline: #b58a32;
+  --success-soft: #e3f2e7; --danger-soft: #f8e3e1; --attention-soft: #f6ecd2; --accent-soft: #f3ead6;
+  --pop: #121212; --pop-fg: #fffdf8; --pop-edge: #b58a32; --shadow: none;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --page: #0a0a0b; --canvas: #141416; --subtle: #1b1b1e; --inset: #0a0a0b; --fg: #f2efe8; --muted: #8c8a85; --border: #2a2a2e; --border-muted: #222226;
+  --accent: #e3b764; --chart: #c2913a; --gold: #e3b764; --done: #e3b764; --success: #43c98a; --danger: #ff6b6b; --attention: #f1b44c; --neutral: #8c8a85;
+  --btn: #1b1b1e; --btn-hover: #232327; --btn-border: #3a3a40; --counter: #ffffff14; --underline: #e3b764;
+  --success-soft: #43c98a1f; --danger-soft: #ff6b6b1f; --attention-soft: #f1b44c1f; --accent-soft: #e3b7641a;
+  --pop: #f2efe8; --pop-fg: #0a0a0b; --pop-edge: #e3b764; } }
+:root[data-theme="dark"] {
+  --page: #0a0a0b; --canvas: #141416; --subtle: #1b1b1e; --inset: #0a0a0b; --fg: #f2efe8; --muted: #8c8a85; --border: #2a2a2e; --border-muted: #222226;
+  --accent: #e3b764; --chart: #c2913a; --gold: #e3b764; --done: #e3b764; --success: #43c98a; --danger: #ff6b6b; --attention: #f1b44c; --neutral: #8c8a85;
+  --btn: #1b1b1e; --btn-hover: #232327; --btn-border: #3a3a40; --counter: #ffffff14; --underline: #e3b764;
+  --success-soft: #43c98a1f; --danger-soft: #ff6b6b1f; --attention-soft: #f1b44c1f; --accent-soft: #e3b7641a;
+  --pop: #f2efe8; --pop-fg: #0a0a0b; --pop-edge: #e3b764; }
+body { font-family: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 14px; letter-spacing: .005em; -webkit-font-smoothing: antialiased; }
+h1, .phead h1, .obs-title h1, .bigver, .relcard .v, .kv2, .ot-v, .tile .tv { font-family: "Manrope", sans-serif; font-weight: 800; letter-spacing: -.03em; }
+.bigver, .relcard .v { font-family: "Manrope", sans-serif; }
+.eyebrow { color: var(--gold); letter-spacing: .18em; font-weight: 700; font-size: 11px; }
+.phead h1 { font-size: 32px; }
+/* sharp, flat surfaces with hairlines */
+.Box, .list, .cal, .ins, .relcard, .hero, .otile, .kpi, .tile, .mbox, .verdict, .holdbar, dialog { border-radius: 4px !important; box-shadow: none !important; }
+.Box-header { border-radius: 4px 4px 0 0 !important; }
+.appside { background: var(--canvas); border-right-color: var(--border-muted); }
+.snav a { border-radius: 3px; } .snav a.on { background: var(--subtle); box-shadow: inset 2px 0 0 var(--gold); }
+.side .glogo, .appside .glogo { border-radius: 6px; }
+.hero { background: var(--canvas); }
+/* buttons: square, the primary one "pops" off a gold edge */
+.btn { border-radius: 2px; font-weight: 600; border-color: var(--btn-border); }
+.btn-primary, .btn-primary:hover:not(:disabled) { background: var(--pop); color: var(--pop-fg); border: 1px solid var(--pop); box-shadow: 3px 3px 0 var(--pop-edge); transition: transform .08s, box-shadow .08s; }
+.btn-primary:hover:not(:disabled) { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--pop-edge); }
+.btn-primary:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--pop-edge); }
+.btn-danger, #holdBtn.on { box-shadow: 3px 3px 0 #00000055; }
+.btn-lg { border-radius: 2px; letter-spacing: .02em; text-transform: uppercase; font-size: 14px; padding: 12px 22px; }
+/* pills and chips: flat, uppercase, tight */
+.State { border-radius: 2px; text-transform: uppercase; letter-spacing: .06em; font-size: 11px; font-weight: 700; }
+.State--merged { background: var(--done); color: #121212; } .State--attention { color: #121212; }
+.Label, .lchip, .Counter { border-radius: 2px; }
+.progress { border-radius: 0; height: 4px; } .progress span { background: var(--gold); }
+.kpi:hover, .relcard:hover { border-color: var(--gold); box-shadow: none; transform: translateY(-1px); }
+.relcard .go, a.go { color: var(--gold); }
+.unav button.on { border-bottom-color: var(--gold); }
+.tabsel button.on { color: var(--fg); }
+.cd.electron { background: var(--accent-soft); border-color: var(--gold); } .cd.today { box-shadow: 0 0 0 2px var(--gold); }
+.verdict.ok { border-left: 3px solid var(--success); } .verdict.warn { border-left: 3px solid var(--attention); } .verdict.bad { border-left: 3px solid var(--danger); }
+.ftable .fr.flag { background: var(--accent-soft); }
+code.sample, code.cp, pre.notes { border-radius: 2px; }
 </style>
 </head>
 <body>
@@ -323,7 +413,7 @@ body { background: var(--page); }
   <a class="brand" href="#/" title="Overview"><img class="glogo" src="icon.png?v=2" width="34" height="34" alt=""><span><span class="word">Grout</span><span class="tagline">LCNC release desk</span></span></a>
   <nav class="snav" id="topnav">
     <a href="#/" data-v="home" title="Overview"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1.2"/><rect x="9" y="2" width="5" height="5" rx="1.2"/><rect x="2" y="9" width="5" height="5" rx="1.2"/><rect x="9" y="9" width="5" height="5" rx="1.2"/></svg><span class="lbl">Overview</span></a>
-    <a href="#/r/current" data-v="release" title="Release"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13.5V3M4 7l4-4 4 4"/></svg><span class="lbl">Release</span></a>
+    <a href="#/r/current" data-v="release" title="Release"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13.5V3M4 7l4-4 4 4"/></svg><span class="lbl">Release</span><span class="navdone" id="navRelDone" title="Today's release is done" hidden>✓</span></a>
     <a href="#/obs" data-v="obs" title="Observability"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8.5h3l2-5 3 10 2-5h3"/></svg><span class="lbl">Observability</span><span class="hdot" id="navHealth"></span></a>
     <a href="#/calendar" data-v="calendar" title="Calendar"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="2"/><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3"/></svg><span class="lbl">Calendar</span></a>
     <a href="#/insights" data-v="insights" title="Insights"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13.5V8.5M8 13.5V3M13 13.5V6"/></svg><span class="lbl">Insights</span></a>
@@ -354,7 +444,8 @@ body { background: var(--page); }
 
   <div id="holdBar" hidden></div>
   <div id="home" hidden></div>
-  <div id="obs" hidden>
+  <div id="obsPage" hidden>
+  <div id="obs">
     <div id="obsHead"></div>
     <div id="obsBody"></div>
     <section class="Box obs-sec" id="obsFeatBox">
@@ -368,23 +459,25 @@ body { background: var(--page); }
     <section class="Box obs-sec"><div class="Box-header"><b>Pods</b><span class="muted">namespace lcnc, all four prod clusters (Bifrost)</span></div><div id="obsPods"></div></section>
     <div class="muted obs-src" id="obsSrc"></div>
   </div>
+  </div>
   <div id="app" hidden>
     <div class="crumb" id="crumb"></div>
     <section class="hero">
       <div class="hero-top">
-        <div><div class="eyebrow" id="heroRun">Release</div><div class="bigver" id="heroVer">—</div><div class="hero-sub" id="heroSub"></div></div>
+        <div><div class="eyebrow" id="heroRun">Release</div><div class="verrow"><div class="bigver" id="heroVer">—</div><div class="donemark" id="doneMark" hidden></div></div><div class="hero-sub" id="heroSub"></div></div>
         <div class="tiles" id="tiles"></div>
       </div>
-      <div class="cl-wrap" data-colbox="steps"><div class="cl-row cl-head" onclick="toggleCol('steps')"><span>Steps</span><span class="sp"></span><button class="colbtn" data-col="steps" title="Show / hide the steps"></button></div><div class="steps cl-b" id="steps"></div></div>
+      <div class="stepper" id="steps"></div>
     </section>
     <section class="Box mbox" id="now"></section>
+    <nav class="btabs" id="tabs"><button data-t="prs">PRs</button><button data-t="activity">Activity</button><button data-t="slack">Slack thread</button><button data-t="obs">Observability</button><button data-t="ins">Insights</button><button data-t="release">Details</button><button data-t="releases">Jenkins</button></nav>
     <section class="Box rtabs">
-      <nav class="unav" id="tabs"><button data-t="prs">PRs</button><button data-t="activity">Activity</button><button data-t="slack">Slack thread</button><button data-t="release">Details</button><button data-t="releases">Jenkins</button></nav>
       <div id="prBox">
+        <form class="add addtop" id="addForm" hidden><input id="addUrl" type="url" placeholder="Add a PR to the queue: paste its GitHub URL" required><button class="btn btn-primary">Add PR</button></form>
         <div class="Box-header pr-head"><span class="tabsel" id="filter"></span><span class="sp"></span><span class="muted" id="counts" style="font-size:13px"></span></div>
         <div id="prs"></div>
-        <form class="add" id="addForm" hidden><input id="addUrl" type="url" placeholder="Add a PR by URL" required><button class="btn">Add</button></form>
       </div>
+      <div id="relObs" hidden></div>
       <div class="pane" id="pane"></div>
     </section>
 
@@ -411,7 +504,7 @@ body { background: var(--page); }
 <dialog id="help"><form method="dialog">
   <div class="dh">Keyboard shortcuts</div>
   <div class="db"><div class="keys">
-    <kbd>1</kbd><span>PRs</span><kbd>2</kbd><span>Activity</span><kbd>3</kbd><span>Slack thread</span><kbd>4</kbd><span>Details</span><kbd>5</kbd><span>Jenkins</span><kbd>o</kbd><span>Observability</span>
+    <kbd>1</kbd><span>PRs</span><kbd>2</kbd><span>Activity</span><kbd>3</kbd><span>Slack thread</span><kbd>4</kbd><span>This release's observability</span><kbd>5</kbd><span>Insights</span><kbd>6</kbd><span>Details</span><kbd>7</kbd><span>Jenkins</span><kbd>o</kbd><span>Today in prod</span>
     <kbd>p</kbd><span>Pending PRs</span><kbd>m</kbd><span>Merged PRs</span><kbd>a</kbd><span>All PRs</span>
     <kbd>r</kbd><span>Refresh now</span><kbd>t</kbd><span>Light / dark</span><kbd>?</kbd><span>This list</span>
   </div></div>
@@ -579,9 +672,10 @@ async function poll() {
 // Pages: #/ = all releases, #/r/current = the live release, #/r/<date or date-runN> = a past one (read-only),
 // #/obs = the live release's health, #/obs/<id> = a past one's.
 async function route() {
-  const o = location.hash.match(/^#\/obs(?:\/([\w-]+))?/), m = o ? [null, o[1] || "current"] : location.hash.match(/^#\/r\/([\w-]+)/);
+  const o = location.hash.match(/^#\/obs(?:\/([\w-]+))?/), m = o && o[1] ? [null, o[1]] : location.hash.match(/^#\/r\/([\w-]+)/);
+  if (o && o[1]) tab = "obs";
   const pg = (location.hash.match(/^#\/(calendar|insights|settings)\b/) || [])[1];
-  view = o ? "obs" : m ? "release" : pg || "home"; viewing = null;
+  view = o && !o[1] ? "obs" : m ? "release" : pg || "home"; viewing = null;
   if (m && m[1] !== "current" && LIVE) {
     const cur = (LIVE.grout_releases || []).find((r) => r.current);
     if (!cur || cur.id !== m[1]) {
@@ -613,11 +707,12 @@ function draw() {
   if (!LIVE) return;
   drawHold();
   const home = !["release", "obs"].includes(view);  // overview, calendar, insights, settings share one container
-  $("home").hidden = !home; $("app").hidden = view !== "release"; $("obs").hidden = view !== "obs";
+  $("home").hidden = !home; $("app").hidden = view !== "release"; $("obsPage").hidden = view !== "obs";
   $("topnav").querySelectorAll("a").forEach((a) => a.className = a.dataset.v === view ? "on" : "");
-  const hv = ((LIVE.health || {}).verdict || {}).level; $("navHealth").className = "hdot" + (hv ? " " + hv : ""); $("navHealth").title = hv ? "health: " + hv : "";
+  const hv = ((LIVE.day_health || {}).verdict || {}).level; $("navHealth").className = "hdot" + (hv ? " " + hv : ""); $("navHealth").title = hv ? "today: " + hv : "";
+  $("navRelDone").hidden = LIVE.stage !== "done";
   S = home ? LIVE : (viewing || LIVE);
-  try { home ? renderHome() : view === "obs" ? renderObs() : render(); applyCols(); } catch (e) { console.error(e); $("busy").textContent = "display error: " + e.message; }  // a page bug isn't "offline"
+  try { home ? renderHome() : view === "obs" ? renderDay() : render(); applyCols(); } catch (e) { console.error(e); $("busy").textContent = "display error: " + e.message; }  // a page bug isn't "offline"
 }
 window.addEventListener("hashchange", route);
 function loop(ms) { clearTimeout(timer); timer = setTimeout(async () => { await poll(); loop(4000); }, ms); }
@@ -691,6 +786,16 @@ function insightsHtml(I) {  // retros: where release time goes, why PRs miss, wh
       <div><div class="calh">Recent releases</div>${li(I.releases.slice().reverse(), (r) => `<div class="irow"><a href="#/r/${esc(r.id)}" class="mono">${esc(r.version || "—")}</a>
           <span class="muted">${esc(r.date.slice(5))} · ${r.prs} PRs</span>${r.health ? `<span class="hdot ${r.health}" title="health: ${r.health}"></span>` : ""}<b>${hm(r.minutes)}</b></div>`)}</div></div>`;
 }
+function dayCard(D) {  // the whole-day scan, in one line of numbers
+  D = D || {};
+  const v = D.verdict, U = D.usage || { before: {}, after: {} }, st = (x) => x.runs ? (100 * (1 - x.failures / x.runs)).toFixed(2) + "%" : "—";
+  const apis = D.apis || [], f = (w) => apis.reduce((t, a) => t + a[w].failed, 0);
+  const lab = v ? { green: "Healthy", yellow: "Needs a look", red: "Unhealthy" }[v.level] : D.error ? "Couldn't read" : "Scanning…";
+  const cell = (k, now, was) => `<div><div class="kl">${k}</div><div class="dnum">${now}</div><div class="ks">yesterday ${was}</div></div>`;
+  return `<a class="daycard ${v ? LV[v.level][3] : ""}" href="#/obs"><div class="dhead">${v ? chip(v.level) : ""}<b>Today in prod</b><span class="muted">${v ? `${lab}${(v.items || []).length ? ` · ${v.items.length} to look at` : ""} · checked ${fmtT(D.checked_at)}` : lab}</span><span class="go">Full scan →</span></div>
+    ${v ? `<div class="dgrid">${cell("Test runs passed", st(U.after), st(U.before))}${cell("API p90", sec(U.after.p90_ms), sec(U.before.p90_ms))}
+      ${cell("Failed API calls", n0(f("after")), n0(f("before")))}${cell("P1 / P2", n0((D.alerts || []).length), n0(D.alerts_before))}</div>` : ""}</a>`;
+}
 const phead = (title, sub, right) => `<div class="phead"><div><h1>${title}</h1>${sub ? `<div class="sub">${sub}</div>` : ""}</div>${right ? `<div class="pact">${right}</div>` : ""}</div>`;
 function bindSettings(root) {  // the switches and buttons of the Settings page
   root.querySelectorAll("[data-set]").forEach((x) => x.onchange = async () => {
@@ -717,7 +822,7 @@ function renderHome() {
   const idle = st === "waiting" && !allP.length, today = new Date(L.date + "T00:00").toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" });
   const cal = L.calendar || {}, nx = Object.keys(cal).filter((k) => k >= L.date && cal[k].type === "electron").sort()[0];
   tickUpdated();
-  const sig = JSON.stringify([view, L.checked_at, L.stage, L.calendar, L.insights && L.insights.n, (L.health || {}).checked_at, L.settings, L.add_link, store.get("lrd.notify", "")]);
+  const sig = JSON.stringify([view, L.checked_at, L.stage, L.calendar, L.insights && L.insights.n, (L.health || {}).checked_at, (L.day_health || {}).checked_at, L.settings, L.add_link, store.get("lrd.notify", "")]);
   if (sig === homeSig) return;  // re-render only on change, so clicks and focus aren't lost every poll
   homeSig = sig;
   let html = "";
@@ -752,8 +857,9 @@ function renderHome() {
         ${kpi("PRs merged", allP.length ? `${merged}<span class="of">/${allP.length}</span>` : "—", allP.length ? (allP.length - merged ? `${allP.length - merged} pending` : "all in") : "none yet", "#/r/current")}
         ${kpi("Releasy", (L.releasy || {}).build ? "#" + esc(L.releasy.build) : "—", (L.releasy || {}).build ? esc(((L.releasy.result || (L.releasy.building ? "running" : "queued")) + "").toLowerCase()) : "not started", "#/r/current")}
         ${kpi("Sanity", rows.length ? `${doneN}<span class="of">/${rows.length}</span>` : "—", rows.length ? (rows.length - doneN ? `${rows.length - doneN} waiting` : "all done") : "after the deploy", "#/r/current")}
-        ${kpi("Health", hlab ? `<span class="hdot ${hv}"></span> ${hlab}` : "—", hlab ? ((H.verdict.items || []).length ? `${H.verdict.items.length} to look at` : "nothing got worse") : "after the deploy", "#/obs")}
+        ${kpi("Release health", hlab ? `<span class="hdot ${hv}"></span> ${hlab}` : "—", hlab ? ((H.verdict.items || []).length ? `${H.verdict.items.length} to look at` : "nothing got worse") : "once Releasy starts", "#/obs/" + (L.grout_releases || []).filter((r) => r.current).map((r) => r.id)[0])}
       </div>
+      ${dayCard(L.day_health)}
       <div class="cols2">
         <div><div class="sec">Running in Jenkins <span class="Counter">${live.length}</span></div>
           <div class="list">${L.jenkins_error ? `<div class="li2 fg-attention">Jenkins unreachable (VPN?)</div>` : live.length ? live.map((b) => `<a class="li2" href="${esc(b.url || "")}" target="_blank" rel="noopener">
@@ -780,14 +886,17 @@ function render() {
   tickUpdated();
   const label = st === "failed" ? "Releasy failed" : st === "skipped" ? "No release today" : (S.stages.find((x) => x.id === st) || {}).label || st;
 
-  // steps
-  $("steps").innerHTML = st === "skipped" ? `<span class="step cur"><span class="ic"></span>No release today</span>` : S.stages.map((x, k) => {
-    if (x.id === "waiting" && st !== "waiting") return "";  // says nothing once the window opened
-    const cls = st === "failed" && k === failAt ? "fail" : st === "done" ? "done" : k === i ? "cur" : (k < i || (st === "failed" && k < failAt)) ? "done" : "";
-    const at = (S.stage_at || {})[x.id], when = at && cls ? `<small>${cls === "cur" ? "since " : ""}${fmtT(at)}</small>` : "";
-    const icon = cls === "done" ? ic("check", 16) : cls === "fail" ? ic("x", 16) : "";
-    return `<span class="step ${cls}"><span class="ic">${icon}</span><span>${esc(cls === "fail" ? "Releasy failed" : x.label)}${when}</span></span>`;
-  }).join("");
+  // steps: one line of dots, gold up to where the release is
+  const stepList = S.stages.filter((x) => !(x.id === "waiting" && st !== "waiting"));
+  $("steps").innerHTML = st === "skipped" ? `<div class="stepper-in" style="--n:1"><div class="st cur"><span class="dot"></span><span class="sl">No release today</span></div></div>`
+    : `<div class="stepper-in" style="--n:${stepList.length}">` + stepList.map((x) => {
+      const k = ids.indexOf(x.id), cls = st === "failed" && k === failAt ? "fail" : st === "done" ? "done" : k === i ? "cur" : (k < i || (st === "failed" && k < failAt)) ? "done" : "";
+      const at = (S.stage_at || {})[x.id];
+      return `<div class="st ${cls}"><span class="dot">${cls === "done" ? ic("check", 14) : cls === "fail" ? ic("x", 14) : ""}</span>
+        <span class="sl">${esc(cls === "fail" ? "Releasy failed" : x.label)}</span><span class="stime">${at && cls ? fmtT(at) : ""}</span></div>`;
+    }).join("") + "</div>";
+  $("doneMark").hidden = st !== "done";
+  $("doneMark").innerHTML = st === "done" ? `${ic("check", 18)}<span>Released${(S.stage_at || {}).done ? " · " + fmtT(S.stage_at.done) : ""}</span>` : "";
 
   // hero + tiles
   const allP = Object.values(S.prs || {}), mergedN = allP.filter(isMerged).length, R = S.releasy || {}, D = S.deploy || {};
@@ -916,17 +1025,25 @@ function render() {
   if (!TABS[tab]) tab = "prs";  // a tab remembered from an older page
   const running = (S.jenkins_builds || []).filter((b) => b.building).length;
   const counts = { prs: Object.keys(S.prs || {}).length, releases: running, activity: (S.events || []).length, slack: (S.thread || []).length };
+  const rh = ((S.health || {}).verdict || {}).level;
   $("tabs").querySelectorAll("button").forEach((b) => {
     const t = b.dataset.t; b.className = t === tab ? "on" : "";
-    b.innerHTML = TABS[t] + (counts[t] ? ` <span class="Counter">${counts[t]}</span>` : "");
+    b.innerHTML = TABS[t] + (counts[t] ? ` <span class="Counter">${counts[t]}</span>` : "") + (t === "obs" && rh ? ` <span class="hdot ${rh}"></span>` : "");
     b.onclick = () => { tab = t; store.set("lrd.tab", tab); draw(); };
   });
-  $("prBox").hidden = tab !== "prs"; $("pane").hidden = tab === "prs";
-  if (tab !== "prs") $("pane").innerHTML = PANES[tab]();
+  $("prBox").hidden = tab !== "prs"; $("relObs").hidden = tab !== "obs"; $("pane").hidden = tab === "prs" || tab === "obs";
+  if (tab === "obs") {
+    if ($("obs").parentNode !== $("relObs")) { $("relObs").appendChild($("obs")); obsSig = ""; }
+    const H = S.health || {};
+    renderObs(false, H, { key: "rel:" + (S.id || "live"), eyebrow: "This release", title: `Is ${S.version || "this release"} hurting anyone?`,
+      sub: H.from ? `From Releasy start (${fmtT(H.from)}) to ${H.final ? "done" : "now"} (${fmtT(H.to)}), against the same time yesterday.` : "",
+      waiting: (S.stage_at || {}).releasy_running ? "" : "It starts when Releasy starts, and covers the release until it's done, against the same time yesterday.",
+      empty: "About a minute: Zenduty, BigQuery and Grafana are read in the background." });
+  } else if (tab !== "prs") $("pane").innerHTML = PANES[tab]();
   if ($("copyNotes")) $("copyNotes").onclick = async () => { try { await navigator.clipboard.writeText(S.notes); toast("Release notes copied", "ok"); } catch { toast("Select the notes and copy them by hand", "bad"); } };
   $("pane").querySelectorAll("[data-act]").forEach((b) => b.onclick = () => act({ action: b.dataset.act }, null, "Reading the Slack thread"));
 }
-const TABS = { prs: "PRs", activity: "Activity", slack: "Slack thread", release: "Details", releases: "Jenkins" };
+const TABS = { prs: "PRs", activity: "Activity", slack: "Slack thread", obs: "Observability", ins: "Insights", release: "Details", releases: "Jenkins" };
 
 const EMO = { white_check_mark: "✅", heavy_check_mark: "✔️", "+1": "👍", thumbsup: "👍", joy: "😂", rocket: "🚀", fire: "🔥", heavy_plus_sign: "➕",
   x: "❌", eyes: "👀", pray: "🙏", rolling_on_the_floor_laughing: "🤣", goat: "🐐", tada: "🎉", raised_hands: "🙌", ok_hand: "👌", white_tick: "✅", ballot_box_with_check: "☑️" };
@@ -956,89 +1073,99 @@ function runHint(t) {
   if (/isBrowserOnline|Session not started|invalid session|NoSuchSession|Unable to communicate to node/i.test(t)) return "The browser session was lost: usually Automate or infra, not the release.";
   return "";
 }
-// Charts: one series, 5-min steps, a dashed line at the deploy. Kept in CH so one hover handler serves them all.
+// Charts: today's series (gold) and the same time yesterday (muted, dashed), deploys marked. Kept in CH so one hover handler serves them all.
 const TM = { failed: ["Failures", (p) => p[2], "bar"], p90: ["p90 latency", (p) => p[3] == null ? null : p[3] / 1000, "line"], n: ["Volume", (p) => p[1], "line"] };
 const CH = new Map(); let chN = 0;
-function chart(f, metric, span, T0, big) {
-  if (!f) return "";
-  const [lo, hi] = span, [, val, kind] = TM[metric], at = new Map(f.pts.map((p) => [p[0], p])), sr = [];
-  for (let b = lo; b <= hi; b += 5) { const p = at.get(b); sr.push([b, p ? val(p) : metric === "p90" ? null : 0, p]); }
-  const W = big ? 560 : 150, H = big ? 120 : 30, L = big ? 40 : 2, R = 4, Tp = big ? 16 : 3, B = big ? 18 : 3, n = sr.length;
-  const xs = (b) => L + (b - lo) / (hi - lo + 5) * (W - L - R), bw = Math.max(1.5, (W - L - R) / n - (big ? 2 : 1));
-  const mx = Math.max(metric === "p90" ? 0.5 : 1, ...sr.map((x) => x[1] || 0)), ys = (v) => Tp + (1 - v / mx) * (H - Tp - B);
+const LEGEND = (L) => `<span class="lgd"><i class="lt"></i>${esc(L.after)}<i class="ly"></i>${esc(L.before)}</span>`;
+function chart(f, metric, R, big) {
+  if (!f || !R.from) return "";
+  const bk = R.bucket || 5, T0 = new Date(R.from).getTime(), [, val, kind] = TM[metric];
+  const hi = Math.max(bk, ...f.pts.map((p) => p[0]), ...(f.base || []).map((p) => p[0]));
+  const ser = (pts) => { const at = new Map(pts.map((p) => [p[0], p])), out = []; for (let b = 0; b <= hi; b += bk) { const p = at.get(b); out.push([b, p ? val(p) : metric === "p90" ? null : 0, p]); } return out; };
+  const sr = ser(f.pts), sb = ser(f.base || []);
+  const W = big ? 560 : 150, H = big ? 130 : 30, L = big ? 40 : 2, Rt = 4, Tp = big ? 18 : 3, B = big ? 18 : 3, n = sr.length;
+  const xs = (b) => L + b / (hi + bk) * (W - L - Rt), bw = Math.max(1.5, (W - L - Rt) / n - (big ? 2 : 1));
+  const mx = Math.max(metric === "p90" ? 0.5 : 1, ...sr.map((x) => x[1] || 0), ...sb.map((x) => x[1] || 0)), ys = (v) => Tp + (1 - v / mx) * (H - Tp - B);
   const fmt = (v) => v == null ? "—" : metric === "p90" ? v.toFixed(2) + " s" : Math.round(v).toLocaleString();
-  const marks = kind === "bar" ? sr.filter((x) => x[1]).map((x) => `<rect x="${xs(x[0]) + 0.5}" y="${ys(x[1])}" width="${bw}" height="${Math.max(1, ys(0) - ys(x[1]))}" rx="1" class="tm"/>`).join("")
-    : `<path class="tl" d="${sr.map((x, k) => x[1] == null ? "" : `${k && sr[k - 1][1] != null ? "L" : "M"}${xs(x[0]) + bw / 2},${ys(x[1])}`).join("")}"/>`
-      + sr.filter((x, k) => x[1] != null && (sr[k - 1] || [])[1] == null && (sr[k + 1] || [])[1] == null).map((x) => `<circle class="tdot" cx="${xs(x[0]) + bw / 2}" cy="${ys(x[1])}" r="${big ? 2.5 : 1.5}"/>`).join("");
-  const id = "c" + ++chN; CH.set(id, { f, sr, xs, bw, W, L, R, T0 });
-  const axes = big ? `<line class="tg" x1="${L}" x2="${W - R}" y1="${ys(0)}" y2="${ys(0)}"/><line class="tg" x1="${L}" x2="${W - R}" y1="${ys(mx)}" y2="${ys(mx)}"/>
+  const path = (s2) => s2.map((x, k) => x[1] == null ? "" : `${k && s2[k - 1][1] != null ? "L" : "M"}${xs(x[0]) + bw / 2},${ys(x[1])}`).join("");
+  const today = kind === "bar" ? sr.filter((x) => x[1]).map((x) => `<rect x="${xs(x[0]) + 0.5}" y="${ys(x[1])}" width="${bw}" height="${Math.max(1, ys(0) - ys(x[1]))}" rx="1" class="tm"/>`).join("")
+    : `<path class="tl" d="${path(sr)}"/>` + sr.filter((x, k) => x[1] != null && (sr[k - 1] || [])[1] == null && (sr[k + 1] || [])[1] == null).map((x) => `<circle class="tdot" cx="${xs(x[0]) + bw / 2}" cy="${ys(x[1])}" r="${big ? 2.5 : 1.5}"/>`).join("");
+  const base = (f.base || []).length ? `<path class="tyd" d="${path(sb)}"/>` : "";
+  const marks = (R.marks || []).map(([lab, at]) => [lab, (new Date(at) - T0) / 60000]).filter(([, m]) => m >= 0 && m <= hi + bk)
+    .map(([lab, m]) => `<line class="tdep" x1="${xs(m)}" x2="${xs(m)}" y1="${big ? Tp - 8 : 0}" y2="${H - B}"/>${big ? `<text class="tdl" x="${xs(m) + 3}" y="${Tp - 9}">${esc(lab)}</text>` : ""}`).join("");
+  const id = "c" + ++chN; CH.set(id, { f, sr, sb, xs, bw, W, L, Rt, T0, bk });
+  const tAt = (b) => fmtT(new Date(T0 + b * 60000).toISOString());
+  const axes = big ? `<line class="tg" x1="${L}" x2="${W - Rt}" y1="${ys(0)}" y2="${ys(0)}"/><line class="tg" x1="${L}" x2="${W - Rt}" y1="${ys(mx)}" y2="${ys(mx)}"/>
       <text x="${L - 4}" y="${ys(mx) + 3}" text-anchor="end">${fmt(mx)}</text><text x="${L - 4}" y="${ys(0) + 3}" text-anchor="end">0</text>
-      <text x="${xs(lo)}" y="${H - 3}">${fmtT(new Date(T0 + lo * 60000).toISOString())}</text><text x="${xs(hi) + bw}" y="${H - 3}" text-anchor="end">${fmtT(new Date(T0 + (hi + 5) * 60000).toISOString())}</text>
-      <text class="tdl" x="${xs(0) + 3}" y="${Tp - 5}">deploy</text>` : `<line class="tg" x1="${L}" x2="${W - R}" y1="${ys(0)}" y2="${ys(0)}"/>`;
-  return `<svg class="chart${big ? " big" : ""}" data-c="${id}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(f.name)}: ${TM[metric][0]}, 5-minute steps">${axes}${marks}
-    <line class="tdep" x1="${xs(0)}" x2="${xs(0)}" y1="${big ? Tp - 8 : 0}" y2="${H - B}"/><line class="tx" x1="0" x2="0" y1="${Tp}" y2="${H - B}" visibility="hidden"/>
-    <rect class="thit" x="0" y="0" width="${W}" height="${H}"/></svg>`;
+      <text x="${xs(0)}" y="${H - 3}">${tAt(0)}</text><text x="${xs(hi) + bw}" y="${H - 3}" text-anchor="end">${tAt(hi + bk)}</text>` : `<line class="tg" x1="${L}" x2="${W - Rt}" y1="${ys(0)}" y2="${ys(0)}"/>`;
+  return `<svg class="chart${big ? " big" : ""}" data-c="${id}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(f.name)}: ${TM[metric][0]}, against the same time yesterday">${axes}${base}${today}${marks}
+    <line class="tx" x1="0" x2="0" y1="${Tp}" y2="${H - B}" visibility="hidden"/><rect class="thit" x="0" y="0" width="${W}" height="${H}"/></svg>`;
 }
 document.addEventListener("mousemove", (e) => {
   const svg = e.target.closest && e.target.closest("svg.chart"), c = svg && CH.get(svg.dataset.c);
   document.querySelectorAll("svg.chart .tx[visibility=visible]").forEach((x) => { if (!svg || !svg.contains(x)) x.setAttribute("visibility", "hidden"); });
   if (!c) { $("tip").hidden = true; return; }
   const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * c.W;
-  const k = Math.max(0, Math.min(c.sr.length - 1, Math.floor((x - c.L) / ((c.W - c.L - c.R) / c.sr.length))));
-  const [b, , p] = c.sr[k], cx = c.xs(b) + c.bw / 2, cross = svg.querySelector(".tx");
+  const k = Math.max(0, Math.min(c.sr.length - 1, Math.floor((x - c.L) / ((c.W - c.L - c.Rt) / c.sr.length))));
+  const [b, , p] = c.sr[k], [, , q] = c.sb[k] || [], cx = c.xs(b) + c.bw / 2, cross = svg.querySelector(".tx");
   cross.setAttribute("x1", cx); cross.setAttribute("x2", cx); cross.setAttribute("visibility", "visible");
-  $("tip").innerHTML = `<b>${esc(c.f.name)}</b><br>${fmtT(new Date(c.T0 + b * 60000).toISOString())}–${fmtT(new Date(c.T0 + (b + 5) * 60000).toISOString())} ${b < 0 ? "· before deploy" : "· after deploy"}<br>`
-    + (p ? `${n0(p[1])} ${c.f.kind === "run" ? "runs" : "calls"} · <b>${p[2]} failed</b>${p[3] != null ? ` · p90 ${(p[3] / 1000).toFixed(2)} s` : ""}` : "no events");
+  const line = (who, p2) => `${who}: ` + (p2 ? `${n0(p2[1])} ${c.f.kind === "run" ? "runs" : "calls"} · <b>${p2[2]} failed</b>${p2[3] != null ? ` · p90 ${(p2[3] / 1000).toFixed(2)} s` : ""}` : "no events");
+  $("tip").innerHTML = `<b>${esc(c.f.name)}</b><br>${fmtT(new Date(c.T0 + b * 60000).toISOString())}–${fmtT(new Date(c.T0 + (b + c.bk) * 60000).toISOString())}<br>${line("Now", p)}<br><span style="opacity:.75">${line("Yesterday", q)}</span>`;
   $("tip").hidden = false; $("tip").style.left = Math.min(innerWidth - 240, e.clientX + 12) + "px"; $("tip").style.top = e.clientY + 14 + "px";
 });
-function renderObs(force) {
-  const H = S.health || {}, v = H.verdict, t0 = (S.stage_at || {}).fe_go, rels = (LIVE.grout_releases || []);
-  document.title = "Observability · " + (S.version || "Grout");
+let obsH = null, obsCtx = {};
+function renderDay() {  // #/obs: the whole day so far, live
+  if ($("obs").parentNode !== $("obsPage")) { $("obsPage").appendChild($("obs")); obsSig = ""; }
+  document.title = "Observability · Grout";
+  renderObs(false, LIVE.day_health || {}, { key: "day", eyebrow: "Live · whole day", title: "Today in prod",
+    sub: "Everything LCNC users hit today, so far, against the same time yesterday. Refreshes every 10 minutes.",
+    empty: "Building today's scan: Zenduty, BigQuery and Grafana, about a minute." });
+}
+function renderObs(force, H, ctx) {
+  if (H !== undefined) { obsH = H; obsCtx = ctx || {}; }
+  H = obsH || {}; ctx = obsCtx;
+  const v = H.verdict, L = Object.assign({ after: "now", before: "yesterday" }, H.labels || {});
   $("obsFilt").querySelectorAll("button").forEach((b) => b.className = b.dataset.f === obsFilt ? "on" : "");
   $("obsMetric").querySelectorAll("button").forEach((b) => b.className = b.dataset.m === obsMetric ? "on" : "");
-  const sig = [S.id || "live", H.checked_at, H.final, !!v, obsFilt, obsMetric, obsQ, [...obsOpen].join("|")].join("~");
+  const sig = [ctx.key, H.checked_at, H.final, !!v, obsFilt, obsMetric, obsQ, [...obsOpen].join("|")].join("~");
   if (sig === obsSig && !force) return;
   obsSig = sig; CH.clear();
-  const pick = `<select id="obsPick">${rels.map((r) => `<option value="${esc(r.current ? "" : r.id)}"${(S.id ? S.id === r.id : r.current) ? " selected" : ""}>${esc(r.version || "—")} · ${esc(new Date(r.date + "T00:00").toLocaleDateString([], { day: "numeric", month: "short" }))}${r.run > 1 ? " #" + r.run : ""}${r.current ? " (today)" : ""}</option>`).join("")}</select>`;
-  const T0 = t0 ? new Date(t0).getTime() : 0, win = (a, b) => `${fmtT(new Date(T0 + a * 60000).toISOString())}–${fmtT(new Date(T0 + b * 60000).toISOString())}`;
-  $("obsHead").innerHTML = `<div class="obs-title"><div><div class="eyebrow">Observability</div><h1>Is ${esc(S.version || "this release")} hurting anyone?</h1>
-      <div class="muted">${t0 ? `The hour after the backend deploy (<b>${win(0, 60)}</b>) against the hour before (${win(-60, 0)}).
-        ${H.checked_at ? (H.final ? "Final." : "Updating every 5 min.") + " Checked " + fmtT(H.checked_at) + "." : ""}` : ""}</div></div>${pick}</div>`;
-  $("obsPick").onchange = (e) => { location.hash = e.target.value ? "#/obs/" + e.target.value : "#/obs"; };
+  $("obsHead").innerHTML = `<div class="obs-title"><div><div class="eyebrow">${esc(ctx.eyebrow || "Observability")}</div><h1>${esc(ctx.title || "")}</h1>
+      <div class="muted">${ctx.sub || ""}${H.checked_at ? ` ${H.final ? "Final." : ""} Checked ${fmtT(H.checked_at)}.` : ""}</div></div></div>`;
   const show = (on) => ["obsFeatBox", "obsRuns", "obsPods"].forEach((id) => ($(id).closest("section") || $(id)).hidden = !on);
-  if (!t0 || !v) {
-    $("obsBody").innerHTML = `<div class="Box blank obs-empty">${!t0 ? `${ic("clock", 24, "muted")}<b>Nothing to judge yet.</b><span>The report starts when the backend is deployed (the FE deploy step), and compares the hour after it with the hour before.</span>`
-      : H.error ? `<b>Couldn't build the report</b><span class="mono">${esc(H.error)}</span>` : `<span class="spin"></span><b>Building the report…</b><span>About a minute: Zenduty, BigQuery and Grafana are read in the background.</span>`}</div>`;
+  if (!v) {
+    $("obsBody").innerHTML = `<div class="Box blank obs-empty">${H.error ? `<b>Couldn't build the report</b><span class="mono">${esc(H.error)}</span>`
+      : ctx.waiting ? `${ic("clock", 24, "muted")}<b>Nothing to judge yet.</b><span>${esc(ctx.waiting)}</span>` : `<span class="spin"></span><b>Building the report…</b><span>${esc(ctx.empty || "")}</span>`}</div>`;
     show(false); $("obsSrc").textContent = ""; return;
   }
   show(true);
   const U = H.usage || { before: {}, after: {} }, P = H.pods || {}, apis = H.apis || [], core = H.core || [], runs = H.run_errors || [], trends = H.trends || [];
-  const span = trends.length ? [Math.min(...trends.flatMap((f) => f.pts.map((p) => p[0]))), Math.max(...trends.flatMap((f) => f.pts.map((p) => p[0])))] : [-60, 55];
   const trendOf = (kind, name) => trends.find((f) => f.kind === kind && f.name === name);
   const items = v.items || v.why.map((w) => ({ level: v.level, what: w, detail: "" })), tileLv = (t) => items.some((i) => i.tile === t && i.level === "red") ? "red" : items.some((i) => i.tile === t) ? "yellow" : "green";
-  // verdict + what needs a look
-  const head = { green: ["Healthy", "Nothing got worse after the deploy."], yellow: ["Needs a look", `${items.length} thing${items.length === 1 ? "" : "s"} changed after the deploy. Most are worth a minute, not a rollback.`],
+  const head = { green: ["Healthy", `Nothing got worse ${L.after}, compared with ${L.before}.`], yellow: ["Needs a look", `${items.length} thing${items.length === 1 ? "" : "s"} changed ${L.after}. Most are worth a minute, not a rollback.`],
     red: ["Unhealthy", `${items.filter((i) => i.level === "red").length} serious, ${items.filter((i) => i.level !== "red").length} to check.`] }[v.level];
+  const ids = (s2) => s2 ? s2.split(" ").map((b) => `<code class="cp" title="Copy">${esc(b)}</code>`).join(" ") : "";
   const evidence = (i) => {
     const r = i.ref || {};
     if (r.alert) return r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">Open #${esc(r.alert)} in Zenduty →</a>` : "";
     if (r.run_error) { const e = runs.find((x) => x.name === r.run_error); if (!e) return "";
-      return `${runHint(e.name) ? `<div class="likely">${esc(runHint(e.name))}</div>` : ""}${e.after.ids ? `<div>Builds: ${e.after.ids.split(" ").map((b) => `<code class="cp" title="Copy">${esc(b)}</code>`).join(" ")}</div>` : ""}`; }
+      return `${runHint(e.name) ? `<div class="likely">${esc(runHint(e.name))}</div>` : ""}${e.after.ids ? `<div>Builds: ${ids(e.after.ids)}</div>` : ""}`; }
     if (r.kind === "api" || r.kind === "core") { const a = (r.kind === "api" ? apis : core).find((x) => x.name === r.name); if (!a) return "";
       return `${apiHint(a.after) ? `<div class="likely">${esc(apiHint(a.after))}</div>` : ""}<div>${a.after.codes ? `Status <b>${esc(a.after.codes)}</b> · ` : ""}${a.after.groups} group${a.after.groups === 1 ? "" : "s"} hit</div>
-        ${a.after.sample ? `<code class="sample">${esc(a.after.sample)}</code>` : ""}<div class="ev-chart">${chart(trendOf(r.kind, r.name), "failed", span, T0, true)}</div>`; }
-    if (r.kind === "run") return `<div class="ev-chart">${chart(trendOf("run", "Cloud test runs"), "failed", span, T0, true)}</div>`;
+        ${a.after.sample ? `<code class="sample">${esc(a.after.sample)}</code>` : ""}<div class="ev-chart">${LEGEND(L)}${chart(trendOf(r.kind, r.name), "failed", H, true)}</div>`; }
+    if (r.kind === "run") return `<div class="ev-chart">${LEGEND(L)}${chart(trendOf("run", "Cloud test runs"), "failed", H, true)}</div>`;
     return "";
   };
   const totF = (w) => apis.reduce((t, a) => t + a[w].failed, 0), totN = (w) => apis.reduce((t, a) => t + a[w].n, 0), st = (x) => x.runs ? 100 * (1 - x.failures / x.runs) : null;
   const tile = (t, label, value, sub) => `<div class="otile"><div class="ot-l">${label}${chip(tileLv(t))}</div><div class="ot-v">${value}</div><div class="ot-s">${sub}</div></div>`;
+  const yd = (x) => `${esc(L.before)}: ${x}`;
   $("obsBody").innerHTML = `<div class="verdict ${LV[v.level][3]}">${ic(LV[v.level][1], 22)}<div><b>${head[0]}</b><span>${head[1]}</span></div></div>
     <div class="otiles">
-      ${tile("alerts", "P1 / P2 alerts", (H.alerts || []).length, H.alerts ? "in Zenduty, the hour after the deploy" : "couldn't read Zenduty")}
-      ${tile("stability", "Cloud test runs passed", st(U.after) == null ? "—" : st(U.after).toFixed(2) + "%", `${n0(U.after.failures)} failed of ${n0(U.after.runs)} · was ${st(U.before) == null ? "—" : st(U.before).toFixed(2) + "%"}`)}
-      ${tile("latency", "API latency (p90)", sec(U.after.p90_ms), `was ${sec(U.before.p90_ms)} · ${n0(U.after.calls)} calls`)}
-      ${tile("api", "Failed API calls", n0(totF("after")), `${pc(totF("after"), totN("after"))} of calls · was ${n0(totF("before"))} · ${n0(U.after.c5xx)} were 5xx`)}
-      ${tile("pods", "Pods", `${n0(P.restarts)} restarts`, P.pods ? `${n0(P.oom)} OOM kills · ${n0(P.not_ready)} not ready (was ${n0(P.not_ready_before)}) · ${n0(P.pods)} pods` : "couldn't read Grafana")}
+      ${tile("alerts", "P1 / P2 alerts", (H.alerts || []).length, H.alerts ? yd(n0(H.alerts_before)) : "couldn't read Zenduty")}
+      ${tile("stability", "Cloud test runs passed", st(U.after) == null ? "—" : st(U.after).toFixed(2) + "%", `${n0(U.after.failures)} failed of ${n0(U.after.runs)} · ${yd(st(U.before) == null ? "—" : st(U.before).toFixed(2) + "%")}`)}
+      ${tile("latency", "API latency (p90)", sec(U.after.p90_ms), `${n0(U.after.calls)} calls · ${yd(sec(U.before.p90_ms))}`)}
+      ${tile("api", "Failed API calls", n0(totF("after")), `${pc(totF("after"), totN("after"))} of calls, ${n0(U.after.c5xx)} 5xx · ${yd(n0(totF("before")))}`)}
+      ${tile("pods", "Pod problems", n0((P.crash_pods || []).length + (P.oom || 0) + (P.restarts || 0) + (P.pending_pods || []).length), P.pods ? `${n0(P.restarts)} restarts, ${n0(P.oom)} OOM, ${n0((P.crash_pods || []).length)} failing to start · ${yd(n0((P.restarts_before || 0) + (P.oom_before || 0)))}` : "couldn't read Grafana")}
     </div>
     ${items.length ? `<section class="Box obs-sec"><div class="Box-header"><b>Needs a look</b><span class="Counter">${items.length}</span><span class="muted">worst first</span></div>
       ${items.map((i) => `<div class="look">${chip(i.level)}<div class="lk"><b>${esc(i.what)}</b><div class="muted">${esc(i.detail)}</div><div class="evd">${evidence(i)}</div></div></div>`).join("")}</section>` : ""}`;
@@ -1049,40 +1176,42 @@ function renderObs(force) {
   const keep = { failing: (a) => a.before.failed || a.after.failed, changed: (a) => a.after.failed > a.before.failed || slower(a), all: () => true }[obsFilt];
   const total = feats.length; feats = feats.filter((a) => keep(a) && (!obsQ || a.name.toLowerCase().includes(obsQ)));
   feats.sort((a, b) => flagged.has(b.kind + ":" + b.name) - flagged.has(a.kind + ":" + a.name) || b.after.failed - a.after.failed || (b.after.p90_ms - b.before.p90_ms) - (a.after.p90_ms - a.before.p90_ms));
-  $("obsFeatNote").textContent = `${feats.length} of ${total} · click a row for details`;
-  const was = (x) => `<span class="was">was ${x}</span>`;
-  $("obsFeat").innerHTML = `<div class="ftable"><div class="fh"><span>API / action</span><span>Calls</span><span>Failed</span><span>Latency p90</span><span>${TM[obsMetric][0]}, 5-min steps</span></div>`
+  $("obsFeatNote").innerHTML = `${feats.length} of ${total} · click a row for details ${LEGEND(L)}`;
+  const was = (x) => `<span class="was">${x} ${esc(L.before)}</span>`;
+  $("obsFeat").innerHTML = `<div class="ftable"><div class="fh"><span>API / action</span><span>Calls</span><span>Failed</span><span>Latency p90</span><span>${TM[obsMetric][0]}</span></div>`
     + (feats.map((a) => { const key = a.kind + ":" + a.name, open = obsOpen.has(key), fl = flagged.has(key), A = a.after, B = a.before;
       return `<div class="fr${fl ? " flag" : ""}${open ? " open" : ""}" data-k="${esc(key)}"><span class="fn">${fl ? chip(items.find((i) => i.ref && i.ref.kind === a.kind && i.ref.name === a.name).level) : ""}<b>${esc(a.name)}</b><span class="Label">${a.kind === "api" ? "API" : "desktop"}</span></span>
         <span>${n0(A.n)}${was(n0(B.n))}</span>
         <span class="${A.failed > B.failed ? "worse" : ""}">${A.failed ? `<b>${n0(A.failed)}</b> · ${pc(A.failed, A.n)}` : "0"}${was(B.failed ? `${n0(B.failed)} · ${pc(B.failed, B.n)}` : "0")}</span>
         <span class="${slower(a) ? "worse" : ""}">${sec(A.p90_ms)}${was(sec(B.p90_ms))}</span>
-        <span>${chart(trendOf(a.kind, a.name), obsMetric, span, T0, false) || '<span class="muted">quiet</span>'}</span></div>`
-        + (open ? `<div class="fx">${A.failed ? `${apiHint(A) ? `<div class="likely">${esc(apiHint(A))}</div>` : ""}<div>Status <b>${esc(A.codes || "—")}</b> · ${A.groups} group${A.groups === 1 ? "" : "s"} hit${B.failed ? ` · before the deploy: status ${esc(B.codes || "—")}, ${B.groups} group${B.groups === 1 ? "" : "s"}` : ""}</div>
-            ${A.sample ? `<code class="sample">${esc(A.sample)}</code>` : ""}` : '<div class="muted">No failures after the deploy.</div>'}
-          <div class="ev-chart">${chart(trendOf(a.kind, a.name), obsMetric, span, T0, true) || '<span class="muted">Too few events to chart.</span>'}</div></div>` : ""); }).join("")
-      || `<div class="blank" style="border:0">${obsFilt === "failing" ? "No API or desktop action failed in these two hours." : "Nothing matches."}</div>`) + "</div>";
+        <span>${chart(trendOf(a.kind, a.name), obsMetric, H, false) || '<span class="muted">quiet</span>'}</span></div>`
+        + (open ? `<div class="fx">${A.failed ? `${apiHint(A) ? `<div class="likely">${esc(apiHint(A))}</div>` : ""}<div>Status <b>${esc(A.codes || "—")}</b> · ${A.groups} group${A.groups === 1 ? "" : "s"} hit${B.failed ? ` · ${esc(L.before)}: status ${esc(B.codes || "—")}, ${B.groups} group${B.groups === 1 ? "" : "s"}` : ""}</div>
+            ${A.sample ? `<code class="sample">${esc(A.sample)}</code>` : ""}` : `<div class="muted">No failures ${esc(L.after)}.</div>`}
+          <div class="ev-chart">${chart(trendOf(a.kind, a.name), obsMetric, H, true) || '<span class="muted">Too few events to chart.</span>'}</div></div>` : ""); }).join("")
+      || `<div class="blank" style="border:0">${obsFilt === "failing" ? "No API or desktop action failed in either window." : "Nothing matches."}</div>`) + "</div>";
   $("obsFeat").querySelectorAll(".fr").forEach((r) => r.onclick = () => { const k = r.dataset.k; obsOpen.has(k) ? obsOpen.delete(k) : obsOpen.add(k); renderObs(true); });
   // test-run failures
   const rAfter = runs.reduce((t, e) => t + e.after.n, 0), rBefore = runs.reduce((t, e) => t + e.before.n, 0);
-  $("obsRunNote").textContent = `${rAfter} after the deploy · ${rBefore} before`;
-  $("obsRuns").innerHTML = `<div class="ev-chart" style="padding:12px 16px 0">${chart(trendOf("run", "Cloud test runs"), "failed", span, T0, true)}</div>`
+  $("obsRunNote").innerHTML = `${rAfter} ${esc(L.after)} · ${rBefore} ${esc(L.before)} ${LEGEND(L)}`;
+  $("obsRuns").innerHTML = `<div class="ev-chart" style="padding:12px 16px 0">${chart(trendOf("run", "Cloud test runs"), "failed", H, true)}</div>`
     + (runs.map((e) => `<div class="rerr"><div class="re-n"><span class="muted">${e.before.n}</span> → <b>${e.after.n}</b></div><div class="re-t">
         ${!e.before.n ? '<span class="Label Label--attention">new</span> ' : ""}${/Cannot read propert|is not a function|is not defined|TypeError|ReferenceError/i.test(e.name) ? '<span class="Label Label--danger">code error?</span> ' : ""}<span class="etext">${esc(e.name)}</span>
         ${runHint(e.name) ? `<div class="likely">${esc(runHint(e.name))}</div>` : ""}
-        <div class="muted">${e.after.groups ? `${e.after.groups} group${e.after.groups === 1 ? "" : "s"}` : ""}${e.after.ids ? ` · builds ${e.after.ids.split(" ").map((b) => `<code class="cp" title="Copy">${esc(b)}</code>`).join(" ")}` : ""}</div></div></div>`).join("")
-      || '<div class="blank" style="border:0">No cloud test run failed in these two hours.</div>');
-  // pods
+        <div class="muted">${e.after.groups ? `${e.after.groups} group${e.after.groups === 1 ? "" : "s"}` : ""}${e.after.ids ? ` · builds ${ids(e.after.ids)}` : ""}</div></div></div>`).join("")
+      || '<div class="blank" style="border:0">No cloud test run failed in either window.</div>');
+  // pods: only what means broken
   const pod = (label, now, sub, bad) => `<div class="otile"><div class="ot-l">${label}</div><div class="ot-v ${bad ? "fg-attention" : ""}">${now}</div><div class="ot-s">${sub}</div></div>`;
-  const names = (title, list) => list.length ? `<div class="podlist"><b>${title}</b>${list.map((x) => `<code class="cp" title="Copy">${esc(Array.isArray(x) ? x[0] : x)}</code>${Array.isArray(x) && x[1] > 1 ? ` ×${x[1]}` : ""}`).join(" ")}</div>` : "";
+  const names = (title, list) => list.length ? `<div class="podlist"><b>${title}</b>${list.map((x) => `<code class="cp" title="Copy">${esc(Array.isArray(x) ? x[0] : x)}</code>${Array.isArray(x) ? ` <span class="muted">${esc(typeof x[1] === "string" ? x[1] : x[1] > 1 ? "×" + x[1] : "")}</span>` : ""}`).join(" ")}</div>` : "";
   $("obsPods").innerHTML = H.pods ? `<div class="otiles" style="padding:16px 18px 8px">
-      ${pod("Stuck not ready", n0(P.not_ready), `running but not ready for 10+ min · ${n0(P.not_ready_before)} at the deploy`, P.not_ready > P.not_ready_before)}
-      ${pod("Restarts since deploy", n0(P.restarts), (P.restarted_pods || []).length ? `in ${P.restarted_pods.length} pod${P.restarted_pods.length === 1 ? "" : "s"}` : "none", P.restarts)}
-      ${pod("OOM kills since deploy", n0(P.oom), "killed for memory", P.oom)}${pod("Pods", n0(P.pods), "in lcnc, all clusters", false)}</div>
-      <div style="padding:0 18px 16px;display:grid;gap:8px">${names("Not ready:", P.not_ready_pods || [])}${names("Restarted:", P.restarted_pods || [])}${names("OOM killed:", P.oom_pods || [])}</div>`
+      ${pod("Failing to start", n0((P.crash_pods || []).length), "CrashLoopBackOff, image or config errors", (P.crash_pods || []).length)}
+      ${pod("Restarts", n0(P.restarts), yd(n0(P.restarts_before)), P.restarts > (P.restarts_before || 0))}
+      ${pod("OOM kills", n0(P.oom), yd(n0(P.oom_before)), P.oom)}
+      ${pod("Pending 30+ min", n0((P.pending_pods || []).length), yd(n0(P.pending_before)), (P.pending_pods || []).length > (P.pending_before || 0))}
+      ${pod("Pods", n0(P.pods), "in lcnc, all clusters", false)}</div>
+      <div style="padding:0 18px 16px;display:grid;gap:8px">${names("Failing to start:", P.crash_pods || [])}${names("Restarted:", P.restarted_pods || [])}${names("OOM killed:", P.oom_pods || [])}${names("Pending:", P.pending_pods || [])}</div>`
     : `<div class="blank" style="border:0">Couldn't read Grafana: ${esc(H.pods_error || "")}</div>`;
   $("obsSrc").innerHTML = `Sources: Zenduty P1/P2 (teams lcnc, app-lcnc) · BigQuery web_events (the Daily Digest's queries: LcncTestRunStatus, LCA*ActionDetails, LCACoreActions) · Bifrost via hoothoot.
-    Failed API call = 5xx or 4xx except 401. Thresholds: HEALTH-METRICS-PLAYBOOK.md.`;
+    Failed API call = 5xx or 4xx except 401. Not-ready pods aren't counted: workers go not-ready while busy. Thresholds: HEALTH-METRICS-PLAYBOOK.md.`;
   document.querySelectorAll("#obs code.cp").forEach((c) => c.onclick = async (e) => { e.stopPropagation(); try { await navigator.clipboard.writeText(c.textContent); toast("Copied " + c.textContent, "ok"); } catch {} });
 }
 $("obsFilt").onclick = (e) => { const f = e.target.dataset.f; if (f) { obsFilt = f; store.set("lrd.obsf", f); renderObs(true); } };
@@ -1090,6 +1219,31 @@ $("obsMetric").onclick = (e) => { const m = e.target.dataset.m; if (m) { obsMetr
 $("obsQ").oninput = (e) => { obsQ = e.target.value.trim().toLowerCase(); renderObs(true); };
 
 const PANES = {
+  ins: () => {  // this release against the median of every release Grout ran
+    const I = LIVE.insights || {}, sa = S.stage_at || {}, med = Object.fromEntries((I.steps || []).map((x) => [x.id, x.minutes]));
+    const mins = (a, b) => Math.max(0, Math.round((new Date(b) - new Date(a)) / 60000)), now = new Date().toISOString();
+    const done = S.stages.map((x) => x.id).filter((k) => sa[k]);
+    const rows = done.slice(0, -1).map((k, j) => [k, S.stages.find((x) => x.id === k).label, mins(sa[k], sa[done[j + 1]]), med[k]])
+      .filter((r) => r[0] !== "window_open").map((r) => r.slice(1));  // the window is a fixed 3 h
+    if (sa[done[done.length - 1]] && S.stage !== "done" && done.length) rows.push([S.stages.find((x) => x.id === done[done.length - 1]).label + " (so far)", mins(sa[done[done.length - 1]], now), med[done[done.length - 1]]]);
+    const mx = Math.max(1, ...rows.flatMap((r) => [r[1], r[2] || 0]));
+    const bar = (lab, m, md) => `<div class="cmp"><span>${esc(lab)}</span><span class="bars"><span class="b1" style="width:${100 * m / mx}%"></span>${md != null ? `<span class="b2" style="width:${100 * md / mx}%"></span>` : ""}</span>
+      <b>${hm(m)}</b><span class="muted">${md != null ? "median " + hm(md) : "—"}</span></div>`;
+    const total = sa.window_closed ? mins(sa.window_closed, sa.done || now) : null;
+    const san = Object.entries(S.sanity || {}).map(([w, at]) => [w, sa.sanity ? mins(sa.sanity, at) : null]).sort((a, b) => (b[1] || 0) - (a[1] || 0));
+    const allP = Object.values(S.prs || {}), late = allP.filter((p) => p.late).length, failed = allP.filter((p) => (p.merge || {}).result === "failed").length;
+    return `<div class="insrel">
+      <div class="kpis" style="margin:0 0 18px">
+        <div class="kpi"><div class="kl">Window close → done</div><div class="kv2">${total == null ? "—" : hm(total)}</div><div class="ks">${I.median_minutes ? "median " + hm(I.median_minutes) : "first release"}${S.stage !== "done" ? " · still running" : ""}</div></div>
+        <div class="kpi"><div class="kl">PRs</div><div class="kv2">${allP.filter(isMerged).length}<span class="of">/${allP.length}</span></div><div class="ks">${late} late · ${failed} merge failed</div></div>
+        <div class="kpi"><div class="kl">Sanity</div><div class="kv2">${san.length}<span class="of">/${(S.sanity_rows || []).length}</span></div><div class="ks">${san.length ? "slowest " + hm(san[0][1]) : "not started"}</div></div>
+      </div>
+      <div class="grp">Time per step <span class="lgd"><i class="lt"></i>this release<i class="lm"></i>median of ${I.n || 0} release${I.n === 1 ? "" : "s"}</span></div>
+      <div style="padding:8px 16px 4px">${rows.map((r) => bar(...r)).join("") || '<div class="muted">No step finished yet.</div>'}</div>
+      <div class="grp">Sanity by owner <span class="muted" style="font-weight:400">minutes from the roll-call</span></div>
+      ${san.map(([w, m]) => `<div class="kv"><span style="color:var(--fg)">${esc(w)}</span><b>${m == null ? "—" : hm(m)}</b></div>`).join("") || '<div class="kv"><span>No sanity yet</span></div>'}
+    </div>`;
+  },
   releases: () => {
     const jb = S.jenkins_builds || [], live = jb.filter((b) => b.building), recent = jb.filter((b) => !b.building).slice(0, 6), gr = S.grout_releases || [];
     const bRow = (b) => `<div class="kv"><span style="color:var(--fg)">${ic("rocket", 16, b.building ? "fg-attention" : b.result === "SUCCESS" ? "fg-success" : "fg-danger")}
@@ -1157,7 +1311,7 @@ $("keysBtn").onclick = () => $("help").showModal();
 $("holdBtn").onclick = () => LIVE && toggleHold();
 document.addEventListener("keydown", (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey || /INPUT|TEXTAREA/.test(document.activeElement.tagName) || document.querySelector("dialog[open]")) return;
-  const tabs = { 1: "prs", 2: "activity", 3: "slack", 4: "release", 5: "releases" }, filt = { p: "pending", m: "merged", a: "all" };
+  const tabs = { 1: "prs", 2: "activity", 3: "slack", 4: "obs", 5: "ins", 6: "release", 7: "releases" }, filt = { p: "pending", m: "merged", a: "all" };
   if (tabs[e.key] && view === "release") { tab = tabs[e.key]; store.set("lrd.tab", tab); render(); }
   else if (filt[e.key]) { filter = filt[e.key]; store.set("lrd.filter", filter); render(); }
   else if (e.key === "r") { loop(0); toast("Refreshing…"); }
