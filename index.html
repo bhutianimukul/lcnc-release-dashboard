@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Grout</title>
 <meta name="robots" content="noindex">
-<meta name="grout-version" content="20261203173548">
+<meta name="grout-version" content="20261203173952">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='8' fill='%238250df'/%3E%3C/svg%3E">
 <style>
 /* Primer (GitHub) tokens */
@@ -132,6 +132,24 @@ form.add { display: flex; gap: 8px; padding: 12px 16px; border-top: 1px solid va
 dialog { border: 1px solid var(--border); border-radius: 12px; background: var(--canvas); color: var(--fg); width: min(440px, 92vw); padding: 0; box-shadow: 0 8px 24px rgba(140,149,159,.2); }
 dialog::backdrop { background: rgba(31,35,40,.5); } dialog label { display: block; margin: 12px 0 6px; font-weight: 600; font-size: 14px; }
 dialog .dh { padding: 16px; border-bottom: 1px solid var(--border); font-weight: 600; } dialog .db { padding: 16px; } dialog .df { padding: 16px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; }
+/* interaction */
+.toasts { position: fixed; right: 16px; bottom: 16px; z-index: 50; display: flex; flex-direction: column; gap: 8px; max-width: min(380px, calc(100vw - 32px)); }
+.toast { display: flex; gap: 10px; align-items: flex-start; padding: 10px 14px; border-radius: 8px; background: var(--fg); color: var(--canvas); font-size: 13px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.25); animation: tin .25s ease-out; cursor: pointer; }
+.toast.ok .oct { color: #4ac26b; } .toast.bad .oct { color: #ff8182; } .toast.out { animation: tout .2s ease-in forwards; }
+@keyframes tin { from { transform: translateY(12px); opacity: 0; } } @keyframes tout { to { transform: translateX(30px); opacity: 0; } }
+.flash { animation: flash 2.2s ease-out; } @keyframes flash { 0%, 30% { background: var(--success-soft); } 100% { background: transparent; } }
+.progress span { transition: width .6s ease; }
+.pr { cursor: pointer; } .pr.open { background: var(--subtle); }
+.chev { transition: transform .15s; color: var(--muted); margin-top: 3px; } .pr.open .chev { transform: rotate(90deg); }
+.exp { margin-top: 8px; padding: 10px 12px; border: 1px solid var(--border-muted); border-radius: 6px; background: var(--canvas); font-size: 12px; cursor: default; display: grid; gap: 4px; }
+.exp > div { display: flex; gap: 8px; } .exp .k { color: var(--muted); flex: none; width: 110px; } .exp .mono { word-break: break-all; }
+kbd { font-family: var(--mono); font-size: 11px; padding: 2px 6px; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 6px; background: var(--subtle); }
+.keys { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; align-items: center; font-size: 13px; }
+#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 60; }
+.meme { max-width: 100%; border-radius: 6px; display: block; }
+.hint { font-size: 12px; color: var(--muted); }
+.btn:active:not(:disabled) { transform: translateY(1px); }
 </style>
 </head>
 <body>
@@ -140,7 +158,7 @@ dialog .dh { padding: 16px; border-bottom: 1px solid var(--border); font-weight:
   <span class="meta"><span id="date"></span><span class="mono" id="ver"></span><span id="busy"></span></span>
   <span class="sp"></span>
   <span id="conn" class="Label">connecting…</span>
-  <button class="btn btn-sm" id="themeBtn" title="Light / dark">Theme</button><button class="btn btn-sm" id="setBtn">Backend</button>
+  <button class="btn btn-sm btn-invisible" id="keysBtn" title="Keyboard shortcuts (?)">?</button><button class="btn btn-sm" id="themeBtn" title="Light / dark (t)">Theme</button><button class="btn btn-sm" id="setBtn">Backend</button>
 </div></header>
 
 <main class="wrap">
@@ -177,6 +195,21 @@ dialog .dh { padding: 16px; border-bottom: 1px solid var(--border); font-weight:
   </div>
 </main>
 
+<div class="toasts" id="toasts"></div>
+<canvas id="confetti" hidden></canvas>
+<dialog id="ask"><form method="dialog">
+  <div class="dh" id="askT"></div><div class="db" id="askB"></div>
+  <div class="df"><button class="btn" value="no" formnovalidate>Cancel</button><button class="btn btn-primary" value="yes" id="askOk">OK</button></div>
+</form></dialog>
+<dialog id="help"><form method="dialog">
+  <div class="dh">Keyboard shortcuts</div>
+  <div class="db"><div class="keys">
+    <kbd>1</kbd><span>Activity</span><kbd>2</kbd><span>Slack thread</span><kbd>3</kbd><span>Release</span><kbd>4</kbd><span>Settings</span>
+    <kbd>p</kbd><span>Pending PRs</span><kbd>m</kbd><span>Merged PRs</span><kbd>a</kbd><span>All PRs</span>
+    <kbd>r</kbd><span>Refresh now</span><kbd>t</kbd><span>Light / dark</span><kbd>?</kbd><span>This list</span>
+  </div></div>
+  <div class="df"><button class="btn" value="ok">Close</button></div>
+</form></dialog>
 <dialog id="dlg"><form method="dialog">
   <div class="dh">Backend</div>
   <div class="db">
@@ -238,6 +271,69 @@ const ASK = { approve_merge: "Merge all Ready PRs now?", start_release: "Start R
   reload: "Re-read the thread (late PRs included) and merge every Ready PR?", skip_today: "Mark today as no release?", finish_sanity: "Close the release with sanity still pending?",
   nudge_all: "Post one Slack reply tagging every blocked owner?", sanity_nudge: "Post one Slack reply tagging the owners who haven't confirmed sanity?", close_window: "Close the window now and freeze the list?" };
 
+// ---- interaction helpers
+function tickUpdated() {
+  if (!S) return;
+  const ago = S.checked_at ? Math.max(0, Math.round((Date.now() - new Date(S.checked_at)) / 1000)) : null;
+  $("busy").textContent = S.busy ? S.busy + "…" : S.queued ? "action queued…" : ago === null ? "" : "updated " + (ago < 60 ? ago + "s" : Math.round(ago / 60) + "m") + " ago";
+}
+setInterval(tickUpdated, 1000);
+let prev = null, expanded = new Set(), passedOpen = false, flashUntil = {};
+const MEME = "https://bhutianimukul.github.io/lcnc-release-dashboard/grout.png";
+function toast(msg, kind = "", icon = kind === "bad" ? "x" : kind === "ok" ? "check" : "dot") {
+  const el = document.createElement("div"); el.className = "toast " + kind; el.innerHTML = ic(icon, 16) + `<span>${msg}</span>`;
+  const bye = () => { el.classList.add("out"); setTimeout(() => el.remove(), 200); };
+  el.onclick = bye; $("toasts").appendChild(el); setTimeout(bye, kind === "bad" ? 9000 : 5000);
+  while ($("toasts").children.length > 5) $("toasts").firstChild.remove();
+}
+function askBox(title, text, ok) {
+  return new Promise((res) => {
+    $("askT").textContent = title; $("askB").textContent = text; $("askOk").textContent = ok || "OK";
+    $("ask").returnValue = ""; $("ask").showModal(); $("askOk").focus();
+    $("ask").addEventListener("close", () => res($("ask").returnValue === "yes"), { once: true });
+  });
+}
+function notify(title, body) {
+  if (store.get("lrd.notify", "") !== "on" || !("Notification" in window) || Notification.permission !== "granted") return;
+  try { new Notification(title, { body, tag: "grout-" + title }); } catch {}
+}
+function confetti() {
+  const c = $("confetti"), x = c.getContext("2d"); c.hidden = false; c.width = innerWidth; c.height = innerHeight;
+  const cols = ["#8250df", "#1f883d", "#0969da", "#bf8700", "#cf222e", "#fd8c73"];
+  const ps = Array.from({ length: 160 }, () => ({ x: Math.random() * c.width, y: -20 - Math.random() * c.height * .5, vx: (Math.random() - .5) * 4,
+    vy: 2 + Math.random() * 4, s: 4 + Math.random() * 6, r: Math.random() * 6, vr: (Math.random() - .5) * .3, col: cols[Math.floor(Math.random() * cols.length)] }));
+  let f = 0; (function step() {
+    x.clearRect(0, 0, c.width, c.height);
+    ps.forEach((p) => { p.x += p.vx; p.y += p.vy; p.vy += .05; p.r += p.vr; x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.col; x.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); x.restore(); });
+    if (++f < 260) requestAnimationFrame(step); else { x.clearRect(0, 0, c.width, c.height); c.hidden = true; }
+  })();
+}
+// What changed since the last poll -> toasts, flashes, notifications
+function diff(a, b) {
+  if (!a || a.date !== b.date) return;
+  const lab = (st) => (b.stages.find((x) => x.id === st) || {}).label || st;
+  if (a.stage !== b.stage) {
+    toast(`Now: <b>${esc(lab(b.stage))}</b>`, b.stage === "failed" ? "bad" : "ok", b.stage === "done" ? "merge" : "check");
+    const needYou = { window_closed: "Approve the merge", ready_to_release: "Start the release", release_done: "Merge the bump and infra PRs", failed: "Releasy failed" }[b.stage];
+    if (needYou) notify("Grout: " + needYou, `Release ${b.version || ""} needs you.`);
+    if (b.stage === "done") { confetti(); notify("Grout: GROUT BHAR DIA", `${b.version} is out on prod.`); }
+  }
+  const was = {}; (a.sanity_rows || []).forEach((r) => was[r.name] = r);
+  (b.sanity_rows || []).forEach((r) => {
+    const o = was[r.name] || {};
+    if (r.done_at && !o.done_at) { toast(`<b>${esc(r.name)}</b> confirmed sanity (${esc(r.via || "")})`, "ok"); flashUntil["s:" + r.name] = Date.now() + 2500; }
+    if (r.problem && r.problem !== o.problem) { toast(`<b>${esc(r.name)}</b> reported a problem: ${esc(r.problem.slice(0, 90))}`, "bad"); notify("Grout: sanity problem", `${r.name}: ${r.problem.slice(0, 120)}`); }
+  });
+  Object.values(b.prs || {}).forEach((p) => {
+    const o = (a.prs || {})[p.url];
+    if (!o) { toast(`New PR: ${esc(p.repo)}#${p.number}`, "", "pr"); flashUntil["p:" + p.url] = Date.now() + 2500; return; }
+    if ((p.merge || {}).result === "merged" && (o.merge || {}).result !== "merged") { toast(`Merged ${esc(p.repo)}#${p.number}`, "ok", "merge"); flashUntil["p:" + p.url] = Date.now() + 2500; }
+    if ((p.merge || {}).result === "failed" && (o.merge || {}).result !== "failed") toast(`Merge failed: ${esc(p.repo)}#${p.number}`, "bad");
+  });
+  const seen = (a.events || []).length;
+  (b.events || []).slice(seen).filter((e) => e.level === "error").forEach((e) => toast(esc(e.msg), "bad"));
+}
+
 async function api(path, body) {
   const r = await fetch(conf.url.replace(/\/$/, "") + path, { method: body ? "POST" : "GET", signal: AbortSignal.timeout(10000),
     headers: Object.assign({ Authorization: "Bearer " + conf.token }, body ? { "Content-Type": "application/json" } : {}), body: body ? JSON.stringify(body) : undefined });
@@ -254,15 +350,18 @@ async function poll() {
     if (!conf.token) await pair();
     try { S = await api("/api/state"); } catch (e) { if (!/wrong token/.test(e.message)) throw e; await pair(); S = await api("/api/state"); }
     sending = ""; conn(true);
+    try { diff(prev, S); } catch (e) { console.error(e); }
+    prev = S;
   } catch (e) { return conn(false, e.message); }
   try { render(); } catch (e) { console.error(e); $("busy").textContent = "display error: " + e.message; }  // a page bug isn't "offline"
 }
 function loop(ms) { clearTimeout(timer); timer = setTimeout(async () => { await poll(); loop(4000); }, ms); }
 async function act(body, ask, label) {
   if (sending || (S && (S.busy || S.queued))) return;  // one action at a time
-  if (ask && !confirm(ask)) return;
+  if (ask && !(await askBox(label && label !== "Sending" ? label.replace(/…$/, "") : "Are you sure?", ask, label && label.length < 28 ? label : "Yes, go"))) return;
   sending = label || "Sending"; if (S) render();
-  try { await api("/api/action", body); [300, 1500, 3000].forEach((t) => setTimeout(poll, t)); } catch (e) { sending = ""; alert("Didn't go through: " + e.message); if (S) render(); }
+  try { await api("/api/action", body); toast(`${esc(label || "Sent")}…`); [300, 1500, 3000].forEach((t) => setTimeout(poll, t)); }
+  catch (e) { sending = ""; toast("Didn't go through: " + esc(e.message), "bad"); if (S) render(); }
 }
 function conn(ok, msg) {
   $("setup").hidden = ok; $("app").hidden = !ok;
@@ -289,7 +388,7 @@ function render() {
   const st = S.stage, ids = S.stages.map((x) => x.id), i = ids.indexOf(st), failAt = ids.indexOf("releasy_running");
   $("date").textContent = new Date(S.date + "T00:00").toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" });
   $("ver").textContent = S.version ? "v" + S.version : "";
-  $("busy").textContent = S.busy ? S.busy + "…" : (S.queued ? "action queued…" : S.checked_at ? "updated " + fmtT(S.checked_at) : "");
+  tickUpdated();
   const label = st === "failed" ? "Releasy failed" : st === "skipped" ? "No release today" : (S.stages.find((x) => x.id === st) || {}).label || st;
 
   // steps
@@ -322,7 +421,7 @@ function render() {
   const sanity = rows.length ? `<div class="Box-row san"><div style="display:flex;gap:8px;align-items:baseline"><b>${doneN} of ${rows.length} confirmed</b>
       <span class="muted" style="font-size:12px">counts a ✅ / 👍 reply or reaction in the Slack thread; read every 3 min</span></div>
       <div class="progress"><span style="width:${rows.length ? Math.round(100 * doneN / rows.length) : 0}%"></span></div>
-      ${rows.map((r) => `<div class="sr"><span class="who">${r.done_at ? ic("check", 16, "fg-success") : r.problem ? ic("x", 16, "fg-danger") : ic("dot", 16, "fg-attention")} ${esc(r.name)}</span>
+      ${rows.map((r) => `<div class="sr ${flashUntil["s:" + r.name] > Date.now() ? "flash" : ""}"><span class="who">${r.done_at ? ic("check", 16, "fg-success") : r.problem ? ic("x", 16, "fg-danger") : ic("dot", 16, "fg-attention")} ${esc(r.name)}</span>
         <span class="prs">${r.prs.map((p) => `<a class="mono" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.repo)}#${esc(p.number)}</a>`).join(", ")}
           ${r.problem && !r.done_at ? `<div class="fg-danger" style="font-size:12px;margin-top:2px">Problem reported: ${esc(r.problem.slice(0, 160))}</div>` : ""}</span>
         <span>${r.done_at ? `<span class="fg-success">${fmtT(r.done_at)}</span> <span class="muted">${esc(r.via || "")}</span>`
@@ -331,14 +430,17 @@ function render() {
       <div style="min-width:0"><h3>${esc(fill(ttl))}</h3><p>${esc(fill(txt))}</p></div></div>
     ${work ? `<div class="Box-row working"><span class="spin"></span>Working on it: ${esc(work)}…</div>` : ""}
     ${bad.map((c) => `<div class="Box-row crow">${ic("x", 16, "fg-danger")}<div><span class="nm">${esc(c.name)}</span> <span class="dt">— ${esc(c.detail)}</span></div></div>`).join("")}
-    ${good.length ? `<div class="Box-row"><details><summary>${ic("check", 16, "fg-success")} ${good.length} check${good.length > 1 ? "s" : ""} passed</summary>
+    ${good.length ? `<div class="Box-row"><details id="passed" ${passedOpen ? "open" : ""}><summary>${ic("check", 16, "fg-success")} ${good.length} check${good.length > 1 ? "s" : ""} passed</summary>
       ${good.map((c) => `<div class="crow" style="padding:3px 0">${ic("check", 16, "fg-success")}<div><span class="nm">${esc(c.name)}</span> <span class="dt">— ${esc(c.detail)}</span></div></div>`).join("")}</details></div>` : ""}
     ${sanity}
+    ${st === "done" ? `<div class="Box-row"><img class="meme" src="${MEME}" alt="GROUT BHAR DIA"><div style="margin-top:8px"><button class="btn btn-sm" id="party">🎉 Celebrate again</button></div></div>` : ""}
     <div class="Box-row foot">
       ${bumpable ? `<span style="font-size:13px;font-weight:600">lcnc-webapp bump</span><span class="seg"><button class="${S.fe_bump === false ? "on" : ""}" data-bump="0">No</button><button class="${S.fe_bump === true ? "on" : ""}" data-bump="1">Yes</button></span>` : ""}
       ${major.map((a) => `<button class="btn ${a.primary ? "btn-primary" : ""}" data-act="${esc(a.id)}" title="${esc(a.hint || "")}" ${a.disabled ? "disabled" : lock}>${esc(a.label)}</button>`).join("")}
       <span class="sp"></span>${acts.filter((a) => MINOR.has(a.id)).map((a) => `<button class="btn btn-invisible btn-sm" data-act="${esc(a.id)}" title="${esc(a.hint || "")}" ${lock}>${esc(a.label)}</button>`).join("")}
     </div>`;
+  if ($("party")) $("party").onclick = confetti;
+  if ($("passed")) $("passed").ontoggle = () => { passedOpen = $("passed").open; };
   $("now").querySelectorAll("[data-act]").forEach((b) => b.onclick = () => act({ action: b.dataset.act }, ASK[b.dataset.act], b.textContent));
   $("now").querySelectorAll("[data-bump]").forEach((b) => b.onclick = () => act({ action: "set_fe_bump", value: b.dataset.bump === "1" }));
   $("now").querySelectorAll("[data-san]").forEach((b) => b.onclick = () => act({ action: "sanity_done", owner: b.dataset.san }, null, "Marking " + b.dataset.san));
@@ -359,14 +461,28 @@ function render() {
       const why = sm === "closed" ? (m.result === "failed" ? m.note : p.why) : "";
       const mig = (a.migrations || []).length;
       const meta = [`#${p.number}`, p.owner_name ? `by ${esc(p.owner_name)}` : "", mig ? `${mig} migration${mig > 1 ? "s" : ""}` : "", p.late ? "after 3 PM" : "", p.nudged_at ? "nudged " + fmtT(p.nudged_at) : ""].filter(Boolean);
-      return `<div class="pr">${ic(sic, 16, scol)}<div class="main">
+      const open = expanded.has(p.url), fl = flashUntil["p:" + p.url] > Date.now() ? "flash" : "";
+      const exp = open ? `<div class="exp" data-noexp>
+          <div><span class="k">Review</span>${esc(a.reviewDecision || "—")}</div>
+          <div><span class="k">Merge state</span>${esc(a.mergeStateStatus || "—")}${a.isDraft ? " · draft" : ""}</div>
+          <div><span class="k">Failing checks</span>${(a.blocking_failures || []).length ? `<span class="fg-danger">${esc((a.blocking_failures || []).join(", "))}</span>` : "none"}</div>
+          <div><span class="k">Pending checks</span>${(a.pending_checks || []).length ? esc((a.pending_checks || []).join(", ")) : "none"}</div>
+          ${mig ? `<div><span class="k">Migrations</span><span class="mono">${(a.migrations || []).map((x) => esc(x.split("/").pop())).join("<br>")}</span></div>` : ""}
+          ${m.note ? `<div><span class="k">Merge note</span>${esc(m.note)}</div>` : ""}
+          <div><span class="k">Posted</span>${p.posted_at ? tsT(p.posted_at) : "on the dashboard"}${p.checked_at ? " · checked " + fmtT(p.checked_at) : ""}</div>
+          <div><a href="${esc(p.url)}" target="_blank" rel="noopener">Open on GitHub ↗</a></div></div>` : "";
+      return `<div class="pr ${open ? "open" : ""} ${fl}" data-url="${esc(p.url)}">${ic(sic, 16, scol)}<div class="main">
           <a class="ttl" href="${esc(p.url)}" target="_blank" rel="noopener" title="${esc(a.title || "")}">${esc(a.title || p.repo + "#" + p.number)}</a>
-          <div class="meta">${meta.join(" · ")}</div>${why ? `<div class="why">${esc(why)}</div>` : ""}</div>
+          <div class="meta">${meta.join(" · ")}</div>${why ? `<div class="why">${esc(why)}</div>` : ""}${exp}</div>
         <div class="side">${p.can_merge ? `<button class="btn btn-sm btn-primary" data-merge="${esc(p.url)}" ${lock}>Merge</button>` : ""}
           ${p.can_nudge ? `<button class="btn btn-sm" data-nudge="${esc(p.url)}" ${lock} title="Reply in the Slack thread tagging the owner with what's blocking">Nudge</button>` : ""}
           ${early && !isMerged(p) ? `<button class="btn btn-sm btn-invisible" title="Remove from today's queue" data-rm="${esc(p.url)}">Remove</button>` : ""}
-          <span class="State State--${sm}">${ic(sic, 14)}${esc(sl)}</span></div></div>`;
+          <span class="State State--${sm}">${ic(sic, 14)}${esc(sl)}</span><svg class="oct chev" viewBox="0 0 16 16" width="16" height="16"><path d="M6.22 3.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L9.94 8 6.22 4.28a.75.75 0 0 1 0-1.06Z"/></svg></div></div>`;
     }).join("")).join("") : `<div class="blank">${allP.length ? (f === "pending" ? "Nothing pending." : "Nothing here.") : "No PRs yet. They show up once posted in the 3 PM queue thread, or add one below."}</div>`;
+  $("prs").querySelectorAll(".pr").forEach((row) => row.onclick = (e) => {
+    if (e.target.closest("a, button, [data-noexp]")) return;
+    const u = row.dataset.url; expanded.has(u) ? expanded.delete(u) : expanded.add(u); render();
+  });
   $("prs").querySelectorAll("[data-merge]").forEach((b) => b.onclick = () => act({ action: "merge_one", url: b.dataset.merge }, "Merge this PR now?", "Merging"));
   $("prs").querySelectorAll("[data-nudge]").forEach((b) => b.onclick = () => act({ action: "nudge", url: b.dataset.nudge }, "Post a Slack reply tagging the owner with what's blocking?", "Nudging the owner"));
   $("prs").querySelectorAll("[data-rm]").forEach((b) => b.onclick = () => act({ action: "remove_pr", url: b.dataset.rm }, "Remove this PR from today's queue?"));
@@ -380,10 +496,18 @@ function render() {
     b.onclick = () => { tab = t; store.set("lrd.tab", tab); render(); };
   });
   $("pane").innerHTML = PANES[tab]();
-  $("pane").querySelectorAll("[data-set]").forEach((x) => x.onchange = () => {
-    if (x.checked && !confirm("Turn this on? It acts without asking.")) { x.checked = false; return; }
-    act({ action: "setting", key: x.dataset.set, value: x.checked });
+  $("pane").querySelectorAll("[data-set]").forEach((x) => x.onchange = async () => {
+    if (x.checked && !(await askBox("Turn this on?", "It acts on its own, without asking first.", "Turn on"))) { x.checked = false; return; }
+    act({ action: "setting", key: x.dataset.set, value: x.checked }, null, x.checked ? "Turning on" : "Turning off");
   });
+  if ($("notifyBtn")) $("notifyBtn").onclick = async () => {
+    if (store.get("lrd.notify", "") === "on") { store.set("lrd.notify", "off"); toast("Desktop notifications off"); return render(); }
+    if (!("Notification" in window)) return toast("This browser has no desktop notifications", "bad");
+    const p = await Notification.requestPermission();
+    if (p === "granted") { store.set("lrd.notify", "on"); toast("Desktop notifications on", "ok"); new Notification("Grout", { body: "You'll get a ping when the release needs you." }); }
+    else toast("Notifications are blocked for this site in the browser", "bad");
+    render();
+  };
   $("pane").querySelectorAll("[data-act]").forEach((b) => b.onclick = () => act({ action: b.dataset.act }, null, "Reading the Slack thread"));
 }
 
@@ -418,6 +542,8 @@ const PANES = {
     return sw("auto_merge", "Auto-merge at window close", "Merges once the close checks pass")
       + sw("auto_releasy", "Auto-start Releasy", "Starts once merges, migrations and plan pass")
       + sw("slack_notify", "Post stage changes to Slack", "Short replies in the queue thread")
+      + `<div class="kv"><span style="color:var(--fg)"><b>Desktop notifications</b><div class="muted" style="font-size:12px">A ping when it needs you, on this browser</div></span>
+          <button class="btn btn-sm" id="notifyBtn">${store.get("lrd.notify", "") === "on" ? "Turn off" : "Turn on"}</button></div>`
       + `<div class="kv"><span>Release window</span><span>${esc(S.settings.open)}–${esc(S.settings.close)} IST, weekdays</span></div>
          <div class="kv"><span>Backend</span><span class="mono">${esc(conf.url)}</span></div>`;
   },
@@ -433,12 +559,22 @@ document.querySelectorAll("[data-copy]").forEach((b) => b.onclick = async () => 
   try { await navigator.clipboard.writeText($(b.dataset.copy).textContent); b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500); } catch { alert("Select the text and copy it by hand."); }
 });
 $("retry").onclick = () => loop(0);
+$("keysBtn").onclick = () => $("help").showModal();
+document.addEventListener("keydown", (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey || /INPUT|TEXTAREA/.test(document.activeElement.tagName) || document.querySelector("dialog[open]")) return;
+  const tabs = { 1: "activity", 2: "slack", 3: "release", 4: "settings" }, filt = { p: "pending", m: "merged", a: "all" };
+  if (tabs[e.key]) { tab = tabs[e.key]; store.set("lrd.tab", tab); render(); }
+  else if (filt[e.key]) { filter = filt[e.key]; store.set("lrd.filter", filter); render(); }
+  else if (e.key === "r") { loop(0); toast("Refreshing…"); }
+  else if (e.key === "t") $("themeBtn").click();
+  else if (e.key === "?") $("help").showModal();
+});
 // Self-update: a tab left open must not keep running an old page. publish.sh stamps grout-version.
 const VER = document.querySelector('meta[name="grout-version"]').content;
 setInterval(async () => {
   try {
     const t = await (await fetch(location.pathname, { cache: "no-store" })).text();
-    const v = (t.match(/name="grout-version" content="20261203173548"]*)"/) || [])[1];
+    const v = (t.match(/grout-version"\s+content="([0-9]*)"/) || [])[1];  // not the meta's exact text: publish.sh must not touch this
     if (v && v !== VER) location.reload();
   } catch {}
 }, 120000);
