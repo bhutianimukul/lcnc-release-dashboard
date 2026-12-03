@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Grout</title>
 <meta name="robots" content="noindex">
-<meta name="grout-version" content="20261203175655">
+<meta name="grout-version" content="20261203175834">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='8' fill='%238250df'/%3E%3C/svg%3E">
 <style>
 /* Primer (GitHub) tokens */
@@ -107,7 +107,7 @@ header .meta { color: var(--muted); font-size: 14px; display: flex; gap: 10px; a
 .blank { padding: 32px 16px; text-align: center; color: var(--muted); border-top: 1px solid var(--border-muted); }
 form.add { display: flex; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--border); background: var(--subtle); border-radius: 0 0 6px 6px; }
 /* tabs */
-.unav { display: flex; gap: 8px; padding: 0 8px; border-bottom: 1px solid var(--border); overflow-x: auto; }
+.unav { display: flex; gap: 2px; padding: 0 6px; border-bottom: 1px solid var(--border); overflow-x: auto; }
 .unav button { font: inherit; font-size: 14px; border: 0; background: none; color: var(--fg); padding: 12px 8px 10px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center;
   border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
 .unav button.on { font-weight: 600; border-bottom-color: var(--underline); }
@@ -191,7 +191,7 @@ kbd { font-family: var(--mono); font-size: 11px; padding: 2px 6px; border: 1px s
         <form class="add" id="addForm" hidden><input id="addUrl" type="url" placeholder="Add a PR by URL" required><button class="btn">Add</button></form>
       </section>
       <section class="Box">
-        <nav class="unav" id="tabs"><button data-t="activity">Activity</button><button data-t="slack">Slack thread</button><button data-t="release">Release</button><button data-t="settings">Settings</button></nav>
+        <nav class="unav" id="tabs"><button data-t="releases">Releases</button><button data-t="activity">Activity</button><button data-t="slack">Slack thread</button><button data-t="release">Release</button><button data-t="settings">Settings</button></nav>
         <div class="pane" id="pane"></div>
       </section>
     </div>
@@ -207,7 +207,7 @@ kbd { font-family: var(--mono); font-size: 11px; padding: 2px 6px; border: 1px s
 <dialog id="help"><form method="dialog">
   <div class="dh">Keyboard shortcuts</div>
   <div class="db"><div class="keys">
-    <kbd>1</kbd><span>Activity</span><kbd>2</kbd><span>Slack thread</span><kbd>3</kbd><span>Release</span><kbd>4</kbd><span>Settings</span>
+    <kbd>1</kbd><span>Releases</span><kbd>2</kbd><span>Activity</span><kbd>3</kbd><span>Slack thread</span><kbd>4</kbd><span>Release</span><kbd>5</kbd><span>Settings</span>
     <kbd>p</kbd><span>Pending PRs</span><kbd>m</kbd><span>Merged PRs</span><kbd>a</kbd><span>All PRs</span>
     <kbd>r</kbd><span>Refresh now</span><kbd>t</kbd><span>Light / dark</span><kbd>?</kbd><span>This list</span>
   </div></div>
@@ -502,10 +502,11 @@ function render() {
   $("addForm").hidden = !["waiting", "window_open", "window_closed", "merging", "ready_to_release"].includes(st);
 
   // tabs
-  const counts = { activity: (S.events || []).length, slack: (S.thread || []).length };
+  const running = (S.jenkins_builds || []).filter((b) => b.building).length + (["waiting", "done", "skipped"].includes(st) ? 0 : 1);
+  const counts = { releases: running, activity: (S.events || []).length, slack: (S.thread || []).length };
   $("tabs").querySelectorAll("button").forEach((b) => {
     const t = b.dataset.t; b.className = t === tab ? "on" : "";
-    b.innerHTML = { activity: "Activity", slack: "Slack thread", release: "Release", settings: "Settings" }[t] + (counts[t] ? ` <span class="Counter">${counts[t]}</span>` : "");
+    b.innerHTML = { releases: "Releases", activity: "Activity", slack: "Slack", release: "Release", settings: "Settings" }[t] + (counts[t] ? ` <span class="Counter">${counts[t]}</span>` : "");
     b.onclick = () => { tab = t; store.set("lrd.tab", tab); render(); };
   });
   $("pane").innerHTML = PANES[tab]();
@@ -530,7 +531,21 @@ const reacts = (r) => (r.reactions || []).length ? `<div class="reacts">${r.reac
 const linkify = (t) => esc(t).replace(/&lt;[@!](?:subteam\^)?[A-Z0-9]+\|?([^&]*?)&gt;/g, (m, nm) => `<b>@${nm || "someone"}</b>`)
   .replace(/&lt;(https?:\/\/[^|&]+?)(?:\|([^&]*?))?&gt;|(https?:\/\/[^\s<>&]+)/g, (m, u1, lb, u2) => { const u = u1 || u2;
     return `<a href="${u}" target="_blank" rel="noopener">${lb || u.replace(/^https:\/\/github\.com\/browserstack\//, "").replace("/pull/", "#")}</a>`; });
+const ago = (iso) => { if (!iso) return ""; const m = Math.round((Date.now() - new Date(iso)) / 60000); return m < 60 ? m + "m" : Math.floor(m / 60) + "h " + (m % 60) + "m"; };
 const PANES = {
+  releases: () => {
+    const jb = S.jenkins_builds || [], live = jb.filter((b) => b.building), recent = jb.filter((b) => !b.building).slice(0, 6), gr = S.grout_releases || [];
+    const bRow = (b) => `<div class="kv"><span style="color:var(--fg)">${ic("rocket", 16, b.building ? "fg-attention" : b.result === "SUCCESS" ? "fg-success" : "fg-danger")}
+        <a class="mono" href="${esc(b.url || "")}" target="_blank" rel="noopener">#${esc(b.number)}</a> <b>${esc(b.version || "?")}</b>
+        <span class="Label ${b.env === "production" ? "Label--attention" : ""}">${esc(b.env || "?")}</span> <span class="muted">round ${esc(b.round || "?")}${b.electron ? " · electron" : ""}</span></span>
+      <span class="${b.building ? "fg-attention" : b.result === "SUCCESS" ? "fg-success" : "fg-danger"}">${b.building ? "running " + ago(b.started) : esc((b.result || "").toLowerCase())}</span></div>`;
+    return `<div class="grp">Running now in Jenkins <span class="Counter">${live.length}</span></div>`
+      + (S.jenkins_error ? `<div class="flash flash-warn">Jenkins unreachable (VPN?): ${esc(S.jenkins_error)}</div>` : live.length ? live.map(bRow).join("") : '<div class="kv"><span>No ReleasyAutomation build running</span></div>')
+      + `<div class="grp">Grout releases</div>` + (gr.map((r) => `<div class="kv"><span style="color:var(--fg)">${r.current ? "<b>Today</b>" : esc(r.date)}${r.run > 1 ? ` · #${r.run}` : ""} · <span class="mono">${esc(r.version || "—")}</span> <span class="muted">${r.prs} PRs${r.releasy ? " · Releasy #" + esc(r.releasy) : ""}</span></span>
+          ${r.stage === "done" ? `<span class="State State--merged" style="height:20px">${ic("merge", 12)}Done</span>` : r.stage === "skipped" ? '<span class="muted">no release</span>'
+            : `<span class="State State--attention" style="height:20px">${ic("clock", 12)}${esc(r.label)}</span>`}</div>`).join("") || '<div class="kv"><span>None yet</span></div>')
+      + `<div class="grp">Recent Releasy builds</div>` + (recent.map(bRow).join("") || '<div class="kv"><span>None</span></div>');
+  },
   activity: () => (S.events || []).slice().reverse().map((e) => `<div class="ev ${esc(e.level)}"><time>${fmtT(e.at)}</time><span class="dot"></span><span class="txt">${esc(e.msg)}</span></div>`).join("")
     || '<div class="blank" style="border:0">Nothing yet today.</div>',
   slack: () => {
@@ -580,7 +595,7 @@ $("retry").onclick = () => loop(0);
 $("keysBtn").onclick = () => $("help").showModal();
 document.addEventListener("keydown", (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey || /INPUT|TEXTAREA/.test(document.activeElement.tagName) || document.querySelector("dialog[open]")) return;
-  const tabs = { 1: "activity", 2: "slack", 3: "release", 4: "settings" }, filt = { p: "pending", m: "merged", a: "all" };
+  const tabs = { 1: "releases", 2: "activity", 3: "slack", 4: "release", 5: "settings" }, filt = { p: "pending", m: "merged", a: "all" };
   if (tabs[e.key]) { tab = tabs[e.key]; store.set("lrd.tab", tab); render(); }
   else if (filt[e.key]) { filter = filt[e.key]; store.set("lrd.filter", filter); render(); }
   else if (e.key === "r") { loop(0); toast("Refreshing…"); }
