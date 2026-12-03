@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LCNC release</title>
+<title>Grout</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='8' fill='%238250df'/%3E%3C/svg%3E">
 <style>
@@ -135,7 +135,7 @@ dialog .dh { padding: 16px; border-bottom: 1px solid var(--border); font-weight:
 </head>
 <body>
 <header><div class="wrap">
-  <span class="brand"><span id="logo"></span>LCNC release</span>
+  <span class="brand"><span id="logo"></span>Grout <span class="muted" style="font-weight:400;font-size:14px">LCNC release</span></span>
   <span class="meta"><span id="date"></span><span class="mono" id="ver"></span><span id="busy"></span></span>
   <span class="sp"></span>
   <span id="conn" class="Label">connecting…</span>
@@ -308,7 +308,7 @@ function render() {
     ["sanity", "done"].includes(st) ? `${ic("check", 16, "fg-success")} Frontend deployed` : "",
     rows.length ? `${ic("people", 16)} Sanity <b>${doneN}/${rows.length}</b>` : ""].filter(Boolean);
   $("stats").innerHTML = stats.map((x) => `<span>${x}</span>`).join("");
-  document.title = `${label}${rows.length && st === "sanity" ? ` ${doneN}/${rows.length}` : ""} · ${S.version || "LCNC release"}`;
+  document.title = `${label}${rows.length && st === "sanity" ? ` ${doneN}/${rows.length}` : ""} · ${S.version ? S.version + " · " : ""}Grout`;
 
   // merge box
   const [ttl, txt] = NOW[st] || [st, ""], acts = S.actions || [], checks = S.checks || [];
