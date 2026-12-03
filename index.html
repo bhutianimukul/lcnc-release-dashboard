@@ -183,8 +183,9 @@ async function poll() {
   try {
     if (!conf.token) await pair();
     try { S = await api("/api/state"); } catch (e) { if (!/wrong token/.test(e.message)) throw e; await pair(); S = await api("/api/state"); }
-    sending = ""; conn(true); render();
-  } catch (e) { conn(false, e.message); }
+    sending = ""; conn(true);
+  } catch (e) { return conn(false, e.message); }
+  try { render(); } catch (e) { console.error(e); $("busy").textContent = "display error: " + e.message; }  // a page bug isn't "offline"
 }
 function loop(ms) { clearTimeout(timer); timer = setTimeout(async () => { await poll(); loop(4000); }, ms); }
 async function act(body, ask, label) {
@@ -228,6 +229,7 @@ function render() {
   const bad = checks.filter((c) => !c.ok), good = checks.filter((c) => c.ok);
   const bumpable = ["waiting", "window_open", "window_closed", "merging", "ready_to_release"].includes(st);
   const major = acts.filter((a) => !MINOR.has(a.id)).sort((a, b) => (b.primary ? 1 : 0) - (a.primary ? 1 : 0));
+  const work = S.busy ? S.busy : S.queued || sending ? (sending || "Starting") : "", lock = work ? "disabled" : "";
   const rows = S.sanity_rows || [], doneN = rows.filter((r) => r.done_at).length;
   const sanity = rows.length ? `<div class="san"><div><b>${doneN} of ${rows.length} done</b> <span class="muted">· owners reply ✅ in the Slack thread; it's read every 3 min</span></div>
     <table><colgroup><col style="width:190px"><col><col style="width:200px"></colgroup>${rows.map((r) => `<tr>
@@ -235,7 +237,6 @@ function render() {
       <td>${r.prs.map((p) => `<a class="mono" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.repo)}#${esc(p.number)}</a>`).join(", ")}</td>
       <td style="text-align:right">${r.done_at ? `<span class="ok">done ${fmtT(r.done_at)}</span> <span class="muted">${esc(r.via || "")}</span>`
         : st === "sanity" ? `<span class="muted">waiting</span> <button class="link" data-san="${esc(r.name)}" ${lock}>mark done</button>` : '<span class="muted">not confirmed</span>'}</td></tr>`).join("")}</table></div>` : "";
-  const work = S.busy ? S.busy : S.queued || sending ? (sending || "Starting") : "", lock = work ? "disabled" : "";
   $("now").innerHTML = `<h2>${esc(fill(ttl))}</h2><p>${esc(fill(txt))}</p>
     ${work ? `<div class="working">Working on it: ${esc(work)}…</div>` : ""}
     ${bad.length ? `<ul class="blk">${bad.map((c) => `<li><b>${esc(c.name)}:</b> ${esc(c.detail)}</li>`).join("")}</ul>` : ""}
