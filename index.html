@@ -80,7 +80,7 @@ dialog::backdrop { background: rgba(0,0,0,.4); } dialog label { display: block; 
 <header><div class="wrap">
   <b>LCNC release</b><span class="muted" id="date"></span><span class="mono" id="ver"></span>
   <span class="muted" id="busy"></span><span class="sp"></span>
-  <span id="conn" class="muted">offline</span>
+  <span id="conn" class="muted">connecting…</span>
   <button class="link" id="themeBtn">Theme</button><button class="link" id="setBtn">Backend</button>
 </div></header>
 
@@ -147,7 +147,7 @@ const ASK = { approve_merge: "Merge all Ready PRs now?", start_release: "Start R
   nudge_all: "Post one Slack reply tagging every blocked owner?", close_window: "Close the window now and freeze the list?" };
 
 async function api(path, body) {
-  const r = await fetch(conf.url.replace(/\/$/, "") + path, { method: body ? "POST" : "GET",
+  const r = await fetch(conf.url.replace(/\/$/, "") + path, { method: body ? "POST" : "GET", signal: AbortSignal.timeout(10000),
     headers: Object.assign({ Authorization: "Bearer " + conf.token }, body ? { "Content-Type": "application/json" } : {}), body: body ? JSON.stringify(body) : undefined });
   if (!r.ok) throw new Error(r.status === 401 ? "wrong token" : "HTTP " + r.status);
   return r.json();
@@ -160,7 +160,8 @@ async function act(body, ask) {
 }
 function conn(ok, msg) {
   $("conn").textContent = ok ? "Connected" : "Offline"; $("conn").className = ok ? "ok" : "bad";
-  $("banner").innerHTML = ok ? "" : `<div class="banner">Can't reach the backend at ${esc(conf.url)} (${esc(msg || "no response")}). Start <code>python3 backend/server.py</code> on your Mac, or check Backend.</div>`;
+  const lna = location.protocol === "https:" ? ` If Chrome asked to let this site access devices on your local network, click <b>Allow</b> (or: lock icon in the address bar → Local network access → Allow), then reload.` : "";
+  $("banner").innerHTML = ok ? "" : `<div class="banner">Can't reach the backend at ${esc(conf.url)} (${esc(/timed out|abort/i.test(msg || "") ? "no answer" : msg || "no response")}). Start <code>python3 backend/server.py</code> on your Mac, or check Backend.${lna}</div>`;
 }
 const fill = (t) => t.replace(/{open}/g, S.settings.open).replace(/{close}/g, S.settings.close).replace(/{sync}/g, S.settings.sync_minutes).replace(/{version}/g, S.version || "?");
 const isMerged = (p) => (p.merge || {}).result === "merged" || p.bucket === "merged";
