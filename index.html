@@ -1518,12 +1518,14 @@ function renderObs(force, H, ctx) {
     return `<div class="kpi-c ${lv}"><div class="kc-l">${label}${lv ? chip(lv) : ""}</div><div class="kc-v">${now == null ? "—" : fmt(now)}</div>
       <div class="kc-s">${esc(L.before)}: ${was == null ? "—" : fmt(was)}</div><div class="kc-r">${rule}${n != null ? ` · n ${n0(n)}` : ""}</div></div>`; };
   const stp = (x) => x && x.runs ? Math.round(10000 * (1 - x.failures / x.runs)) / 100 : null, s1 = (x) => x.toFixed(2) + " s", p2 = (x) => x.toFixed(2) + "%";
-  const kpiRow = `<section class="Box obs-sec kpis-box"><div class="Box-header"><b>Health KPIs</b><span class="muted">the Daily Digest's cloud KPIs, for this window against ${esc(L.before)}</span></div>
+  const kpiRow = `<section class="Box obs-sec kpis-box"><div class="Box-header"><b>Health KPIs</b><span class="muted">the Daily Digest's cloud KPIs and run-result checks, for this window against ${esc(L.before)}</span></div>
     ${H.kpis ? `<div class="kpi-grid">
       ${kpi("Queue latency p90", ka.queue_p90_s, kb.queue_p90_s, s1, (x) => x <= 20, "healthy ≤ 20 s", ka.queue_n)}
       ${kpi("Execution stability", stp(U.after), stp(U.before), p2, (x) => x >= 99.6, "healthy ≥ 99.6%", U.after.runs)}
       ${kpi("Scheduler uptime", ka.scheduler_pct, kb.scheduler_pct, p2, (x) => x >= 100, "healthy 100% of minutes", null)}
       ${kpi("Scheduled-build latency avg", ka.sched_avg_s, kb.sched_avg_s, s1, (x) => x <= 60, `healthy ≤ 60 s${ka.sched_p90_s != null ? ` · p90 ${s1(ka.sched_p90_s)}` : ""}`, ka.sched_n)}
+      ${kpi("Visual validation failed", ka.visual_fail_pct, kb.visual_fail_pct, p2, (x) => x <= 30, `healthy ≤ 30% (normal 13–20%)${ka.visual_warn != null ? ` · ${n0(ka.visual_warn)} warnings` : ""}`, ka.visual_n)}
+      ${kpi("Runs failed, no failed step", ka.nostep_failed, kb.nostep_failed, n0, (x) => x === 0, "healthy 0: the customer has nothing to debug", null)}
     </div>` : `<div class="blank" style="border:0">Couldn't read the KPIs: ${esc(H.kpis_error || "not in this report yet (it fills in on the next scan)")}</div>`}</section>`;
   $("obsRunPanels").innerHTML = kpiRow + tsPanel("pass", "Pass rate", `Share of cloud test runs that passed, per ${H.bucket || 5} min. Healthy is 99.6% or more (the shaded band is below it).`, passT, "pass", H, PASS)
     + tsPanel("runfail", "Failed runs", `Cloud test runs that failed, per ${H.bucket || 5} min. The errors behind them are listed below.`, passT, "failed", H)
