@@ -203,6 +203,7 @@ kbd { font-family: var(--mono); font-size: 11px; padding: 2px 6px; border: 1px s
 .cd.shipped { border-color: var(--success); } .cd.shipped .tag { color: var(--success); } .cd.picked { box-shadow: 0 0 0 2px var(--success); }
 .calday, .calrep { margin-top: 16px; } .calday .feat, .calrep .feat { font-size: 13px; padding: 3px 0 3px 12px; } .calday .Box-header .sp { flex: 1; }
 .rtab { width: 100%; border-collapse: collapse; font-size: 13px; } .rtab th { text-align: left; font-weight: 600; color: var(--muted); padding: 8px 16px; border-bottom: 1px solid var(--border-muted); }
+.rtab .eps { margin-top: 4px; display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: 12px; }
 .rtab td { padding: 8px 16px; border-bottom: 1px solid var(--border-muted); vertical-align: top; }
 .otabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin: 18px 0 16px; overflow-x: auto; }
 .otabs button { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--muted);
@@ -835,8 +836,8 @@ function calReport(rep, today) {  // one month: planned vs shipped, per day and 
     <table class="rtab"><thead><tr><th>Day</th><th>Planned</th><th>Shipped</th><th></th></tr></thead><tbody>
     ${rep.days.map((r) => { const p = r.plan || {}, sh = r.shipped, [cls, lab] = status(r);
       return `<tr><td class="mono">${esc(dayLong(r.date))}</td>
-        <td>${r.plan ? `${esc(p.version || (p.type === "skip" ? "no release" : "—"))}${p.type === "electron" ? " · electron" : ""}${p.owner ? ` · ${esc(p.owner)}` : ""}${(p.epics || []).length ? ` · ${p.epics.length} epic${p.epics.length === 1 ? "" : "s"}` : ""}` : '<span class="muted">not planned</span>'}</td>
-        <td>${sh ? `${esc(sh.version || "—")} · ${sh.prs} PRs${sh.owner ? ` · ${esc(sh.owner)}` : ""}${sh.epics.length ? ` · ${sh.epics.length} epic${sh.epics.length === 1 ? "" : "s"}` : ""}` : '<span class="muted">—</span>'}</td>
+        <td>${r.plan ? `${esc(p.version || (p.type === "skip" ? "no release" : "—"))}${p.type === "electron" ? " · electron" : ""}${p.owner ? ` · ${esc(p.owner)}` : ""}${(p.epics || []).length ? `<div class="eps">${p.epics.map(jl).join(" ")}</div>` : ""}` : '<span class="muted">not planned</span>'}</td>
+        <td>${sh ? `${esc(sh.version || "—")} · ${sh.prs} PRs${sh.owner ? ` · ${esc(sh.owner)}` : ""}${sh.epics.length ? `<div class="eps">${sh.epics.map((e) => jl(e.key)).join(" ")}</div>` : ""}` : '<span class="muted">—</span>'}</td>
         <td><span class="State State--${cls}" style="height:22px">${esc(lab)}</span></td></tr>`; }).join("")}</tbody></table>
     ${s2.planned_epics.length ? `<div class="Box-row"><div class="calh">Planned epics</div>${s2.planned_epics.map((e) => `<div class="feat">${jl(e.key)} ${esc(e.summary)}
         <span class="muted">planned ${esc(dayLong(e.planned))}</span> ${e.shipped.length ? `<span class="lchip ok">shipped ${e.shipped.map(dayLong).map(esc).join(", ")}</span>` : `<span class="lchip ${e.planned < today ? "bad" : "warn"}">${e.planned < today ? "not shipped" : "not yet"}</span>`}</div>`).join("")}</div>` : ""}
