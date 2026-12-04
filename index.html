@@ -472,6 +472,15 @@ svg.chart:not(.big) * { vector-effect: non-scaling-stroke; }
 .kpi-c.green { border-top-color: var(--success); } .kpi-c.yellow { border-top-color: var(--attention); }
 .kc-l { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
 .kc-v { font-size: 24px; font-weight: 700; margin: 4px 0 2px; } .kc-s, .kc-r { font-size: 12px; color: var(--muted); }
+.rcats { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--border-muted); }
+.rcat { display: grid; gap: 2px; text-align: left; font: inherit; color: var(--fg); background: var(--subtle); border: 1px solid var(--border-muted); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+.rcat:hover, .rcat.on { border-color: var(--gold, var(--accent)); } .rcat .rc-l { font-size: 12px; color: var(--muted); } .rcat .rc-v { font-size: 14px; }
+.rcat.clr { align-self: center; color: var(--muted); }
+.etab td { vertical-align: middle; } .etab .etd { max-width: 0; width: 55%; } .etab .eline { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+.etab tr.edet td { background: var(--subtle); white-space: normal; } .etab tr.edet .sample { display: block; white-space: pre-wrap; word-break: break-word; margin: 6px 0; }
+.ecat { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 10px; white-space: nowrap; background: var(--subtle); border: 1px solid var(--border-muted); }
+.ecat.code { color: var(--danger); border-color: var(--danger); } .ecat.session, .ecat.sdk { color: var(--muted); } .ecat.inactivity { color: var(--attention); border-color: var(--attention); }
+.etab .better { color: var(--success); } .etab .worse { color: var(--danger); }
 .orow-h { font: inherit; color: var(--fg); background: none; border: 0; border-bottom: 1px solid var(--border-muted); width: 100%; cursor: pointer; text-align: left;
   display: flex; gap: 6px 10px; align-items: center; flex-wrap: wrap; padding: 8px 2px; font-size: 16px; }
 .orow-h::before { content: ""; width: 0; height: 0; border: 5px solid transparent; border-left: 6px solid var(--muted); transition: transform .15s; transform-origin: 3px 5px; }
@@ -1265,6 +1274,14 @@ function apiHint(x) {
   if (c.every((k) => k[0] === "4")) return "Client errors (" + c.join(", ") + "): check if this release changed the request or its validation.";
   return "";
 }
+// Cloud test-run errors in five buckets (the ops doc's: inactivity cap, Automate node / session lost, CDP / SDK crash, code error, other)
+const RCAT = [["session", "Browser session lost", "Automate or infra, usually not the release"], ["inactivity", "Inactivity cap", "the run hung and the worker killed it: usually the browser or the customer's site"],
+  ["sdk", "SDK / browser crash", "the SDK process or the CDP connection died"], ["code", "Code error?", "a TypeError-like failure: check this release's PRs that touch the step"], ["other", "Other", ""]];
+const rcat = (t) => CODE_ERR.test(t) ? "code" : /no progress|inactivity cap/i.test(t) ? "inactivity"
+  : /isBrowserOnline|Session not started|invalid session|NoSuchSession|Unable to communicate (to|with) node/i.test(t) ? "session"
+  : /SDK process exited|connectOverCDP|Target closed|has been closed/i.test(t) ? "sdk" : "other";
+const rclean = (t) => String(t).split(/","log":|"log":\{/)[0].replace(/\s+/g, " ").trim();  // drop the JSON log tail
+let obsRunCat = "";
 function runHint(t) {
   if (CODE_ERR.test(t)) return "Looks like a code bug: check this release's PRs that touch this step.";
   if (/no progress|inactivity cap/i.test(t)) return "The worker gave up on a stuck run: usually the browser or the customer's site; open the build.";
@@ -1418,7 +1435,7 @@ function renderObs(force, H, ctx) {
   const v = H.verdict, L = labelsOf(H);
   $("obsFilt").querySelectorAll("button").forEach((b) => b.className = b.dataset.f === obsFilt ? "on" : "");
   $("obsMetric").querySelectorAll("button").forEach((b) => b.className = b.dataset.m === obsMetric ? "on" : "");
-  const sig = [ctx.key, H.checked_at, H.final, v ? v.items.map((i) => i.level).join() : "", obsFilt, obsMetric, obsQ, [...obsOpen].join("|"), [...obsShut].join(), [...obsData].join(), S.readonly, obsSel].join("~");
+  const sig = [ctx.key, H.checked_at, H.final, v ? v.items.map((i) => i.level).join() : "", obsFilt, obsMetric, obsQ, [...obsOpen].join("|"), [...obsShut].join(), [...obsData].join(), S.readonly, obsSel, obsRunCat].join("~");
   if (sig === obsSig && !force) return;
   obsSig = sig; CH.clear(); chLit = [];
   $("obsHead").innerHTML = `<div class="obs-title"><div><div class="eyebrow">${esc(ctx.eyebrow || "Observability")}</div><h1>${esc(ctx.title || "")}</h1>
@@ -1532,13 +1549,27 @@ function renderObs(force, H, ctx) {
     + tsPanel("runn", "Runs started", "Cloud test runs per step: a drop means fewer runs reached the workers.", passT, "n", H);
   const rAfter = runs.reduce((t, e) => t + e.after.n, 0), rBefore = runs.reduce((t, e) => t + e.before.n, 0);
   $("obsRunNote").innerHTML = `${rAfter} ${esc(L.after)} · ${rBefore} ${esc(L.before)} · most runs first`;
-  const RUNS_TOP = 8, runShown = obsData.has("allerr") ? runs : runs.slice(0, RUNS_TOP);
-  $("obsRuns").innerHTML = (runShown.map((e) => `<div class="rerr"><div class="re-n"><span class="muted">${e.before.n}</span> → <b>${e.after.n}</b></div><div class="re-t">
-        ${!e.before.n ? '<span class="Label Label--attention">new</span> ' : ""}${CODE_ERR.test(e.name) ? '<span class="Label Label--danger">code error?</span> ' : ""}<span class="etext">${esc(e.name)}</span>
-        ${runHint(e.name) ? `<div class="likely">${esc(runHint(e.name))}</div>` : ""}
-        <div class="muted">${e.after.groups ? `${e.after.groups} group${e.after.groups === 1 ? "" : "s"}` : ""}${e.after.ids ? ` · builds ${ids(e.after.ids)}` : ""}</div></div></div>`).join("")
-      + (runs.length > RUNS_TOP ? `<button class="rmore" data-pdata="allerr" aria-expanded="${obsData.has("allerr")}">${obsData.has("allerr") ? "Show the top " + RUNS_TOP + " only" : `Show all ${runs.length} errors`}</button>` : "")
-      || '<div class="blank" style="border:0">No cloud test run failed in either window.</div>');
+  // failures by error, as a table: a category strip (click to filter), one line per error, click a row for the full text
+  const shown = obsRunCat ? runs.filter((e) => rcat(e.name) === obsRunCat) : runs;
+  const RUNS_TOP = 12, runShown = obsData.has("allerr") ? shown : shown.slice(0, RUNS_TOP);
+  const cats = RCAT.map(([k, label, why]) => ({ k, label, why, a: runs.filter((e) => rcat(e.name) === k).reduce((t, e) => t + e.after.n, 0),
+    b: runs.filter((e) => rcat(e.name) === k).reduce((t, e) => t + e.before.n, 0) })).filter((c) => c.a || c.b).sort((x, y) => y.a - x.a || y.b - x.b);
+  const rdelta = (a, b) => !b && a ? '<span class="Label Label--attention">new</span>' : a === b ? '<span class="muted">=</span>'
+    : `<span class="${a > b ? "worse" : "better"}">${a > b ? "+" : "−"}${n0(Math.abs(a - b))}</span>`;
+  $("obsRuns").innerHTML = !runs.length ? '<div class="blank" style="border:0">No cloud test run failed in either window.</div>' : `
+    <div class="rcats">${cats.map((c) => `<button class="rcat${obsRunCat === c.k ? " on" : ""}" data-rcat="${c.k}" title="${esc(c.why)}"><span class="rc-l">${esc(c.label)}</span>
+      <span class="rc-v"><b>${n0(c.a)}</b> <span class="muted">vs ${n0(c.b)}</span></span></button>`).join("")}${obsRunCat ? '<button class="rcat clr" data-rcat="">All errors ×</button>' : ""}</div>
+    <div class="tscroll"><table class="rtab etab"><thead><tr><th>Category</th><th>Error</th><th class="num">${esc(L.after)}</th><th class="num">${esc(L.before)}</th><th class="num">Change</th><th class="num">Groups</th><th>Builds</th></tr></thead><tbody>
+    ${runShown.map((e) => { const k = "rerr:" + e.name, open = obsOpen.has(k), c = RCAT.find((x) => x[0] === rcat(e.name)), b = (e.after.ids || e.before.ids || "").split(" ").filter(Boolean);
+      return `<tr class="pick${open ? " on" : ""}" data-fx="${esc(k)}" tabindex="0"><td><span class="ecat ${c[0]}">${esc(c[1])}</span></td>
+        <td class="etd"><span class="eline">${esc(rclean(e.name))}</span></td><td class="num"><b>${n0(e.after.n)}</b></td><td class="num muted">${n0(e.before.n)}</td>
+        <td class="num">${rdelta(e.after.n, e.before.n)}</td><td class="num">${e.after.groups || e.before.groups || "—"}</td>
+        <td class="mono">${b.length ? `<code class="cp" title="Copy">${esc(b[0].slice(0, 10))}…</code>${b.length > 1 ? ` <span class="muted">+${b.length - 1}</span>` : ""}` : "—"}</td></tr>`
+        + (open ? `<tr class="edet"><td colspan="7">${runHint(e.name) ? `<div class="likely">${esc(runHint(e.name))}</div>` : ""}<code class="sample">${esc(e.name)}</code>
+            ${e.after.ids ? `<div>Builds ${esc(L.after)}: ${ids(e.after.ids)}</div>` : ""}${e.before.ids ? `<div class="muted">Builds ${esc(L.before)}: ${ids(e.before.ids)}</div>` : ""}</td></tr>` : ""); }).join("")}
+    </tbody></table></div>
+    ${shown.length > RUNS_TOP ? `<button class="rmore" data-pdata="allerr" aria-expanded="${obsData.has("allerr")}">${obsData.has("allerr") ? "Show the top " + RUNS_TOP + " only" : `Show all ${shown.length} errors`}</button>` : ""}`;
+  $("obsRuns").querySelectorAll("[data-rcat]").forEach((x) => x.onclick = () => { obsRunCat = x.dataset.rcat; renderObs(true); });
   // APIs and desktop actions: totals over time, the worst ones, then every one
   let feats = [...apis.map((a) => ({ ...a, kind: "api" })), ...core.map((a) => ({ ...a, kind: "core" }))];
   const cover = U.after.calls ? Math.round(100 * apiSum.total / U.after.calls) : null;
