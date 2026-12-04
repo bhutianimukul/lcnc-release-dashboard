@@ -583,7 +583,7 @@ const NOW = {
 const MINOR = new Set(["skip_today", "close_window", "finish_sanity", "unskip", "nudge_all", "sync", "post_status"]);
 const ASK = { approve_merge: "Merge all Ready PRs now?", start_release: "Start ReleasyAutomation for production?", approve_deploy: "Merge the bump and infra PRs? This deploys backend and services.",
   reload: "Re-read the thread (late PRs included) and merge every Ready PR?", skip_today: "Mark today as no release?", finish_sanity: "Close the release with sanity still pending?",
-  nudge_all: "Post one Slack reply tagging every blocked owner?", qa_gtg: "Only if QA gave GTG somewhere other than the thread. Grout then merges the bump PRs and the infra PR, which deploys backend and services.", went_live: "Only if QA confirmed somewhere other than the thread: mark the electron app as live. This closes the release.", new_release: "Opens a release window now. PRs posted in the 3 PM queue thread from this moment on are picked up (and any you add here). Close the window when the list is ready.", sanity_nudge: "Post one reply in the Slack thread tagging only the owners who haven't confirmed?", post_status: "Post the release's status (stage, PRs merged, what it's waiting on) as one reply in the Slack thread?", close_window: "Close the window now and freeze the list?" };
+  nudge_all: "Post one Slack reply tagging every blocked owner?", qa_gtg: "Only if QA gave GTG somewhere other than the thread. Grout then merges the bump PRs and the infra PR, which deploys backend and services.", went_live: "Only if QA confirmed somewhere other than the thread: mark the electron app as live. This closes the release.", new_release: "Opens a release window now. PRs posted in the 3 PM queue thread from this moment on are picked up (and any you add here). Close the window when the list is ready.", sanity_nudge: "Post one reply in the Slack thread tagging only the owners who haven't confirmed?", sanity_dm: "Send a Slack DM to each owner who hasn't confirmed: their PRs and the roll-call link?", post_status: "Post the release's status (stage, PRs merged, what it's waiting on) as one reply in the Slack thread?", close_window: "Close the window now and freeze the list?" };
 
 // ---- collapsible sections (remembered per browser)
 const COL = (() => { try { return JSON.parse(store.get("lrd.col", "{}")) || {}; } catch { return {}; } })();
@@ -980,7 +980,7 @@ function render() {
         <span class="prs">${r.prs.map((p) => `<a class="mono" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.repo)}#${esc(p.number)}</a>`).join(", ")}
           ${r.problem && !r.done_at ? `<div class="fg-danger" style="font-size:12px;margin-top:2px">Problem reported: ${esc(r.problem.slice(0, 160))}</div>` : ""}</span>
         <span>${r.done_at ? `<span class="fg-success">${fmtT(r.done_at)}</span> <span class="muted">${esc(r.via || "")}</span>`
-          : st === "sanity" ? `${r.link ? `<button class="btn btn-sm btn-invisible" data-copylink="${esc(r.link)}" title="Their personal mark-done link">Copy link</button>` : ""}<button class="btn btn-sm" data-san="${esc(r.name)}" ${lock}>Mark done</button>` : '<span class="muted">not confirmed</span>'}</span></div>`).join("")}</div>` : "";
+          : st === "sanity" ? `${r.link ? `<button class="btn btn-sm btn-invisible" data-copylink="${esc(r.link)}" title="Their personal mark-done link">Copy link</button>` : ""}${r.id ? `<button class="btn btn-sm btn-invisible" data-dm="${esc(r.name)}" title="DM them their PRs and the roll-call link" ${lock}>DM</button>` : ""}<button class="btn btn-sm" data-san="${esc(r.name)}" ${lock}>Mark done</button>` : '<span class="muted">not confirmed</span>'}</span></div>`).join("")}</div>` : "";
   $("now").innerHTML = `<div class="Box-row head cl-head" data-headcol="now"><span class="mic ${tone[0]}">${ic(tone[1], 16)}</span>
       <div style="min-width:0;flex:1"><h3>${esc(fill(ttl))}</h3><p>${esc(fill(txt))}</p></div><button class="colbtn" data-col="now" title="Show / hide details"></button></div>
     ${work ? `<div class="Box-row working"><span class="spin"></span>Working on it: ${esc(work)}…</div>` : ""}
@@ -1011,6 +1011,7 @@ function render() {
   $("now").querySelectorAll("[data-copylink]").forEach((b) => b.onclick = async () => {
     try { await navigator.clipboard.writeText(b.dataset.copylink); toast("Link copied", "ok"); } catch { prompt("Copy this link:", b.dataset.copylink); }
   });
+  $("now").querySelectorAll("[data-dm]").forEach((b) => b.onclick = () => act({ action: "sanity_dm", owner: b.dataset.dm }, `DM ${b.dataset.dm} their PRs and the roll-call link?`, "Sending the DM"));
   $("now").querySelectorAll("[data-san]").forEach((b) => b.onclick = () => act({ action: "sanity_done", owner: b.dataset.san }, null, "Marking " + b.dataset.san));
 
   // PR list
