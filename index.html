@@ -602,7 +602,7 @@ function tickUpdated() {
 }
 setInterval(tickUpdated, 1000);
 let prev = null, expanded = new Set(), passedOpen = false, flashUntil = {};
-const MEME = "grout.png";  // served next to this page
+const MEME = "grout.png?v=2";  // served next to this page
 function toast(msg, kind = "", icon = kind === "bad" ? "x" : kind === "ok" ? "check" : "dot") {
   const el = document.createElement("div"); el.className = "toast " + kind; el.innerHTML = ic(icon, 16) + `<span>${msg}</span>`;
   const bye = () => { el.classList.add("out"); setTimeout(() => el.remove(), 200); };
