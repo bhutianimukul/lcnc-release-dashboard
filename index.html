@@ -200,6 +200,7 @@ header .wrap { height: 60px; }
 kbd { font-family: var(--mono); font-size: 11px; padding: 2px 6px; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 6px; background: var(--subtle); }
 .keys { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; align-items: center; font-size: 13px; }
 /* observability + insights */
+.look.off .lk { opacity: .55; } .look .unrel { margin-left: auto; align-self: flex-start; flex: none; }
 .hdot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; vertical-align: middle; }
 .hdot.green { background: var(--success); } .hdot.yellow { background: var(--attention); } .hdot.red { background: var(--danger); }
 .hbar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 12px 16px; margin: 8px 0; border-radius: 8px; border: 1px solid var(--border); }
@@ -285,6 +286,16 @@ form.addtop { border-top: 0; border-bottom: 1px solid var(--border-muted); backg
 .cmp { display: grid; grid-template-columns: 150px 1fr 64px 120px; gap: 12px; align-items: center; padding: 6px 0; font-size: 13px; }
 .cmp .bars { position: relative; height: 18px; } .cmp .bars span { position: absolute; left: 0; height: 6px; } .cmp .b1 { top: 2px; background: var(--chart); } .cmp .b2 { top: 10px; background: var(--border); }
 .cmp b { text-align: right; } .insrel { padding: 16px 0 8px; } .insrel .kpis { padding: 0 16px; }
+/* release report: prev/next, needs-attention chips, milestones with gaps, one bar of the release */
+.rnav { display: flex; align-items: center; gap: 8px; padding: 0 16px 12px; font-size: 13px; } .rnav .sp { flex: 1; }
+.rchips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 16px 16px; } .rchips .lchip { text-transform: none; letter-spacing: 0; font-weight: 600; }
+.ms { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; padding: 12px 16px; }
+.ms > div { border-top: 3px solid var(--border); padding-top: 6px; font-size: 12px; color: var(--muted); }
+.ms > div.on { border-color: var(--chart); } .ms > div.open { border-color: var(--attention); } .ms b { display: block; font-size: 15px; color: var(--fg); margin: 2px 0; }
+.rbar { display: flex; height: 26px; margin: 4px 16px 4px; border-radius: 4px; overflow: hidden; background: var(--subtle); }
+.rbar > span { min-width: 2px; background: var(--chart); opacity: .55; border-right: 2px solid var(--canvas); font-size: 11px; color: var(--fg); padding: 5px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rbar > span.long { opacity: 1; } .rbar > span.open { background: var(--attention); opacity: .7; }
+.rbar-k { padding: 0 16px 12px; font-size: 12px; color: var(--muted); }
 .daycard { display: block; margin-top: 16px; border: 1px solid var(--border-muted); border-left: 3px solid var(--border); background: var(--canvas); padding: 16px 20px; color: var(--fg); border-radius: 4px; }
 .daycard:hover { text-decoration: none; border-color: var(--gold); } .daycard.ok { border-left-color: var(--success); } .daycard.warn { border-left-color: var(--attention); } .daycard.bad { border-left-color: var(--danger); }
 .dhead { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; } .dhead .go { margin-left: auto; color: var(--gold); font-weight: 700; }
@@ -414,8 +425,9 @@ code.sample, code.cp, pre.notes { border-radius: 2px; }
   <nav class="snav" id="topnav">
     <a href="#/" data-v="home" title="Overview"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1.2"/><rect x="9" y="2" width="5" height="5" rx="1.2"/><rect x="2" y="9" width="5" height="5" rx="1.2"/><rect x="9" y="9" width="5" height="5" rx="1.2"/></svg><span class="lbl">Overview</span></a>
     <a href="#/r/current" data-v="release" title="Release"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13.5V3M4 7l4-4 4 4"/></svg><span class="lbl">Release</span><span class="navdone" id="navRelDone" title="Today's release is done" hidden>✓</span></a>
-    <a href="#/obs" data-v="obs" title="Observability"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8.5h3l2-5 3 10 2-5h3"/></svg><span class="lbl">Observability</span><span class="hdot" id="navHealth"></span></a>
+    <a href="#/obs" data-v="obs" title="Observability"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8.5h3l2-5 3 10 2-5h3"/></svg><span class="lbl">Observability</span></a>
     <a href="#/calendar" data-v="calendar" title="Calendar"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="2"/><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3"/></svg><span class="lbl">Calendar</span></a>
+    <a href="#/shipped" data-v="shipped" title="Shipped"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8.5l3.5 3.5 7.5-8"/></svg><span class="lbl">Shipped</span></a>
     <a href="#/insights" data-v="insights" title="Insights"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13.5V8.5M8 13.5V3M13 13.5V6"/></svg><span class="lbl">Insights</span></a>
     <a href="#/settings" data-v="settings" title="Settings"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5h7M12 4.5h2M2 11.5h2M7 11.5h7"/><circle cx="10.5" cy="4.5" r="1.5"/><circle cx="5.5" cy="11.5" r="1.5"/></svg><span class="lbl">Settings</span></a>
   </nav>
@@ -568,10 +580,10 @@ const NOW = {
   failed: ["Releasy failed", "Check the Jenkins build, fix the cause, then go back and start it again."],
   skipped: ["No release today", "Nothing runs today."],
 };
-const MINOR = new Set(["skip_today", "close_window", "finish_sanity", "unskip", "nudge_all", "sync"]);
+const MINOR = new Set(["skip_today", "close_window", "finish_sanity", "unskip", "nudge_all", "sync", "post_status"]);
 const ASK = { approve_merge: "Merge all Ready PRs now?", start_release: "Start ReleasyAutomation for production?", approve_deploy: "Merge the bump and infra PRs? This deploys backend and services.",
   reload: "Re-read the thread (late PRs included) and merge every Ready PR?", skip_today: "Mark today as no release?", finish_sanity: "Close the release with sanity still pending?",
-  nudge_all: "Post one Slack reply tagging every blocked owner?", qa_gtg: "Only if QA gave GTG somewhere other than the thread. Grout then merges the bump PRs and the infra PR, which deploys backend and services.", went_live: "Only if QA confirmed somewhere other than the thread: mark the electron app as live. This closes the release.", new_release: "Opens a release window now. PRs posted in the 3 PM queue thread from this moment on are picked up (and any you add here). Close the window when the list is ready.", sanity_nudge: "Post one reply in the Slack thread tagging only the owners who haven't confirmed?", close_window: "Close the window now and freeze the list?" };
+  nudge_all: "Post one Slack reply tagging every blocked owner?", qa_gtg: "Only if QA gave GTG somewhere other than the thread. Grout then merges the bump PRs and the infra PR, which deploys backend and services.", went_live: "Only if QA confirmed somewhere other than the thread: mark the electron app as live. This closes the release.", new_release: "Opens a release window now. PRs posted in the 3 PM queue thread from this moment on are picked up (and any you add here). Close the window when the list is ready.", sanity_nudge: "Post one reply in the Slack thread tagging only the owners who haven't confirmed?", post_status: "Post the release's status (stage, PRs merged, what it's waiting on) as one reply in the Slack thread?", close_window: "Close the window now and freeze the list?" };
 
 // ---- collapsible sections (remembered per browser)
 const COL = (() => { try { return JSON.parse(store.get("lrd.col", "{}")) || {}; } catch { return {}; } })();
@@ -674,8 +686,9 @@ async function poll() {
 async function route() {
   const o = location.hash.match(/^#\/obs(?:\/([\w-]+))?/), m = o && o[1] ? [null, o[1]] : location.hash.match(/^#\/r\/([\w-]+)/);
   if (o && o[1]) tab = "obs";
-  const pg = (location.hash.match(/^#\/(calendar|insights|settings)\b/) || [])[1];
+  const pg = (location.hash.match(/^#\/(calendar|shipped|insights|settings)\b/) || [])[1];
   view = o && !o[1] ? "obs" : m ? "release" : pg || "home"; viewing = null;
+  if (view === "shipped") try { SHIPPED = await api("/api/shipped"); } catch (e) { toast("Couldn't load the shipped log: " + esc(e.message), "bad"); }
   if (m && m[1] !== "current" && LIVE) {
     const cur = (LIVE.grout_releases || []).find((r) => r.current);
     if (!cur || cur.id !== m[1]) {
@@ -709,7 +722,6 @@ function draw() {
   const home = !["release", "obs"].includes(view);  // overview, calendar, insights, settings share one container
   $("home").hidden = !home; $("app").hidden = view !== "release"; $("obsPage").hidden = view !== "obs";
   $("topnav").querySelectorAll("a").forEach((a) => a.className = a.dataset.v === view ? "on" : "");
-  const hv = ((LIVE.day_health || {}).verdict || {}).level; $("navHealth").className = "hdot" + (hv ? " " + hv : ""); $("navHealth").title = hv ? "today: " + hv : "";
   $("navRelDone").hidden = LIVE.stage !== "done";
   S = home ? LIVE : (viewing || LIVE);
   try { home ? renderHome() : view === "obs" ? renderDay() : render(); applyCols(); } catch (e) { console.error(e); $("busy").textContent = "display error: " + e.message; }  // a page bug isn't "offline"
@@ -784,17 +796,41 @@ function insightsHtml(I) {  // retros: where release time goes, why PRs miss, wh
       <div><div class="calh">Why PRs missed a release</div>${li(I.missed, ([w, n]) => `<div class="irow"><span>${esc(w)}</span><b>${n}</b></div>`)}
         <div class="calh" style="margin-top:14px">Sanity, slowest owners (median)</div>${li(I.sanity, ([w, m, n]) => `<div class="irow"><span>${esc(w)}</span><b>${hm(m)}</b></div>`)}</div>
       <div><div class="calh">Recent releases</div>${li(I.releases.slice().reverse(), (r) => `<div class="irow"><a href="#/r/${esc(r.id)}" class="mono">${esc(r.version || "—")}</a>
-          <span class="muted">${esc(r.date.slice(5))} · ${r.prs} PRs</span>${r.health ? `<span class="hdot ${r.health}" title="health: ${r.health}"></span>` : ""}<b>${hm(r.minutes)}</b></div>`)}</div></div>`;
+          <span class="muted">${esc(r.date.slice(5))} · ${r.prs} PRs</span><b>${hm(r.minutes)}</b></div>`)}</div></div>`;
 }
-function dayCard(D) {  // the whole-day scan, in one line of numbers
-  D = D || {};
-  const v = D.verdict, U = D.usage || { before: {}, after: {} }, st = (x) => x.runs ? (100 * (1 - x.failures / x.runs)).toFixed(2) + "%" : "—";
-  const apis = D.apis || [], f = (w) => apis.reduce((t, a) => t + a[w].failed, 0);
-  const lab = v ? { green: "Healthy", yellow: "Needs a look", red: "Unhealthy" }[v.level] : D.error ? "Couldn't read" : "Scanning…";
-  const cell = (k, now, was) => `<div><div class="kl">${k}</div><div class="dnum">${now}</div><div class="ks">yesterday ${was}</div></div>`;
-  return `<a class="daycard ${v ? LV[v.level][3] : ""}" href="#/obs"><div class="dhead">${v ? chip(v.level) : ""}<b>Today in prod</b><span class="muted">${v ? `${lab}${(v.items || []).length ? ` · ${v.items.length} to look at` : ""} · checked ${fmtT(D.checked_at)}` : lab}</span><span class="go">Full scan →</span></div>
-    ${v ? `<div class="dgrid">${cell("Test runs passed", st(U.after), st(U.before))}${cell("API p90", sec(U.after.p90_ms), sec(U.before.p90_ms))}
-      ${cell("Failed API calls", n0(f("after")), n0(f("before")))}${cell("P1 / P2", n0((D.alerts || []).length), n0(D.alerts_before))}</div>` : ""}</a>`;
+// Shipped: every PR of a finished release, a month at a time, for "what went out in November?" (loaded on entering the page)
+let SHIPPED = [], shipMonth = "";
+const monthLong = (m) => new Date(m + "-01T00:00").toLocaleDateString([], { month: "long", year: "numeric" });
+function shippedHtml() {
+  const months = [...new Set(SHIPPED.map((r) => r.date.slice(0, 7)))];
+  if (!months.includes(shipMonth)) shipMonth = months[0] || "";
+  const rows = SHIPPED.filter((r) => r.date.startsWith(shipMonth));
+  if (!rows.length) return '<div class="Box blank">Nothing shipped yet. PRs show here once their release is done.</div>';
+  const jl = (k) => `<a class="mono" href="https://browserstack.atlassian.net/browse/${esc(k)}" target="_blank" rel="noopener">${esc(k)}</a>`;
+  return `<div class="callead"><select id="shipM">${months.map((m) => `<option value="${m}"${m === shipMonth ? " selected" : ""}>${monthLong(m)}</option>`).join("")}</select>
+      <span>${rows.length} PRs in ${new Set(rows.map((r) => r.date)).size} releases</span><span class="sp"></span>
+      <button class="btn btn-sm" id="shipCopy">Copy for Slack</button><button class="btn btn-sm" id="shipCsv">Download CSV</button></div>
+    <div class="list">${rows.map((r) => `<div class="li2"><span class="muted" style="min-width:96px">${esc(dayLong(r.date))}</span>
+      <a class="mono" style="min-width:56px" href="#/r/${esc(r.date)}">${esc(r.version || "—")}</a>${r.jira.map(jl).join(" ")}<span>${esc(r.title || "untitled")}</span>
+      <span class="sp"></span><a class="muted mono" href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.repo)}#${r.number}</a><span class="muted">${esc(r.owner)}</span></div>`).join("")}</div>`;
+}
+function bindShipped() {
+  const rows = () => SHIPPED.filter((r) => r.date.startsWith(shipMonth));
+  if ($("shipM")) $("shipM").onchange = (e) => { shipMonth = e.target.value; draw(); };
+  if ($("shipCopy")) $("shipCopy").onclick = async () => {
+    const days = [...new Set(rows().map((r) => r.date))];
+    const text = `*LCNC shipped in ${monthLong(shipMonth)}*\n` + days.map((d) => {
+      const rs = rows().filter((r) => r.date === d);
+      return `*${dayLong(d)}*${rs[0].version ? ` (${rs[0].version})` : ""}\n` + rs.map((r) => `• ${r.title || "untitled"} (<${r.url}|${r.repo}#${r.number}>)`).join("\n");
+    }).join("\n");
+    try { await navigator.clipboard.writeText(text); toast("Copied for Slack", "ok"); } catch { toast("Copy failed: use Download CSV", "bad"); }
+  };
+  if ($("shipCsv")) $("shipCsv").onclick = () => {
+    const q = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const csv = ["date,version,repo,pr,jira,title,owner,url", ...rows().map((r) => [r.date, r.version, r.repo, r.number, r.jira.join(" "), r.title, r.owner, r.url].map(q).join(","))].join("\n");
+    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([csv], { type: "text/csv" })), download: `lcnc-shipped-${shipMonth}.csv` });
+    a.click(); URL.revokeObjectURL(a.href);
+  };
 }
 const phead = (title, sub, right) => `<div class="phead"><div><h1>${title}</h1>${sub ? `<div class="sub">${sub}</div>` : ""}</div>${right ? `<div class="pact">${right}</div>` : ""}</div>`;
 function bindSettings(root) {  // the switches and buttons of the Settings page
@@ -822,7 +858,7 @@ function renderHome() {
   const idle = st === "waiting" && !allP.length, today = new Date(L.date + "T00:00").toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" });
   const cal = L.calendar || {}, nx = Object.keys(cal).filter((k) => k >= L.date && cal[k].type === "electron").sort()[0];
   tickUpdated();
-  const sig = JSON.stringify([view, L.checked_at, L.stage, L.calendar, L.insights && L.insights.n, (L.health || {}).checked_at, (L.day_health || {}).checked_at, L.settings, L.add_link, store.get("lrd.notify", "")]);
+  const sig = JSON.stringify([view, shipMonth, SHIPPED.length, L.checked_at, L.stage, L.calendar, L.insights && L.insights.n, (L.health || {}).checked_at, (L.day_health || {}).checked_at, L.settings, L.add_link, store.get("lrd.notify", "")]);
   if (sig === homeSig) return;  // re-render only on change, so clicks and focus aren't lost every poll
   homeSig = sig;
   let html = "";
@@ -832,6 +868,9 @@ function renderHome() {
       + `<div class="callead">${nx ? `Next electron release: <b>${esc(dayLong(nx))}</b>${cal[nx].note ? " · " + esc(cal[nx].note) : ""}` : "No electron release marked yet."}
          <span class="muted">Click a weekday to change it.</span><span class="sp"></span><span class="legend"><i class="cd electron"></i>Electron <i class="cd skip"></i>No release</span></div>
          <div class="cal">${calHtml(L)}</div>`;
+  } else if (view === "shipped") {
+    document.title = "Shipped · Grout";
+    html = phead("Shipped", "Every PR that reached prod, by release day. Pick a month, then copy it for Slack or download a CSV.") + shippedHtml();
   } else if (view === "insights") {
     document.title = "Insights · Grout";
     html = phead("Insights", "Where release time goes, why PRs miss a release, and who's slow on sanity. From every release Grout has run.")
@@ -845,7 +884,6 @@ function renderHome() {
     html = phead("Settings", "Global switches. They apply to every release until you change them.") + `<section class="Box">${PANES.settings()}</section>`;
   } else {
     document.title = "Overview · Grout";
-    const H = L.health || {}, hv = (H.verdict || {}).level, hlab = { green: "Healthy", yellow: "Needs a look", red: "Unhealthy" }[hv];
     const kpi = (label, value, sub, href) => `<a class="kpi" href="${href}"><div class="kl">${label}</div><div class="kv2">${value}</div><div class="ks">${sub}</div></a>`;
     html = phead(today, `Release window ${esc(L.settings.open)}–${esc(L.settings.close)} IST`,
         start ? `<button class="btn btn-primary btn-lg" id="startRel">${ic("rocket", 16)} ${esc(start.label)}</button>` : `<a class="btn btn-primary btn-lg" href="#/r/current">Open the release →</a>`)
@@ -857,9 +895,7 @@ function renderHome() {
         ${kpi("PRs merged", allP.length ? `${merged}<span class="of">/${allP.length}</span>` : "—", allP.length ? (allP.length - merged ? `${allP.length - merged} pending` : "all in") : "none yet", "#/r/current")}
         ${kpi("Releasy", (L.releasy || {}).build ? "#" + esc(L.releasy.build) : "—", (L.releasy || {}).build ? esc(((L.releasy.result || (L.releasy.building ? "running" : "queued")) + "").toLowerCase()) : "not started", "#/r/current")}
         ${kpi("Sanity", rows.length ? `${doneN}<span class="of">/${rows.length}</span>` : "—", rows.length ? (rows.length - doneN ? `${rows.length - doneN} waiting` : "all done") : "after the deploy", "#/r/current")}
-        ${kpi("Release health", hlab ? `<span class="hdot ${hv}"></span> ${hlab}` : "—", hlab ? ((H.verdict.items || []).length ? `${H.verdict.items.length} to look at` : "nothing got worse") : "once Releasy starts", "#/obs/" + (L.grout_releases || []).filter((r) => r.current).map((r) => r.id)[0])}
       </div>
-      ${dayCard(L.day_health)}
       <div class="cols2">
         <div><div class="sec">Running in Jenkins <span class="Counter">${live.length}</span></div>
           <div class="list">${L.jenkins_error ? `<div class="li2 fg-attention">Jenkins unreachable (VPN?)</div>` : live.length ? live.map((b) => `<a class="li2" href="${esc(b.url || "")}" target="_blank" rel="noopener">
@@ -875,6 +911,7 @@ function renderHome() {
   $("home").querySelectorAll(".cd:not(:disabled)").forEach((b) => { b.onclick = () => editDay(b.dataset.day); });
   if ($("startRel")) $("startRel").onclick = async () => { await act({ action: "new_release" }, ASK.new_release, start.label); location.hash = "#/r/current"; };
   if (view === "settings") bindSettings($("home"));
+  if (view === "shipped") bindShipped();
 }
 
 function render() {
@@ -1025,10 +1062,9 @@ function render() {
   if (!TABS[tab]) tab = "prs";  // a tab remembered from an older page
   const running = (S.jenkins_builds || []).filter((b) => b.building).length;
   const counts = { prs: Object.keys(S.prs || {}).length, releases: running, activity: (S.events || []).length, slack: (S.thread || []).length };
-  const rh = ((S.health || {}).verdict || {}).level;
   $("tabs").querySelectorAll("button").forEach((b) => {
     const t = b.dataset.t; b.className = t === tab ? "on" : "";
-    b.innerHTML = TABS[t] + (counts[t] ? ` <span class="Counter">${counts[t]}</span>` : "") + (t === "obs" && rh ? ` <span class="hdot ${rh}"></span>` : "");
+    b.innerHTML = TABS[t] + (counts[t] ? ` <span class="Counter">${counts[t]}</span>` : "") + "";
     b.onclick = () => { tab = t; store.set("lrd.tab", tab); draw(); };
   });
   $("prBox").hidden = tab !== "prs"; $("relObs").hidden = tab !== "obs"; $("pane").hidden = tab === "prs" || tab === "obs";
@@ -1036,14 +1072,14 @@ function render() {
     if ($("obs").parentNode !== $("relObs")) { $("relObs").appendChild($("obs")); obsSig = ""; }
     const H = S.health || {};
     renderObs(false, H, { key: "rel:" + (S.id || "live"), eyebrow: "This release", title: `Is ${S.version || "this release"} hurting anyone?`,
-      sub: H.from ? `From Releasy start (${fmtT(H.from)}) to ${H.final ? "done" : "now"} (${fmtT(H.to)}), against the same time yesterday.` : "",
-      waiting: (S.stage_at || {}).releasy_running ? "" : "It starts when Releasy starts, and covers the release until it's done, against the same time yesterday.",
+      sub: H.from ? `From the infra PR merge (${fmtT(H.from)}) to ${H.final ? "done" : "now"} (${fmtT(H.to)}), against the same time yesterday.` : "",
+      waiting: (S.stage_at || {}).fe_go ? "" : "It starts when the infra PR merges (backend and services deploy), and covers the release until it's done, against the same time yesterday.",
       empty: "About a minute: Zenduty, BigQuery and Grafana are read in the background." });
   } else if (tab !== "prs") $("pane").innerHTML = PANES[tab]();
   if ($("copyNotes")) $("copyNotes").onclick = async () => { try { await navigator.clipboard.writeText(S.notes); toast("Release notes copied", "ok"); } catch { toast("Select the notes and copy them by hand", "bad"); } };
   $("pane").querySelectorAll("[data-act]").forEach((b) => b.onclick = () => act({ action: b.dataset.act }, null, "Reading the Slack thread"));
 }
-const TABS = { prs: "PRs", activity: "Activity", slack: "Slack thread", obs: "Observability", ins: "Insights", release: "Details", releases: "Jenkins" };
+const TABS = { prs: "PRs", activity: "Activity", slack: "Slack thread", obs: "Observability", ins: "Report", release: "Details", releases: "Jenkins" };
 
 const EMO = { white_check_mark: "✅", heavy_check_mark: "✔️", "+1": "👍", thumbsup: "👍", joy: "😂", rocket: "🚀", fire: "🔥", heavy_plus_sign: "➕",
   x: "❌", eyes: "👀", pray: "🙏", rolling_on_the_floor_laughing: "🤣", goat: "🐐", tada: "🎉", raised_hands: "🙌", ok_hand: "👌", white_tick: "✅", ballot_box_with_check: "☑️" };
@@ -1127,7 +1163,7 @@ function renderObs(force, H, ctx) {
   const v = H.verdict, L = Object.assign({ after: "now", before: "yesterday" }, H.labels || {});
   $("obsFilt").querySelectorAll("button").forEach((b) => b.className = b.dataset.f === obsFilt ? "on" : "");
   $("obsMetric").querySelectorAll("button").forEach((b) => b.className = b.dataset.m === obsMetric ? "on" : "");
-  const sig = [ctx.key, H.checked_at, H.final, !!v, obsFilt, obsMetric, obsQ, [...obsOpen].join("|")].join("~");
+  const sig = [ctx.key, H.checked_at, H.final, v ? v.items.map((i) => i.level).join() : "", obsFilt, obsMetric, obsQ, [...obsOpen].join("|")].join("~");
   if (sig === obsSig && !force) return;
   obsSig = sig; CH.clear();
   $("obsHead").innerHTML = `<div class="obs-title"><div><div class="eyebrow">${esc(ctx.eyebrow || "Observability")}</div><h1>${esc(ctx.title || "")}</h1>
@@ -1141,7 +1177,11 @@ function renderObs(force, H, ctx) {
   show(true);
   const U = H.usage || { before: {}, after: {} }, P = H.pods || {}, apis = H.apis || [], core = H.core || [], runs = H.run_errors || [], trends = H.trends || [];
   const trendOf = (kind, name) => trends.find((f) => f.kind === kind && f.name === name);
-  const items = v.items || v.why.map((w) => ({ level: v.level, what: w, detail: "" })), tileLv = (t) => items.some((i) => i.tile === t && i.level === "red") ? "red" : items.some((i) => i.tile === t) ? "yellow" : "green";
+  const all = v.items || v.why.map((w) => ({ level: v.level, what: w, detail: "" })), items = all.filter((i) => i.level !== "unrelated");
+  const canMark = String(ctx.key || "").startsWith("rel:") && !S.readonly;  // this release's report only, and not a past one
+  const mark = (i) => canMark ? `<button class="btn btn-sm unrel" data-unrel="${esc(i.what)}" data-on="${i.level === "unrelated" ? "0" : "1"}"
+      title="${i.level === "unrelated" ? "Count it against this release again" : "Not this release's doing (an infra alert, a customer, another deploy): leave it out of the verdict"}">${i.level === "unrelated" ? "Undo" : "Unrelated"}</button>` : "";
+  const tileLv = (t) => items.some((i) => i.tile === t && i.level === "red") ? "red" : items.some((i) => i.tile === t) ? "yellow" : "green";
   const head = { green: ["Healthy", `Nothing got worse ${L.after}, compared with ${L.before}.`], yellow: ["Needs a look", `${items.length} thing${items.length === 1 ? "" : "s"} changed ${L.after}. Most are worth a minute, not a rollback.`],
     red: ["Unhealthy", `${items.filter((i) => i.level === "red").length} serious, ${items.filter((i) => i.level !== "red").length} to check.`] }[v.level];
   const ids = (s2) => s2 ? s2.split(" ").map((b) => `<code class="cp" title="Copy">${esc(b)}</code>`).join(" ") : "";
@@ -1167,8 +1207,9 @@ function renderObs(force, H, ctx) {
       ${tile("api", "Failed API calls", n0(totF("after")), `${pc(totF("after"), totN("after"))} of calls, ${n0(U.after.c5xx)} 5xx · ${yd(n0(totF("before")))}`)}
       ${tile("pods", "Pod problems", n0((P.crash_pods || []).length + (P.oom || 0) + (P.restarts || 0) + (P.pending_pods || []).length), P.pods ? `${n0(P.restarts)} restarts, ${n0(P.oom)} OOM, ${n0((P.crash_pods || []).length)} failing to start · ${yd(n0((P.restarts_before || 0) + (P.oom_before || 0)))}` : "couldn't read Grafana")}
     </div>
-    ${items.length ? `<section class="Box obs-sec"><div class="Box-header"><b>Needs a look</b><span class="Counter">${items.length}</span><span class="muted">worst first</span></div>
-      ${items.map((i) => `<div class="look">${chip(i.level)}<div class="lk"><b>${esc(i.what)}</b><div class="muted">${esc(i.detail)}</div><div class="evd">${evidence(i)}</div></div></div>`).join("")}</section>` : ""}`;
+    ${all.length ? `<section class="Box obs-sec"><div class="Box-header"><b>Needs a look</b><span class="Counter">${items.length}</span><span class="muted">worst first${all.length > items.length ? ` · ${all.length - items.length} marked unrelated` : ""}</span></div>
+      ${all.map((i) => `<div class="look${i.level === "unrelated" ? " off" : ""}">${i.level === "unrelated" ? `<span class="lchip ok">${ic("check", 12)}Unrelated</span>` : chip(i.level)}<div class="lk"><b>${esc(i.what)}</b><div class="muted">${esc(i.detail)}</div><div class="evd">${evidence(i)}</div></div>${mark(i)}</div>`).join("")}</section>` : ""}`;
+  $("obsBody").querySelectorAll("[data-unrel]").forEach((b) => b.onclick = () => act({ action: "health_unrelated", what: b.dataset.unrel, on: b.dataset.on === "1" }, null, b.dataset.on === "1" ? "Marking it unrelated" : "Counting it again"));
   // every API and desktop action
   const flagged = new Set(items.filter((i) => i.ref && i.ref.name).map((i) => i.ref.kind + ":" + i.ref.name));
   let feats = [...apis.map((a) => ({ ...a, kind: "api" })), ...core.map((a) => ({ ...a, kind: "core" }))];
@@ -1218,8 +1259,46 @@ $("obsFilt").onclick = (e) => { const f = e.target.dataset.f; if (f) { obsFilt =
 $("obsMetric").onclick = (e) => { const m = e.target.dataset.m; if (m) { obsMetric = m; store.set("lrd.trend", m); renderObs(true); } };
 $("obsQ").oninput = (e) => { obsQ = e.target.value.trim().toLowerCase(); renderObs(true); };
 
+// The release as milestones: when each step started, the gap since the one before, how long it took.
+// `live`: the last step is still running, so its time runs to `now`.
+function milestones(sa, stages, now, live) {
+  const at = stages.filter((x) => sa[x.id]).map((x) => ({ id: x.id, label: x.label, at: sa[x.id] }));
+  const mins = (a, b) => Math.max(0, Math.round((new Date(b) - new Date(a)) / 60000));
+  return at.map((m, j) => {
+    const next = at[j + 1], open = !next && live && m.id !== "done";
+    return { ...m, gap: j ? mins(at[j - 1].at, m.at) : null, dur: next ? mins(m.at, next.at) : open ? mins(m.at, now) : null, open };
+  });
+}
+function reportHead(I, med) {  // QA-Ops' slot report, for one release: neighbours, what needs a look, the timeline
+  const gr = LIVE.grout_releases || [], cur = S.readonly ? S.id : (gr.find((r) => r.current) || {}).id, k = gr.findIndex((r) => r.id === cur);
+  const href = (r) => r.current ? "#/r/current" : "#/r/" + encodeURIComponent(r.id), older = k >= 0 ? gr[k + 1] : null, newer = k > 0 ? gr[k - 1] : null;
+  const nav = `<div class="rnav">${older ? `<a href="${href(older)}">‹ ${esc(older.version || older.date)}</a>` : '<span class="muted">‹ no older release</span>'}<span class="sp"></span>
+    ${newer ? `<a href="${href(newer)}">${esc(newer.version || newer.date)} ›</a>` : '<span class="muted">newest ›</span>'}</div>`;
+  const live = !S.readonly && !["done", "failed", "skipped"].includes(S.stage);
+  const ms = milestones(S.stage_at || {}, S.stages || [], new Date().toISOString(), live);
+  const allP = Object.values(S.prs || {}), failed = allP.filter((p) => (p.merge || {}).result === "failed").length;
+  const cur2 = ms.find((m) => m.open), usual = cur2 && med[cur2.id];
+  const chips = [
+    live && (LIVE.hold || {}).on ? ["bad", "Deploys on hold: " + ((LIVE.hold || {}).reason || "no reason")] : null,
+    failed ? ["bad", `${failed} merge${failed > 1 ? "s" : ""} failed`] : null,
+    ...(live ? (S.checks || []).filter((c) => !c.ok && c.stage !== "Hold").map((c) => ["warn", c.name]) : []),
+    cur2 && cur2.dur > Math.max(15, 1.5 * (usual || 0)) && usual ? ["warn", `${cur2.label} open ${hm(cur2.dur)} · usual ${hm(usual)}`] : null,
+    S.stage === "sanity" ? ["warn", `${(S.sanity_rows || []).filter((r) => !r.done_at).length} sanity pending`] : null,
+    ((S.health || {}).verdict || {}).level === "red" ? ["bad", "Release health red"] : null,
+  ].filter(Boolean);
+  const chipHtml = `<div class="rchips">${chips.length ? chips.map(([c, t]) => `<span class="lchip ${c}">${ic(c === "bad" ? "x" : "clock", 12)}${esc(t)}</span>`).join("")
+    : `<span class="lchip ok">${ic("check", 12)}Nothing needs a look</span>`}</div>`;
+  const msHtml = ms.length ? `<div class="ms">${ms.map((m) => `<div class="${m.open ? "open" : "on"}">${esc(m.label)}<b>${fmtT(m.at)}</b>${m.gap == null ? "start" : "+" + hm(m.gap) + " after"}</div>`).join("")}</div>` : "";
+  // one bar from window close to done (the window itself is a fixed slot); the longest step is the one to shorten
+  const run = ms.filter((m) => m.dur != null && m.id !== "window_open" && m.id !== "waiting");
+  const total = run.length ? Math.round((new Date(live ? Date.now() : ms[ms.length - 1].at) - new Date(run[0].at)) / 60000) : 0;  // end to end, not a sum of rounded steps
+  const longest = run.reduce((a, m) => (!a || m.dur > a.dur ? m : a), null);
+  const bar = total ? `<div class="rbar">${run.map((m) => `<span class="${m === longest ? "long" : ""} ${m.open ? "open" : ""}" style="flex:${Math.max(m.dur, 1)}" title="${esc(m.label)}: ${hm(m.dur)}${m.open ? " so far" : ""}">${esc(m.label)} · ${hm(m.dur)}</span>`).join("")}</div>
+    <div class="rbar-k">Window close → ${live ? "now" : "done"}: <b>${hm(total)}</b>${longest ? ` · longest step <b>${esc(longest.label)}</b> (${hm(longest.dur)}${med[longest.id] ? ", usual " + hm(med[longest.id]) : ""})` : ""}</div>` : "";
+  return nav + chipHtml + (msHtml || bar ? `<div class="grp">Timeline</div>${msHtml}${bar}` : "");
+}
 const PANES = {
-  ins: () => {  // this release against the median of every release Grout ran
+  ins: () => {  // this release's report, against the median of every release Grout ran
     const I = LIVE.insights || {}, sa = S.stage_at || {}, med = Object.fromEntries((I.steps || []).map((x) => [x.id, x.minutes]));
     const mins = (a, b) => Math.max(0, Math.round((new Date(b) - new Date(a)) / 60000)), now = new Date().toISOString();
     const done = S.stages.map((x) => x.id).filter((k) => sa[k]);
@@ -1232,7 +1311,7 @@ const PANES = {
     const total = sa.window_closed ? mins(sa.window_closed, sa.done || now) : null;
     const san = Object.entries(S.sanity || {}).map(([w, at]) => [w, sa.sanity ? mins(sa.sanity, at) : null]).sort((a, b) => (b[1] || 0) - (a[1] || 0));
     const allP = Object.values(S.prs || {}), late = allP.filter((p) => p.late).length, failed = allP.filter((p) => (p.merge || {}).result === "failed").length;
-    return `<div class="insrel">
+    return `<div class="insrel">${reportHead(I, med)}
       <div class="kpis" style="margin:0 0 18px">
         <div class="kpi"><div class="kl">Window close → done</div><div class="kv2">${total == null ? "—" : hm(total)}</div><div class="ks">${I.median_minutes ? "median " + hm(I.median_minutes) : "first release"}${S.stage !== "done" ? " · still running" : ""}</div></div>
         <div class="kpi"><div class="kl">PRs</div><div class="kv2">${allP.filter(isMerged).length}<span class="of">/${allP.length}</span></div><div class="ks">${late} late · ${failed} merge failed</div></div>
