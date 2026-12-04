@@ -455,18 +455,23 @@ i.lt { width: 14px; border-top: 2px solid var(--chart); } i.ly { width: 14px; bo
 .st-sp svg.chart { max-width: none; width: 100%; height: 28px; }
 svg.chart:not(.big) * { vector-effect: non-scaling-stroke; }
 .orows { margin-top: 4px; } .orow { margin-top: 22px; scroll-margin-top: 12px; }
-.btabs { display: flex; gap: 2px; align-items: flex-end; border-bottom: 1px solid var(--border); margin: 22px 0 0; overflow-x: auto; scrollbar-width: thin; position: sticky; top: 0; z-index: 3; background: var(--bg, var(--canvas)); padding-top: 6px; }
-.btab { display: grid; grid-template-columns: 8px minmax(0, 1fr); column-gap: 8px; align-items: center; min-width: 170px; max-width: 280px; padding: 8px 14px 9px; border: 1px solid var(--border-muted);
+.obtabs { display: flex; gap: 2px; align-items: flex-end; border-bottom: 1px solid var(--border); margin: 14px 0 18px; overflow-x: auto; scrollbar-width: thin; position: sticky; top: 0; z-index: 3; background: var(--bg, var(--canvas)); padding-top: 6px; }
+.obtab { display: grid; grid-template-columns: 8px minmax(0, 1fr); column-gap: 8px; align-items: center; min-width: 120px; max-width: 260px; padding: 9px 18px 10px; border: 1px solid var(--border-muted);
   border-bottom: 0; border-radius: 10px 10px 0 0; background: var(--subtle); color: var(--muted); font: inherit; text-align: left; cursor: pointer; margin-bottom: -1px; }
-.btab:hover { color: var(--fg); background: color-mix(in srgb, var(--subtle) 60%, var(--canvas)); }
-.btab.on { background: var(--canvas); color: var(--fg); border-color: var(--border); border-top: 2px solid var(--gold, var(--accent)); padding-top: 7px; }
-.btab .bt-t { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .btab .bt-s { grid-column: 2; font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.btab .bt-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); } .btab .bt-dot.yellow { background: var(--attention); } .btab .bt-dot.red { background: var(--danger); }
-.orow-h[hidden], .orow[hidden], .orow-b[hidden] { display: none !important; } .btabs + .orow { border-top: 0; } .orow:not([hidden]) > .orow-b { padding-top: 4px; }
+.obtab:hover { color: var(--fg); background: color-mix(in srgb, var(--subtle) 60%, var(--canvas)); }
+.obtab.on { background: var(--canvas); color: var(--fg); border-color: var(--border); border-top: 2px solid var(--gold, var(--accent)); padding-top: 7px; }
+.obtab .bt-t { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .obtab .bt-s { grid-column: 2; font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.obtab .bt-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); } .obtab .bt-dot.yellow { background: var(--attention); } .obtab .bt-dot.red { background: var(--danger); }
+.orow-h[hidden], .orow[hidden], .orow-b[hidden] { display: none !important; } .obtabs + .orow { border-top: 0; } .orow:not([hidden]) > .orow-b { padding-top: 4px; }
 .pexp { margin-left: 6px; border: 1px solid var(--border-muted); background: none; color: var(--muted); border-radius: 6px; font-size: 13px; line-height: 1; padding: 3px 6px; cursor: pointer; }
 .pexp:hover { color: var(--fg); border-color: var(--gold, var(--accent)); } figure.pnl svg.chart { cursor: zoom-in; }
 .cdlg { width: min(1200px, 96vw); max-width: 96vw; } .cdlg .dh { display: flex; align-items: center; gap: 8px; } .cdlg figure.pnl { margin: 0; border: 0; padding: 0; }
 .cdlg figure.pnl svg.chart { width: 100%; height: auto; max-height: 70vh; cursor: crosshair; } .cdlg figcaption .pinfo { display: block; }
+.kpis-box { grid-column: 1 / -1; margin-top: 0; } .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; padding: 14px 16px 16px; }
+.kpi-c { border: 1px solid var(--border-muted); border-top: 3px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+.kpi-c.green { border-top-color: var(--success); } .kpi-c.yellow { border-top-color: var(--attention); }
+.kc-l { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+.kc-v { font-size: 24px; font-weight: 700; margin: 4px 0 2px; } .kc-s, .kc-r { font-size: 12px; color: var(--muted); }
 .orow-h { font: inherit; color: var(--fg); background: none; border: 0; border-bottom: 1px solid var(--border-muted); width: 100%; cursor: pointer; text-align: left;
   display: flex; gap: 6px 10px; align-items: center; flex-wrap: wrap; padding: 8px 2px; font-size: 16px; }
 .orow-h::before { content: ""; width: 0; height: 0; border: 5px solid transparent; border-left: 6px solid var(--muted); transition: transform .15s; transform-origin: 3px 5px; }
@@ -549,9 +554,9 @@ svg.chart.big text { font-size: 10.5px; } svg.chart text.thl { fill: var(--muted
   <div id="obsPage" hidden>
   <div id="obs">
     <div id="obsHead"></div>
+    <div class="obtabs" id="obsTabs" role="tablist" aria-label="Observability sections" hidden></div>
     <div id="obsBody"></div>
     <div id="obsRows" class="orows" hidden>
-      <div class="btabs" id="obsTabs" role="tablist" aria-label="Observability sections"></div>
       <section class="orow" id="row-alerts"><button class="orow-h" id="orh-alerts" aria-expanded="true"></button><div class="orow-b" id="orb-alerts"><div id="obsAlerts"></div></div></section>
       <section class="orow" id="row-runs"><button class="orow-h" id="orh-runs" aria-expanded="true"></button><div class="orow-b" id="orb-runs"><div class="pgrid" id="obsRunPanels"></div>
         <section class="Box obs-sec" id="obsRunBox"><div class="Box-header"><b>Cloud test-run failures, by error</b><span class="muted" id="obsRunNote"></span></div><div id="obsRuns"></div></section></div></section>
@@ -1396,9 +1401,9 @@ function renderDay() {  // #/obs: the whole day so far, live
     empty: "Building today's scan: Zenduty, BigQuery and Grafana, about a minute." });
 }
 const OROWS = ["alerts", "runs", "apis", "pods"];
-let obsSel = store.get("lrd.obstabrow", "");  // the open section tab ("" = the first one with a problem)
+let obsSel = store.get("lrd.obstab2", "overview");  // the open tab: overview (verdict, findings, tiles) or a section
 function obsGoto(row) {  // switch to a section tab and bring it into view
-  obsSel = row; store.set("lrd.obstabrow", row); renderObs(true);
+  obsSel = row; store.set("lrd.obstab2", row); renderObs(true);
   const el = $("obsTabs"); if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 function openChart(fig) {  // one panel, large: same chart (the SVG scales), legend and info; the crosshair keeps working
@@ -1421,7 +1426,7 @@ function renderObs(force, H, ctx) {
   if (!v) {
     $("obsBody").innerHTML = `<div class="Box blank obs-empty">${H.error ? `<b>Couldn't build the report</b><span class="mono">${esc(H.error)}</span>`
       : ctx.waiting ? `${ic("clock", 24, "muted")}<b>Nothing to judge yet.</b><span>${esc(ctx.waiting)}</span>` : `<span class="spin"></span><b>Building the report…</b><span>${esc(ctx.empty || "")}</span>`}</div>`;
-    $("obsRows").hidden = true; $("obsSrc").textContent = ""; return;
+    $("obsRows").hidden = true; $("obsTabs").hidden = true; $("obsBody").hidden = false; $("obsSrc").textContent = ""; return;
   }
   $("obsRows").hidden = false;
   const U = H.usage || { before: {}, after: {} }, P = H.pods || {}, apis = H.apis || [], core = H.core || [], runs = H.run_errors || [], trends = H.trends || [];
@@ -1493,7 +1498,8 @@ function renderObs(force, H, ctx) {
       <span class="okey"><span><i class="lt"></i>${esc(L.after)}</span><span><i class="ly"></i>${esc(L.before)}</span><span><i class="ld"></i>deploy</span></span></div>` : "";
   $("obsBody").innerHTML = `<div class="verdict ${LV[v.level][3]}">${ic(LV[v.level][1], 22)}<div><b>${head[0]}</b><span>${head[1]}</span></div></div>${win}${finds}${stats}`;
   // Rows: a header with the row's status and summary, collapsible; panels inside
-  const tabs = {}, sel = OROWS.includes(obsSel) ? obsSel : OROWS.find((r) => ["red", "yellow"].includes(rowLv(r))) || "runs";
+  const tabs = {}, sel = OROWS.includes(obsSel) ? obsSel : "overview";
+  $("obsBody").hidden = sel !== "overview";
   const rowHead = (row, title, lv, summary) => { tabs[row] = { title, lv, summary }; $("orh-" + row).hidden = true;
     $("row-" + row).hidden = row !== sel; $("orb-" + row).hidden = row !== sel; };
   const marked = (n) => all.find((i) => (i.ref || {}).alert == n);
@@ -1507,7 +1513,19 @@ function renderObs(force, H, ctx) {
         : `<div class="blank" style="border:0">${H.alerts ? "No P1 or P2 alert " + esc(L.after) + "." : "Couldn't read Zenduty."}</div>`}</section>`;
   // cloud test runs
   rowHead("runs", "Cloud test runs", rowLv("runs"), `${st(U.after) == null ? "—" : st(U.after).toFixed(2) + "%"} passed · ${n0(U.after.failures)} of ${n0(U.after.runs)} failed`);
-  $("obsRunPanels").innerHTML = tsPanel("pass", "Pass rate", `Share of cloud test runs that passed, per ${H.bucket || 5} min. Healthy is 99.6% or more (the shaded band is below it).`, passT, "pass", H, PASS)
+  const K = H.kpis || {}, ka = K.after || {}, kb = K.before || {};
+  const kpi = (label, now, was, fmt, ok, rule, n) => { const lv = now == null ? "" : ok(now) ? "green" : "yellow";
+    return `<div class="kpi-c ${lv}"><div class="kc-l">${label}${lv ? chip(lv) : ""}</div><div class="kc-v">${now == null ? "—" : fmt(now)}</div>
+      <div class="kc-s">${esc(L.before)}: ${was == null ? "—" : fmt(was)}</div><div class="kc-r">${rule}${n != null ? ` · n ${n0(n)}` : ""}</div></div>`; };
+  const stp = (x) => x && x.runs ? Math.round(10000 * (1 - x.failures / x.runs)) / 100 : null, s1 = (x) => x.toFixed(2) + " s", p2 = (x) => x.toFixed(2) + "%";
+  const kpiRow = `<section class="Box obs-sec kpis-box"><div class="Box-header"><b>Health KPIs</b><span class="muted">the Daily Digest's cloud KPIs, for this window against ${esc(L.before)}</span></div>
+    ${H.kpis ? `<div class="kpi-grid">
+      ${kpi("Queue latency p90", ka.queue_p90_s, kb.queue_p90_s, s1, (x) => x <= 20, "healthy ≤ 20 s", ka.queue_n)}
+      ${kpi("Execution stability", stp(U.after), stp(U.before), p2, (x) => x >= 99.6, "healthy ≥ 99.6%", U.after.runs)}
+      ${kpi("Scheduler uptime", ka.scheduler_pct, kb.scheduler_pct, p2, (x) => x >= 100, "healthy 100% of minutes", null)}
+      ${kpi("Scheduled-build latency avg", ka.sched_avg_s, kb.sched_avg_s, s1, (x) => x <= 60, `healthy ≤ 60 s${ka.sched_p90_s != null ? ` · p90 ${s1(ka.sched_p90_s)}` : ""}`, ka.sched_n)}
+    </div>` : `<div class="blank" style="border:0">Couldn't read the KPIs: ${esc(H.kpis_error || "not in this report yet (it fills in on the next scan)")}</div>`}</section>`;
+  $("obsRunPanels").innerHTML = kpiRow + tsPanel("pass", "Pass rate", `Share of cloud test runs that passed, per ${H.bucket || 5} min. Healthy is 99.6% or more (the shaded band is below it).`, passT, "pass", H, PASS)
     + tsPanel("runfail", "Failed runs", `Cloud test runs that failed, per ${H.bucket || 5} min. The errors behind them are listed below.`, passT, "failed", H)
     + tsPanel("runn", "Runs started", "Cloud test runs per step: a drop means fewer runs reached the workers.", passT, "n", H);
   const rAfter = runs.reduce((t, e) => t + e.after.n, 0), rBefore = runs.reduce((t, e) => t + e.before.n, 0);
@@ -1570,12 +1588,13 @@ function renderObs(force, H, ctx) {
     : `<div class="blank" style="border:0">Couldn't read Grafana: ${esc(H.pods_error || "")}</div>`;
   $("obsSrc").innerHTML = `Sources: Zenduty P1/P2 (teams lcnc, app-lcnc) · BigQuery web_events (the Daily Digest's queries: LcncTestRunStatus, LCA*ActionDetails, LCACoreActions) · Bifrost via hoothoot.
     Failed API call = 5xx or 4xx except 401. Not-ready pods aren't counted: workers go not-ready while busy. Thresholds: HEALTH-METRICS-PLAYBOOK.md.`;
-  $("obsTabs").innerHTML = OROWS.map((r) => { const t = tabs[r] || { title: r, summary: "" }, on = r === sel;
-    return `<button role="tab" class="btab${on ? " on" : ""}" data-btab="${r}" aria-selected="${on}" title="${t.summary.replace(/<[^>]*>/g, "")}">
-      <span class="bt-dot ${t.lv || ""}"></span><span class="bt-t">${t.title}</span><span class="bt-s">${t.summary}</span></button>`; }).join("");
+  tabs.overview = { title: "Overview", lv: v.level };
+  $("obsTabs").hidden = false;
+  $("obsTabs").innerHTML = ["overview", ...OROWS].map((r) => { const t = tabs[r] || { title: r }, on = r === sel;
+    return `<button role="tab" class="obtab${on ? " on" : ""}" data-btab="${r}" aria-selected="${on}"><span class="bt-dot ${t.lv || ""}"></span><span class="bt-t">${t.title}</span></button>`; }).join("");
   // interactions
   const O = $("obs");
-  O.querySelectorAll("[data-btab]").forEach((b) => b.onclick = () => { obsSel = b.dataset.btab; store.set("lrd.obstabrow", obsSel); renderObs(true); });
+  O.querySelectorAll("[data-btab]").forEach((b) => b.onclick = () => { obsSel = b.dataset.btab; store.set("lrd.obstab2", obsSel); renderObs(true); });
   O.querySelectorAll("figure.pnl").forEach((f) => { const go = () => openChart(f);
     const x = f.querySelector("[data-pexp]"); if (x) x.onclick = (e) => { e.stopPropagation(); go(); };
     const c = f.querySelector("svg.chart"); if (c) c.onclick = go; });
