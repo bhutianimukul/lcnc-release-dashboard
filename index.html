@@ -208,6 +208,7 @@ kbd { font-family: var(--mono); font-size: 11px; padding: 2px 6px; border: 1px s
 .rtab { width: 100%; border-collapse: collapse; font-size: 13px; } .rtab th { text-align: left; font-weight: 600; color: var(--muted); padding: 8px 16px; border-bottom: 1px solid var(--border-muted); }
 .rtab tr.pick { cursor: pointer; } .rtab tr.pick:hover td, .rtab tr.pick.on td { background: var(--subtle); } .rtab .rgo { font-size: 12px; margin-left: 6px; }
 .rtab .num { text-align: right; } .rtab tr.tot td { font-weight: 600; border-bottom: 0; }
+.eowner { font-size: 12px; color: var(--muted); margin-left: 6px; } .sepic { font-size: 12px; color: var(--muted); }
 .rtab .eps { margin-top: 4px; display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: 12px; }
 .rtab td { padding: 8px 16px; border-bottom: 1px solid var(--border-muted); vertical-align: top; }
 .ot-btn { text-align: left; font: inherit; color: inherit; cursor: pointer; } .ot-btn:hover { border-color: var(--gold, var(--accent)); }
@@ -824,7 +825,7 @@ function calDay(k) {  // one shipped day: version, owner, PRs, epic -> features 
   return `<section class="Box calday"><div class="Box-header"><b>${esc(dayLong(k))} · ${esc(sh.version || "—")}</b>
       <span class="muted">${sh.prs} PRs merged${sh.owner ? ` · release owner <b>${esc(sh.owner)}</b>` : ""} · ${sh.epics.length} epic${sh.epics.length === 1 ? "" : "s"}</span>
       <span class="sp"></span><a href="#/r/${esc(k)}">Open the release →</a>${k >= LIVE.date ? `<button class="btn btn-sm" id="calEdit" data-day="${esc(k)}">Edit plan</button>` : ""}<button class="btn btn-sm btn-invisible" id="calClose">Close</button></div>
-    ${sh.epics.map((e) => `<div class="Box-row"><div>${jl(e.key)} <b>${esc(e.summary)}</b>${planned.includes(e.key) ? ' <span class="lchip ok">planned</span>' : ""}</div>
+    ${sh.epics.map((e) => `<div class="Box-row"><div>${jl(e.key)} <b>${esc(e.summary)}</b>${e.owner ? ` <span class="eowner">owner ${esc(e.owner)}</span>` : ""}${planned.includes(e.key) ? ' <span class="lchip ok">planned</span>' : ""}</div>
       ${e.features.map((f) => `<div class="feat">${jl(f.key)} ${esc(f.summary)} <span class="muted">${prs(f.prs)}</span></div>`).join("")}</div>`).join("")}
     ${sh.no_epic.length ? `<div class="Box-row"><div><b>No epic</b> <span class="muted">${sh.no_epic.length} PR${sh.no_epic.length === 1 ? "" : "s"}${rep.jira_pending ? " (some may move under an epic once Jira is read)" : ""}</span></div>
       ${sh.no_epic.map((f) => `<div class="feat">${f.keys.map(jl).join(" ")} ${esc(f.title || "untitled")} <span class="muted">${prs([f])}</span></div>`).join("")}</div>` : ""}
@@ -852,9 +853,9 @@ function calReport(rep, today) {  // one month: planned vs shipped, per day and 
         <td class="num">${sh ? `<b>${sh.prs}</b>` : '<span class="muted">—</span>'}</td>
         <td><span class="State State--${cls}" style="height:22px">${esc(lab)}</span>${sh ? ' <span class="muted rgo">details →</span>' : ""}</td></tr>`; }).join("")}
       <tr class="tot"><td>Total</td><td>${s2.planned_releases} planned</td><td>${s2.shipped_releases} shipped</td><td class="num"><b>${s2.prs}</b></td><td></td></tr></tbody></table>
-    ${s2.planned_epics.length ? `<div class="Box-row"><div class="calh">Planned epics</div>${s2.planned_epics.map((e) => `<div class="feat">${jl(e.key)} ${esc(e.summary)}
+    ${s2.planned_epics.length ? `<div class="Box-row"><div class="calh">Planned epics</div>${s2.planned_epics.map((e) => `<div class="feat">${jl(e.key)} ${esc(e.summary)}${e.owner ? ` <span class="eowner">owner ${esc(e.owner)}</span>` : ""}
         <span class="muted">planned ${esc(dayLong(e.planned))}</span> ${e.shipped.length ? `<span class="lchip ok">shipped ${e.shipped.map(dayLong).map(esc).join(", ")}</span>` : `<span class="lchip ${e.planned < today ? "bad" : "warn"}">${e.planned < today ? "not shipped" : "not yet"}</span>`}</div>`).join("")}</div>` : ""}
-    ${s2.unplanned_epics.length ? `<div class="Box-row"><div class="calh">Shipped without a plan</div>${s2.unplanned_epics.map(([k, t]) => `<div class="feat">${jl(k)} ${esc(t)}</div>`).join("")}</div>` : ""}
+    ${s2.unplanned_epics.length ? `<div class="Box-row"><div class="calh">Shipped without a plan</div>${s2.unplanned_epics.map(([k, t, o]) => `<div class="feat">${jl(k)} ${esc(t)}${o ? ` <span class="eowner">owner ${esc(o)}</span>` : ""}</div>`).join("")}</div>` : ""}
   </section>`;
 }
 function editDay(day) {
@@ -903,6 +904,7 @@ function shippedHtml() {
       <button class="btn btn-sm" id="shipCopy">Copy for Slack</button><button class="btn btn-sm" id="shipCsv">Download CSV</button></div>
     <div class="list">${rows.map((r) => `<div class="li2"><span class="muted" style="min-width:96px">${esc(dayLong(r.date))}</span>
       <a class="mono" style="min-width:56px" href="#/r/${esc(r.date)}">${esc(r.version || "—")}</a>${r.jira.map(jl).join(" ")}<span>${esc(r.title || "untitled")}</span>
+      ${r.epic ? `<span class="sepic">epic ${jl(r.epic)}${r.epic_summary ? " " + esc(r.epic_summary) : ""}${r.epic_owner ? ` · owner <b>${esc(r.epic_owner)}</b>` : ""}</span>` : ""}
       <span class="sp"></span><a class="muted mono" href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.repo)}#${r.number}</a><span class="muted">${esc(r.owner)}</span></div>`).join("")}</div>`;
 }
 function bindShipped() {
@@ -912,13 +914,13 @@ function bindShipped() {
     const days = [...new Set(rows().map((r) => r.date))];
     const text = `*LCNC shipped in ${monthLong(shipMonth)}*\n` + days.map((d) => {
       const rs = rows().filter((r) => r.date === d);
-      return `*${dayLong(d)}*${rs[0].version ? ` (${rs[0].version})` : ""}\n` + rs.map((r) => `• ${r.title || "untitled"} (<${r.url}|${r.repo}#${r.number}>)`).join("\n");
+      return `*${dayLong(d)}*${rs[0].version ? ` (${rs[0].version})` : ""}\n` + rs.map((r) => `• ${r.title || "untitled"} (<${r.url}|${r.repo}#${r.number}>)${r.epic ? ` · epic ${r.epic}${r.epic_owner ? ", owner " + r.epic_owner : ""}` : ""}`).join("\n");
     }).join("\n");
     try { await navigator.clipboard.writeText(text); toast("Copied for Slack", "ok"); } catch { toast("Copy failed: use Download CSV", "bad"); }
   };
   if ($("shipCsv")) $("shipCsv").onclick = () => {
     const q = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-    const csv = ["date,version,repo,pr,jira,title,owner,url", ...rows().map((r) => [r.date, r.version, r.repo, r.number, r.jira.join(" "), r.title, r.owner, r.url].map(q).join(","))].join("\n");
+    const csv = ["date,version,repo,pr,jira,title,owner,epic,epic_summary,epic_owner,url", ...rows().map((r) => [r.date, r.version, r.repo, r.number, r.jira.join(" "), r.title, r.owner, r.epic, r.epic_summary, r.epic_owner, r.url].map(q).join(","))].join("\n");
     const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([csv], { type: "text/csv" })), download: `lcnc-shipped-${shipMonth}.csv` });
     a.click(); URL.revokeObjectURL(a.href);
   };
