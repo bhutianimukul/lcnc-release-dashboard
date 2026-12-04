@@ -481,6 +481,7 @@ svg.chart:not(.big) * { vector-effect: non-scaling-stroke; }
 .ecat { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 10px; white-space: nowrap; background: var(--subtle); border: 1px solid var(--border-muted); }
 .ecat.code { color: var(--danger); border-color: var(--danger); } .ecat.session, .ecat.sdk { color: var(--muted); } .ecat.inactivity { color: var(--attention); border-color: var(--attention); }
 .etab .better { color: var(--success); } .etab .worse { color: var(--danger); }
+.pxonly { display: none; } .cdlg .pxonly { display: block; margin-top: 16px; max-height: 40vh; overflow: auto; } .cdlg .pxonly .calh { margin: 0 0 6px; }
 .orow-h { font: inherit; color: var(--fg); background: none; border: 0; border-bottom: 1px solid var(--border-muted); width: 100%; cursor: pointer; text-align: left;
   display: flex; gap: 6px 10px; align-items: center; flex-wrap: wrap; padding: 8px 2px; font-size: 16px; }
 .orow-h::before { content: ""; width: 0; height: 0; border: 5px solid transparent; border-left: 6px solid var(--muted); transition: transform .15s; transform-origin: 3px 5px; }
@@ -1408,7 +1409,14 @@ const panel = (id, title, info, body, data) => `<figure class="pnl" data-pid="${
 const dataTab = (f, metric, R) => () => { const M = TM[metric], { bk, T0 } = xdom(R), gap = M.sum ? 0 : null, a = grid(R, f.pts, M.v, gap), hasB = (f.base || []).length > 0, b = grid(R, f.base, M.v, gap), L = labelsOf(R);
   return `<div class="pdt"><table class="rtab"><thead><tr><th>From</th><th class="num">${esc(L.after)}</th><th class="num">${esc(L.before)}</th></tr></thead><tbody>${a.map((v, k) =>
     `<tr><td class="mono">${fmtT(isoAt(T0 + k * bk * 60000))}</td><td class="num">${v == null ? "—" : M.fmt(v)}</td><td class="num">${hasB && b[k] != null ? M.fmt(b[k]) : "—"}</td></tr>`).join("")}</tbody></table></div>`; };
-const tsPanel = (id, title, info, f, metric, R, o = {}) => panel(id, title, info, f ? chart(f, metric, R, true, Object.assign({ legend: true }, o)) : '<div class="pempty muted">Too few events to chart.</div>', f && dataTab(f, metric, R));
+const tsPanel = (id, title, info, f, metric, R, o = {}) => panel(id, title, info, (f ? chart(f, metric, R, true, Object.assign({ legend: true }, o)) : '<div class="pempty muted">Too few events to chart.</div>')
+  + (o.extra ? `<div class="pxonly">${o.extra}</div>` : ""), f && dataTab(f, metric, R));  // extra: shown only when the panel is expanded
+// Every API (or desktop action) that failed in either window, worst first: the list behind a "failed" panel, shown when it's expanded
+const failList = (list, L, what) => { const rows = list.filter((a) => a.after.failed || a.before.failed).sort((x, y) => y.after.failed - x.after.failed || y.before.failed - x.before.failed);
+  return rows.length ? `<div class="calh">${what} that failed · ${rows.length}</div><table class="rtab"><thead><tr><th>${what === "APIs" ? "API" : "Action"}</th><th class="num">Failed ${esc(L.after)}</th>
+    <th class="num">Calls</th><th class="num">Failed %</th><th class="num">Failed ${esc(L.before)}</th><th>Status</th></tr></thead><tbody>${rows.map((a) => `<tr><td><b>${esc(a.name)}</b></td>
+    <td class="num"><b>${n0(a.after.failed)}</b></td><td class="num">${n0(a.after.n)}</td><td class="num">${pc(a.after.failed, a.after.n)}</td><td class="num muted">${n0(a.before.failed)}</td>
+    <td class="mono">${esc(a.after.codes || a.before.codes || "—")}</td></tr>`).join("")}</tbody></table>` : `<div class="muted">No ${what === "APIs" ? "API" : "desktop action"} failed in either window.</div>`; };
 let obsH = null, obsCtx = {};
 function renderDay() {  // #/obs: the whole day so far, live
   if ($("obs").parentNode !== $("obsPage")) { $("obsPage").appendChild($("obs")); obsSig = ""; }
@@ -1583,10 +1591,10 @@ function renderObs(force, H, ctx) {
       : '<div class="pempty muted">Nothing here.</div>'; };
   const failing = feats.filter((a) => a.after.failed).sort((a, b) => b.after.failed - a.after.failed).slice(0, 8);
   const slowest = feats.filter((a) => a.after.n >= 20 && a.after.p90_ms).sort((a, b) => b.after.p90_ms - a.after.p90_ms).slice(0, 8);
-  $("obsApiPanels").innerHTML = tsPanel("apifail", "Failed API calls", `5xx and 4xx (but 401), all APIs summed per ${H.bucket || 5} min.`, apiSum, "failed", H)
+  $("obsApiPanels").innerHTML = tsPanel("apifail", "Failed API calls", `5xx and 4xx (but 401), all APIs summed per ${H.bucket || 5} min. Expand (⤢) for every API that failed.`, apiSum, "failed", H, { extra: failList(apis, L, "APIs") })
     + tsPanel("apin", "API traffic", `Calls per ${H.bucket || 5} min, all APIs summed${cover != null ? ` (the ones with 30+ calls: ${cover}% of traffic)` : ""}.`, apiSum, "n", H)
     + tsPanel("apip90", "API latency p90 (approx.)", "Each API's p90, averaged by its calls: a guide to when things got slow. The exact window p90 is in the stat above; per API in the table.", apiSum, "p90", H, SLOW)
-    + tsPanel("corefail", "Failed desktop actions", `Recording and replay actions in the desktop app that failed, summed per ${H.bucket || 5} min.`, coreSum, "failed", H)
+    + tsPanel("corefail", "Failed desktop actions", `Recording and replay actions in the desktop app that failed, summed per ${H.bucket || 5} min. Expand (⤢) for every action that failed.`, coreSum, "failed", H, { extra: failList(core, L, "Desktop actions") })
     + panel("topfail", "Most failing", `By failures ${esc(L.after)}; the tick is ${esc(L.before)}. Click one to see it in the table.`, `<div class="tnl">${top(failing, (x) => x.failed, n0, (a) => `${pc(a.after.failed, a.after.n)} · was ${n0(a.before.failed)}`)}</div>`)
     + panel("topslow", "Slowest (p90)", `APIs and actions with 20+ calls, by p90 ${esc(L.after)}; the tick is ${esc(L.before)}.`, `<div class="tnl">${top(slowest, (x) => x.p90_ms / 1000, (x) => x.toFixed(2) + " s", (a) => `was ${sec(a.before.p90_ms)}`, SLOW.thr)}</div>`);
   const flagged = new Set(items.filter((i) => i.ref && i.ref.name).map((i) => i.ref.kind + ":" + i.ref.name));
