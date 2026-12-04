@@ -208,6 +208,9 @@ kbd { font-family: var(--mono); font-size: 11px; padding: 2px 6px; border: 1px s
 .rtab { width: 100%; border-collapse: collapse; font-size: 13px; } .rtab th { text-align: left; font-weight: 600; color: var(--muted); padding: 8px 16px; border-bottom: 1px solid var(--border-muted); }
 .rtab .eps { margin-top: 4px; display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: 12px; }
 .rtab td { padding: 8px 16px; border-bottom: 1px solid var(--border-muted); vertical-align: top; }
+.ot-btn { text-align: left; font: inherit; color: inherit; cursor: pointer; } .ot-btn:hover { border-color: var(--gold, var(--accent)); }
+.ot-btn.on { border-color: var(--gold, var(--accent)); box-shadow: 0 0 0 1px var(--gold, var(--accent)); } .ot-more { font-size: 12px; color: var(--muted); margin-top: 8px; }
+.ot-btn.on .ot-more { color: var(--gold, var(--accent)); } .obs-hint { padding: 14px 2px; font-size: 13px; }
 .otabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin: 18px 0 16px; overflow-x: auto; }
 .otabs button { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--muted);
   font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; margin-bottom: -1px; }
@@ -1182,7 +1185,7 @@ const linkify = (t) => esc(t).replace(/&lt;[@!](?:subteam\^)?[A-Z0-9]+\|?([^&]*?
     return `<a href="${u}" target="_blank" rel="noopener">${lb || u.replace(/^https:\/\/github\.com\/browserstack\//, "").replace("/pull/", "#")}</a>`; });
 const ago = (iso) => { if (!iso) return ""; const m = Math.round((Date.now() - new Date(iso)) / 60000); return m < 60 ? m + "m" : Math.floor(m / 60) + "h " + (m % 60) + "m"; };
 // ---- Observability (#/obs): is the release hurting anyone? The hour after the backend deploy vs the hour before.
-let obsTab = store.get("lrd.obstab", "zen"), obsSig = "", obsFilt = store.get("lrd.obsf", "failing"), obsMetric = store.get("lrd.trend", "failed"), obsQ = "", obsOpen = new Set();
+let obsTab = store.get("lrd.obstile", ""), obsSig = "", obsFilt = store.get("lrd.obsf", "failing"), obsMetric = store.get("lrd.trend", "failed"), obsQ = "", obsOpen = new Set();
 const LV = { red: ["Bad", "x", "fg-danger", "bad"], yellow: ["Check", "slash", "fg-attention", "warn"], green: ["OK", "check", "fg-success", "ok"] };
 const chip = (lv) => `<span class="lchip ${LV[lv][3]}">${ic(LV[lv][1], 12)}${LV[lv][0]}</span>`;
 const n0 = (x) => (x || 0).toLocaleString(), sec = (ms) => ms ? (ms / 1000).toFixed(2) + " s" : "—", pc = (a, n) => n ? (100 * a / n).toFixed(a && a / n < 0.001 ? 2 : 1) + "%" : "—";
@@ -1261,7 +1264,7 @@ function renderObs(force, H, ctx) {
   obsSig = sig; CH.clear();
   $("obsHead").innerHTML = `<div class="obs-title"><div><div class="eyebrow">${esc(ctx.eyebrow || "Observability")}</div><h1>${esc(ctx.title || "")}</h1>
       <div class="muted">${ctx.sub || ""}${H.checked_at ? ` ${H.final ? "Final." : ""} Checked ${fmtT(H.checked_at)}.` : ""}</div></div></div>`;
-  const show = (on) => { $("obsFeatBox").hidden = !(on && obsTab === "key"); $("obsPodBox").hidden = !(on && obsTab === "key"); $("obsRunBox").hidden = !(on && obsTab === "runs"); };
+  const show = (on) => { $("obsFeatBox").hidden = !(on && ["api", "latency"].includes(obsTab)); $("obsPodBox").hidden = !(on && obsTab === "pods"); $("obsRunBox").hidden = !(on && obsTab === "stability"); };
   if (!v) {
     $("obsBody").innerHTML = `<div class="Box blank obs-empty">${H.error ? `<b>Couldn't build the report</b><span class="mono">${esc(H.error)}</span>`
       : ctx.waiting ? `${ic("clock", 24, "muted")}<b>Nothing to judge yet.</b><span>${esc(ctx.waiting)}</span>` : `<span class="spin"></span><b>Building the report…</b><span>${esc(ctx.empty || "")}</span>`}</div>`;
@@ -1292,43 +1295,40 @@ function renderObs(force, H, ctx) {
   const totF = (w) => apis.reduce((t, a) => t + a[w].failed, 0), totN = (w) => apis.reduce((t, a) => t + a[w].n, 0), st = (x) => x.runs ? 100 * (1 - x.failures / x.runs) : null;
   const tile = (t, label, value, sub) => `<div class="otile"><div class="ot-l">${label}${chip(tileLv(t))}</div><div class="ot-v">${value}</div><div class="ot-s">${sub}</div></div>`;
   const yd = (x) => `${esc(L.before)}: ${x}`;
-  const group = (i) => { const r = i.ref || {}; return r.alert ? "zen" : r.kind === "run" || r.run_error ? "runs" : "key"; };
-  const TABS2 = [["zen", "Zenduty"], ["key", "Key metrics"], ["runs", "Cloud run stability"]];
-  const cnt = (g) => items.filter((i) => group(i) === g).length, lvOf = (g) => items.some((i) => group(i) === g && i.level === "red") ? "red" : cnt(g) ? "yellow" : "green";
-  const looks = (g) => { const list = all.filter((i) => group(i) === g); const live = list.filter((i) => i.level !== "unrelated").length;
+  // Five tiles on top; a click opens that tile's details underneath (findings first, then the data behind them).
+  const group = (i) => i.tile || ((i.ref || {}).alert ? "alerts" : "api");
+  const looks = (g) => { const list = all.filter((i) => group(i) === g), live = list.filter((i) => i.level !== "unrelated").length;
     return list.length ? `<section class="Box obs-sec"><div class="Box-header"><b>Needs a look</b><span class="Counter">${live}</span><span class="muted">worst first${list.length > live ? ` · ${list.length - live} marked unrelated` : ""}</span></div>
       ${list.map((i) => `<div class="look${i.level === "unrelated" ? " off" : ""}">${i.level === "unrelated" ? `<span class="lchip ok">${ic("check", 12)}Unrelated</span>` : chip(i.level)}<div class="lk"><b>${esc(i.what)}</b><div class="muted">${esc(i.detail)}</div><div class="evd">${evidence(i)}</div></div>${mark(i)}</div>`).join("")}</section>`
       : `<div class="Box blank obs-quiet">${ic("check", 16, "fg-success")} Nothing here got worse ${esc(L.after)}.</div>`; };
   const al = H.alerts || [], marked = (n) => all.find((i) => (i.ref || {}).alert == n);
-  const zen = `<div class="otiles">
-      ${tile("alerts", "P1 / P2 alerts", al.length, H.alerts ? yd(n0(H.alerts_before)) : "couldn't read Zenduty")}
-      <div class="otile"><div class="ot-l">P1</div><div class="ot-v ${al.some((x) => x.priority === "P1") ? "fg-danger" : ""}">${al.filter((x) => x.priority === "P1").length}</div><div class="ot-s">red: blocks the release</div></div>
-      <div class="otile"><div class="ot-l">P2</div><div class="ot-v">${al.filter((x) => x.priority === "P2").length}</div><div class="ot-s">yellow: worth a look</div></div>
-      <div class="otile"><div class="ot-l">Marked unrelated</div><div class="ot-v">${all.filter((i) => group(i) === "zen" && i.level === "unrelated").length}</div><div class="ot-s">${canMark ? "by you or @lcnc-ops (✅ in Slack)" : "on this report"}</div></div></div>
-    <section class="Box obs-sec"><div class="Box-header"><b>Alerts</b><span class="Counter">${al.length}</span><span class="muted">teams lcnc, app-lcnc · ${esc(L.after)}</span></div>
+  const alertsBox = `<section class="Box obs-sec"><div class="Box-header"><b>Zenduty alerts</b><span class="Counter">${al.length}</span><span class="muted">P1 / P2 · teams lcnc, app-lcnc · ${esc(L.after)} · ${yd(n0(H.alerts_before))}</span></div>
       ${al.length ? `<table class="rtab ztab"><thead><tr><th></th><th>Alert</th><th>Status</th><th>Opened</th><th>Team</th><th></th></tr></thead><tbody>${al.map((x) => { const m = marked(x.number) || {};
         return `<tr class="${m.level === "unrelated" ? "off" : ""}"><td><span class="Label ${x.priority === "P1" ? "Label--danger" : "Label--attention"}">${esc(x.priority)}</span></td>
           <td><a class="mono" href="${esc(x.url || "")}" target="_blank" rel="noopener">#${esc(x.number)}</a> ${esc(x.title)}</td><td>${esc(x.status || "—")}</td>
           <td class="mono">${x.created ? fmtT(x.created) : "—"}</td><td>${esc(x.team || "—")}</td><td>${m.what ? (m.level === "unrelated" ? `<span class="lchip ok">${ic("check", 12)}Unrelated</span> ` : "") + mark(m) : ""}</td></tr>`; }).join("")}</tbody></table>`
         : `<div class="blank" style="border:0">${H.alerts ? "No P1 or P2 alert " + esc(L.after) + "." : "Couldn't read Zenduty."}</div>`}</section>`;
-  const key = `<div class="otiles">
-      ${tile("latency", "API latency (p90)", sec(U.after.p90_ms), `${n0(U.after.calls)} calls · ${yd(sec(U.before.p90_ms))}`)}
-      ${tile("api", "Failed API calls", n0(totF("after")), `${pc(totF("after"), totN("after"))} of calls, ${n0(U.after.c5xx)} 5xx · ${yd(n0(totF("before")))}`)}
-      ${tile("pods", "Pod problems", n0((P.crash_pods || []).length + (P.oom || 0) + (P.restarts || 0) + (P.pending_pods || []).length), P.pods ? `${n0(P.restarts)} restarts, ${n0(P.oom)} OOM, ${n0((P.crash_pods || []).length)} failing to start · ${yd(n0((P.restarts_before || 0) + (P.oom_before || 0)))}` : "couldn't read Grafana")}
-      <div class="otile"><div class="ot-l">API calls</div><div class="ot-v">${n0(U.after.calls)}</div><div class="ot-s">${yd(n0(U.before.calls))}</div></div></div>${looks("key")}`;
   const passT = trendOf("run", "Cloud test runs");
-  const runsTab = `<div class="otiles">
-      ${tile("stability", "Cloud test runs passed", st(U.after) == null ? "—" : st(U.after).toFixed(2) + "%", `healthy is 99.6% · ${yd(st(U.before) == null ? "—" : st(U.before).toFixed(2) + "%")}`)}
-      <div class="otile"><div class="ot-l">Runs</div><div class="ot-v">${n0(U.after.runs)}</div><div class="ot-s">${yd(n0(U.before.runs))}</div></div>
-      <div class="otile"><div class="ot-l">Failed runs</div><div class="ot-v ${U.after.failures > (U.before.failures || 0) ? "fg-attention" : ""}">${n0(U.after.failures)}</div><div class="ot-s">${yd(n0(U.before.failures))}</div></div>
-      <div class="otile"><div class="ot-l">New errors</div><div class="ot-v">${runs.filter((e) => !e.before.n && e.after.n).length}</div><div class="ot-s">error kinds not seen ${esc(L.before)}</div></div></div>
-    ${passT ? `<section class="Box obs-sec"><div class="Box-header"><b>Failed cloud test runs over time</b><span class="muted">${LEGEND(L)}</span></div><div class="ev-chart" style="padding:12px 16px">${chart(passT, "failed", H, true)}</div></section>` : ""}
-    ${looks("runs")}`;
+  const detail = {
+    alerts: alertsBox,
+    stability: `${passT ? `<section class="Box obs-sec"><div class="Box-header"><b>Failed cloud test runs over time</b><span class="muted">${n0(U.after.failures)} of ${n0(U.after.runs)} runs failed · healthy is 99.6% · ${LEGEND(L)}</span></div><div class="ev-chart" style="padding:12px 16px">${chart(passT, "failed", H, true)}</div></section>` : ""}${looks("stability")}`,
+    latency: looks("latency"), api: looks("api"), pods: looks("pods"),
+  }[obsTab] || `<div class="obs-hint muted">Click a tile for its details.</div>`;
+  const tileBtn = (t, label, value, sub) => `<button class="otile ot-btn${obsTab === t ? " on" : ""}" data-ot="${t}" aria-pressed="${obsTab === t}">
+      <div class="ot-l">${label}${chip(tileLv(t))}</div><div class="ot-v">${value}</div><div class="ot-s">${sub}</div><div class="ot-more">${obsTab === t ? "Hide details ↑" : "Details ↓"}</div></button>`;
   $("obsBody").innerHTML = `<div class="verdict ${LV[v.level][3]}">${ic(LV[v.level][1], 22)}<div><b>${head[0]}</b><span>${head[1]}</span></div></div>
-    <div class="otabs" role="tablist">${TABS2.map(([k, lab]) => `<button role="tab" data-ot="${k}" class="${obsTab === k ? "on" : ""}" aria-selected="${obsTab === k}">
-      <span class="hdot ${lvOf(k)}"></span>${lab}${cnt(k) ? `<span class="Counter">${cnt(k)}</span>` : ""}</button>`).join("")}</div>
-    <div class="otab-body">${{ zen, key, runs: runsTab }[obsTab]}</div>`;
-  $("obsBody").querySelectorAll("[data-ot]").forEach((b) => b.onclick = () => { obsTab = b.dataset.ot; store.set("lrd.obstab", obsTab); renderObs(true); });
+    <div class="otiles">
+      ${tileBtn("alerts", "P1 / P2 alerts", al.length, H.alerts ? yd(n0(H.alerts_before)) : "couldn't read Zenduty")}
+      ${tileBtn("stability", "Cloud test runs passed", st(U.after) == null ? "—" : st(U.after).toFixed(2) + "%", `${n0(U.after.failures)} failed of ${n0(U.after.runs)} · ${yd(st(U.before) == null ? "—" : st(U.before).toFixed(2) + "%")}`)}
+      ${tileBtn("latency", "API latency (p90)", sec(U.after.p90_ms), `${n0(U.after.calls)} calls · ${yd(sec(U.before.p90_ms))}`)}
+      ${tileBtn("api", "Failed API calls", n0(totF("after")), `${pc(totF("after"), totN("after"))} of calls, ${n0(U.after.c5xx)} 5xx · ${yd(n0(totF("before")))}`)}
+      ${tileBtn("pods", "Pod problems", n0((P.crash_pods || []).length + (P.oom || 0) + (P.restarts || 0) + (P.pending_pods || []).length), P.pods ? `${n0(P.restarts)} restarts, ${n0(P.oom)} OOM, ${n0((P.crash_pods || []).length)} failing to start · ${yd(n0((P.restarts_before || 0) + (P.oom_before || 0)))}` : "couldn't read Grafana")}
+    </div>
+    <div class="otab-body">${detail}</div>`;
+  $("obsBody").querySelectorAll("[data-ot]").forEach((b) => b.onclick = () => {
+    obsTab = obsTab === b.dataset.ot ? "" : b.dataset.ot; store.set("lrd.obstile", obsTab);
+    if (obsTab === "latency") { obsMetric = "p90"; obsFilt = "changed"; } else if (obsTab === "api") { obsMetric = "failed"; obsFilt = "failing"; }  // the table opens on what the tile is about
+    renderObs(true); });
   $("obsBody").querySelectorAll("[data-unrel]").forEach((b) => b.onclick = () => act({ action: "health_unrelated", what: b.dataset.unrel, on: b.dataset.on === "1" }, null, b.dataset.on === "1" ? "Marking it unrelated" : "Counting it again"));
   // every API and desktop action
   const flagged = new Set(items.filter((i) => i.ref && i.ref.name).map((i) => i.ref.kind + ":" + i.ref.name));
