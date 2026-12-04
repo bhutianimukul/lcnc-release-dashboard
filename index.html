@@ -447,7 +447,6 @@ code.sample, code.cp, pre.notes { border-radius: 2px; }
     <a href="#/r/current" data-v="release" title="Release"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13.5V3M4 7l4-4 4 4"/></svg><span class="lbl">Release</span><span class="navdone" id="navRelDone" title="Today's release is done" hidden>✓</span></a>
     <a href="#/obs" data-v="obs" title="Observability"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8.5h3l2-5 3 10 2-5h3"/></svg><span class="lbl">Observability</span></a>
     <a href="#/calendar" data-v="calendar" title="Calendar"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="2"/><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3"/></svg><span class="lbl">Calendar</span></a>
-    <a href="#/shipped" data-v="shipped" title="Shipped"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8.5l3.5 3.5 7.5-8"/></svg><span class="lbl">Shipped</span></a>
     <a href="#/insights" data-v="insights" title="Insights"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13.5V8.5M8 13.5V3M13 13.5V6"/></svg><span class="lbl">Insights</span></a>
     <a href="#/settings" data-v="settings" title="Settings"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5h7M12 4.5h2M2 11.5h2M7 11.5h7"/><circle cx="10.5" cy="4.5" r="1.5"/><circle cx="5.5" cy="11.5" r="1.5"/></svg><span class="lbl">Settings</span></a>
   </nav>
@@ -710,10 +709,9 @@ async function poll() {
 async function route() {
   const o = location.hash.match(/^#\/obs(?:\/([\w-]+))?/), m = o && o[1] ? [null, o[1]] : location.hash.match(/^#\/r\/([\w-]+)/);
   if (o && o[1]) tab = "obs";
-  const pg = (location.hash.match(/^#\/(calendar|shipped|insights|settings)\b/) || [])[1];
+  const pg = (location.hash.match(/^#\/(calendar|insights|settings)\b/) || [])[1];
   view = o && !o[1] ? "obs" : m ? "release" : pg || "home"; viewing = null;
   if (view === "calendar") loadCal();
-  if (view === "shipped") try { SHIPPED = await api("/api/shipped"); } catch (e) { toast("Couldn't load the shipped log: " + esc(e.message), "bad"); }
   if (m && m[1] !== "current" && LIVE) {
     const cur = (LIVE.grout_releases || []).find((r) => r.current);
     if (!cur || cur.id !== m[1]) {
@@ -896,41 +894,7 @@ function insightsHtml(I) {  // retros: where release time goes, why PRs miss, wh
       <div><div class="calh">Recent releases</div>${li(I.releases.slice().reverse(), (r) => `<div class="irow"><a href="#/r/${esc(r.id)}" class="mono">${esc(r.version || "—")}</a>
           <span class="muted">${esc(r.date.slice(5))} · ${r.prs} PRs</span><b>${hm(r.minutes)}</b></div>`)}</div></div>`;
 }
-// Shipped: every PR of a finished release, a month at a time, for "what went out in November?" (loaded on entering the page)
-let SHIPPED = [], shipMonth = "";
 const monthLong = (m) => new Date(m + "-01T00:00").toLocaleDateString([], { month: "long", year: "numeric" });
-function shippedHtml() {
-  const months = [...new Set(SHIPPED.map((r) => r.date.slice(0, 7)))];
-  if (!months.includes(shipMonth)) shipMonth = months[0] || "";
-  const rows = SHIPPED.filter((r) => r.date.startsWith(shipMonth));
-  if (!rows.length) return '<div class="Box blank">Nothing shipped yet. PRs show here once their release is done.</div>';
-  const jl = (k) => `<a class="mono" href="https://browserstack.atlassian.net/browse/${esc(k)}" target="_blank" rel="noopener">${esc(k)}</a>`;
-  return `<div class="callead"><select id="shipM">${months.map((m) => `<option value="${m}"${m === shipMonth ? " selected" : ""}>${monthLong(m)}</option>`).join("")}</select>
-      <span>${rows.length} PRs in ${new Set(rows.map((r) => r.date)).size} releases</span><span class="sp"></span>
-      <button class="btn btn-sm" id="shipCopy">Copy for Slack</button><button class="btn btn-sm" id="shipCsv">Download CSV</button></div>
-    <div class="list">${rows.map((r) => `<div class="li2"><span class="muted" style="min-width:96px">${esc(dayLong(r.date))}</span>
-      <a class="mono" style="min-width:56px" href="#/r/${esc(r.date)}">${esc(r.version || "—")}</a>${r.jira.map(jl).join(" ")}<span>${esc(r.title || "untitled")}</span>
-      ${r.epic ? `<span class="sepic">epic ${jl(r.epic)}${r.epic_summary ? " " + esc(r.epic_summary) : ""}${r.epic_owner ? ` · owner <b>${esc(r.epic_owner)}</b>` : ""}</span>` : ""}
-      <span class="sp"></span><a class="muted mono" href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.repo)}#${r.number}</a><span class="muted">${esc(r.owner)}</span></div>`).join("")}</div>`;
-}
-function bindShipped() {
-  const rows = () => SHIPPED.filter((r) => r.date.startsWith(shipMonth));
-  if ($("shipM")) $("shipM").onchange = (e) => { shipMonth = e.target.value; draw(); };
-  if ($("shipCopy")) $("shipCopy").onclick = async () => {
-    const days = [...new Set(rows().map((r) => r.date))];
-    const text = `*LCNC shipped in ${monthLong(shipMonth)}*\n` + days.map((d) => {
-      const rs = rows().filter((r) => r.date === d);
-      return `*${dayLong(d)}*${rs[0].version ? ` (${rs[0].version})` : ""}\n` + rs.map((r) => `• ${r.title || "untitled"} (<${r.url}|${r.repo}#${r.number}>)${r.epic ? ` · epic ${r.epic}${r.epic_owner ? ", owner " + r.epic_owner : ""}` : ""}`).join("\n");
-    }).join("\n");
-    try { await navigator.clipboard.writeText(text); toast("Copied for Slack", "ok"); } catch { toast("Copy failed: use Download CSV", "bad"); }
-  };
-  if ($("shipCsv")) $("shipCsv").onclick = () => {
-    const q = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-    const csv = ["date,version,repo,pr,jira,title,owner,epic,epic_summary,epic_owner,url", ...rows().map((r) => [r.date, r.version, r.repo, r.number, r.jira.join(" "), r.title, r.owner, r.epic, r.epic_summary, r.epic_owner, r.url].map(q).join(","))].join("\n");
-    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([csv], { type: "text/csv" })), download: `lcnc-shipped-${shipMonth}.csv` });
-    a.click(); URL.revokeObjectURL(a.href);
-  };
-}
 const phead = (title, sub, right) => `<div class="phead"><div><h1>${title}</h1>${sub ? `<div class="sub">${sub}</div>` : ""}</div>${right ? `<div class="pact">${right}</div>` : ""}</div>`;
 function bindSettings(root) {  // the switches and buttons of the Settings page
   root.querySelectorAll("[data-set]").forEach((x) => x.onchange = async () => {
@@ -957,7 +921,7 @@ function renderHome() {
   const idle = st === "waiting" && !allP.length, today = new Date(L.date + "T00:00").toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" });
   const cal = L.calendar || {}, nx = Object.keys(cal).filter((k) => k >= L.date && cal[k].type === "electron").sort()[0];
   tickUpdated();
-  const sig = JSON.stringify([view, shipMonth, SHIPPED.length, calOff, calPick, Object.values(CALREP).map((r) => [r.month, r.jira_pending, r.summary.prs, r.days.length]), L.checked_at, L.stage, L.calendar, L.insights && L.insights.n, (L.health || {}).checked_at, (L.day_health || {}).checked_at, L.settings, L.add_link, store.get("lrd.notify", "")]);
+  const sig = JSON.stringify([view, calOff, calPick, Object.values(CALREP).map((r) => [r.month, r.jira_pending, r.summary.prs, r.days.length]), L.checked_at, L.stage, L.calendar, L.insights && L.insights.n, (L.health || {}).checked_at, (L.day_health || {}).checked_at, L.settings, L.add_link, store.get("lrd.notify", "")]);
   if (sig === homeSig) return;  // re-render only on change, so clicks and focus aren't lost every poll
   homeSig = sig;
   let html = "";
@@ -969,9 +933,6 @@ function renderHome() {
       + `<div class="callead">${nx ? `Next electron release: <b>${esc(dayLong(nx))}</b>${cal[nx].note ? " · " + esc(cal[nx].note) : ""}` : "No electron release marked yet."}
          <span class="muted">Click a coming weekday to plan it, a shipped day to see what went out.</span><span class="sp"></span><span class="legend"><i class="cd electron"></i>Electron <i class="cd skip"></i>No release</span></div>
          <div class="cal">${calHtml(L)}</div>${calPick ? calDay(calPick) : ""}${calReport(CALREP[mk(0)], L.date)}${calReport(CALREP[mk(1)], L.date)}`;
-  } else if (view === "shipped") {
-    document.title = "Shipped · Grout";
-    html = phead("Shipped", "Every PR that reached prod, by release day. Pick a month, then copy it for Slack or download a CSV.") + shippedHtml();
   } else if (view === "insights") {
     document.title = "Insights · Grout";
     html = phead("Insights", "Where release time goes, why PRs miss a release, and who's slow on sanity. From every release Grout has run.")
@@ -1024,7 +985,6 @@ function renderHome() {
     const d = document.querySelector(".calday"); if (d) d.scrollIntoView({ behavior: "smooth", block: "start" }); });
   if ($("startRel")) $("startRel").onclick = async () => { await act({ action: "new_release" }, ASK.new_release, start.label); location.hash = "#/r/current"; };
   if (view === "settings") bindSettings($("home"));
-  if (view === "shipped") bindShipped();
 }
 
 function render() {
