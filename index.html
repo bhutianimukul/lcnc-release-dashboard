@@ -531,7 +531,6 @@ code.sample, code.cp, pre.notes { border-radius: 2px; }
     <label><input type="radio" name="calType" value="electron"><b>Electron release</b><span class="muted">Releasy builds the app; QA GTG and Go live steps are added</span></label>
     <label><input type="radio" name="calType" value="skip"><b>No release</b><span class="muted">holiday or freeze; the window doesn't open</span></label>
   </div><label for="calVer">Version</label><input id="calVer" type="text" maxlength="20" placeholder="e.g. 3.55.7">
-  <label for="calOwner">Release owner</label><input id="calOwner" type="text" maxlength="60" list="teamNames" placeholder="who runs it"><datalist id="teamNames"></datalist>
   <label for="calEpics">Epics</label><input id="calEpics" type="text" maxlength="300" placeholder="LCNC-123, LCNC-456">
   <label for="calNote">Note</label><input id="calNote" type="text" maxlength="100" placeholder="e.g. SMS OTP, Diwali"><div id="calMissed"></div></div>
   <div class="df"><button class="btn" value="no" formnovalidate>Cancel</button><button class="btn btn-primary" value="yes">Save</button></div>
@@ -862,8 +861,7 @@ function editDay(day) {
   const c = (LIVE.calendar || {})[day] || {}, D = $("calDlg");
   $("calT").textContent = new Date(day + "T00:00").toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" });
   D.querySelector(`input[value="${c.type || "normal"}"]`).checked = true;
-  $("calNote").value = c.note || ""; $("calVer").value = c.version || ""; $("calOwner").value = c.owner || ""; $("calEpics").value = (c.epics || []).join(", ");
-  $("teamNames").innerHTML = (LIVE.team_names || []).map((n) => `<option value="${esc(n)}">`).join("");
+  $("calNote").value = c.note || ""; $("calVer").value = c.version || ""; $("calEpics").value = (c.epics || []).join(", ");
   const ms = LIVE.missed || [], carry = [...new Set(ms.flatMap((m) => m.epics || []))];
   $("calMissed").innerHTML = ms.length ? `<div class="missbox"><b>Not shipped in the last 5 days</b>${ms.map((m) => `<div>${esc(dayLong(m.date))} · ${esc(m.version || "no version")}${m.owner ? " · " + esc(m.owner) : ""}${(m.epics || []).length ? " · " + m.epics.map(esc).join(", ") : ""}</div>`).join("")}
     ${carry.length ? `<button type="button" class="btn btn-sm" id="calCarry">Add their epics (${carry.length})</button>` : ""}</div>` : "";
@@ -872,7 +870,7 @@ function editDay(day) {
   D.addEventListener("close", () => {
     if (D.returnValue !== "yes") return;
     act({ action: "calendar_set", date: day, type: D.querySelector("input[name=calType]:checked").value, note: $("calNote").value.trim(),
-          version: $("calVer").value.trim(), owner: $("calOwner").value.trim(), epics: $("calEpics").value }, null, "Saving the calendar");
+          version: $("calVer").value.trim(), owner: c.owner || "", epics: $("calEpics").value }, null, "Saving the calendar");
     setTimeout(loadCal, 1500);
   }, { once: true });
 }
