@@ -1073,8 +1073,8 @@ function render() {
     if ($("obs").parentNode !== $("relObs")) { $("relObs").appendChild($("obs")); obsSig = ""; }
     const H = S.health || {};
     renderObs(false, H, { key: "rel:" + (S.id || "live"), eyebrow: "This release", title: `Is ${S.version || "this release"} hurting anyone?`,
-      sub: H.from ? `From the infra PR merge (${fmtT(H.from)}) to ${H.final ? "done" : "now"} (${fmtT(H.to)}), against the same time yesterday.` : "",
-      waiting: (S.stage_at || {}).fe_go ? "" : "It starts when the infra PR merges (backend and services deploy), and covers the release until it's done, against the same time yesterday.",
+      sub: H.from ? `From the infra PR merge (${fmtT(H.from)}) to ${H.final ? "2 h after done" : "now"} (${fmtT(H.to)}), against the same time yesterday. Rescanned every 10 min; new P1/P2 alerts and cloud-run failures go to @lcnc-ops in the thread, and their ✅ / ❌ marks them unrelated / related here.` : "",
+      waiting: (S.stage_at || {}).fe_go ? "" : "It starts when the infra PR merges (backend and services deploy), and covers the release until 2 h after it's done, against the same time yesterday.",
       empty: "About a minute: Zenduty, BigQuery and Grafana are read in the background." });
   } else if (tab !== "prs") $("pane").innerHTML = PANES[tab]();
   if ($("copyNotes")) $("copyNotes").onclick = async () => { try { await navigator.clipboard.writeText(S.notes); toast("Release notes copied", "ok"); } catch { toast("Select the notes and copy them by hand", "bad"); } };
