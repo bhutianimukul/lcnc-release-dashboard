@@ -200,6 +200,9 @@ header .wrap { height: 60px; }
 kbd { font-family: var(--mono); font-size: 11px; padding: 2px 6px; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 6px; background: var(--subtle); }
 .keys { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; align-items: center; font-size: 13px; }
 /* observability + insights */
+.cd.missed { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 10%, var(--canvas)); } .cd.missed .tag { color: var(--danger); }
+.missbox { margin-top: 12px; padding: 10px 12px; border: 1px solid var(--danger); border-radius: 6px; font-size: 13px; display: grid; gap: 4px; }
+.missbox b { color: var(--danger); } .missbox .btn { justify-self: start; margin-top: 4px; }
 .cd.shipped { border-color: var(--success); } .cd.shipped .tag { color: var(--success); } .cd.picked { box-shadow: 0 0 0 2px var(--success); }
 .calday, .calrep { margin-top: 16px; } .calday .feat, .calrep .feat { font-size: 13px; padding: 3px 0 3px 12px; } .calday .Box-header .sp { flex: 1; }
 .rtab { width: 100%; border-collapse: collapse; font-size: 13px; } .rtab th { text-align: left; font-weight: 600; color: var(--muted); padding: 8px 16px; border-bottom: 1px solid var(--border-muted); }
@@ -524,7 +527,7 @@ code.sample, code.cp, pre.notes { border-radius: 2px; }
   </div><label for="calVer">Version</label><input id="calVer" type="text" maxlength="20" placeholder="e.g. 3.55.7">
   <label for="calOwner">Release owner</label><input id="calOwner" type="text" maxlength="60" list="teamNames" placeholder="who runs it"><datalist id="teamNames"></datalist>
   <label for="calEpics">Epics</label><input id="calEpics" type="text" maxlength="300" placeholder="LCNC-123, LCNC-456">
-  <label for="calNote">Note</label><input id="calNote" type="text" maxlength="100" placeholder="e.g. SMS OTP, Diwali"></div>
+  <label for="calNote">Note</label><input id="calNote" type="text" maxlength="100" placeholder="e.g. SMS OTP, Diwali"><div id="calMissed"></div></div>
   <div class="df"><button class="btn" value="no" formnovalidate>Cancel</button><button class="btn btn-primary" value="yes">Save</button></div>
 </form></dialog>
 <dialog id="help"><form method="dialog">
@@ -594,10 +597,12 @@ const NOW = {
   failed: ["Releasy failed", "Check the Jenkins build, fix the cause, then go back and start it again."],
   skipped: ["No release today", "Nothing runs today."],
 };
+const missedNote = () => (LIVE && (LIVE.missed || []).length) ? " Not shipped in the last 5 days: " + LIVE.missed.map((m) => `${dayLong(m.date)} ${m.version || ""}`.trim()).join(", ") + "." : "";
 const MINOR = new Set(["skip_today", "close_window", "finish_sanity", "unskip", "nudge_all", "sync", "post_status"]);
 const ASK = { approve_merge: "Merge all Ready PRs now?", start_release: "Start ReleasyAutomation for production?", approve_deploy: "Merge the bump and infra PRs? This deploys backend and services.",
   reload: "Re-read the thread (late PRs included) and merge every Ready PR?", skip_today: "Mark today as no release?", finish_sanity: "Close the release with sanity still pending?",
   nudge_all: "Post one Slack reply tagging every blocked owner?", qa_gtg: "Only if QA gave GTG somewhere other than the thread. Grout then merges the bump PRs and the infra PR, which deploys backend and services.", went_live: "Only if QA confirmed somewhere other than the thread: mark the electron app as live. This closes the release.", new_release: "Opens a release window now. PRs posted in the 3 PM queue thread from this moment on are picked up (and any you add here). Close the window when the list is ready.", sanity_nudge: "Post one reply in the Slack thread tagging only the owners who haven't confirmed?", post_status: "Post the release's status (stage, PRs merged, what it's waiting on) as one reply in the Slack thread?", close_window: "Close the window now and freeze the list?" };
+{ const base = ASK.new_release; Object.defineProperty(ASK, "new_release", { get: () => base + missedNote() }); }
 
 // ---- collapsible sections (remembered per browser)
 const COL = (() => { try { return JSON.parse(store.get("lrd.col", "{}")) || {}; } catch { return {}; } })();
@@ -796,10 +801,11 @@ function calHtml(L) {  // two months from calOff, weekdays only; past days show 
     for (const d = new Date(first); d.getMonth() === first.getMonth(); d.setDate(d.getDate() + 1)) {
       if (d.getDay() === 0 || d.getDay() === 6) continue;
       const k = dayKey(d), c = cal[k] || {}, sh = (rep.days.find((x) => x.date === k) || {}).shipped, past = k < today;
+      const missed = past && !sh && cal[k] && c.type !== "skip" && !!CALREP[monthKey(first)];  // planned, the day passed, nothing shipped
       const info = sh ? `${esc(sh.version || "released")} · ${sh.prs} PRs` : c.version ? esc(c.version) : c.note ? esc(c.note) : "";
-      cells.push(`<button class="cd ${c.type || ""}${k === today ? " today" : ""}${sh ? " shipped" : ""}${k === calPick ? " picked" : ""}" data-day="${k}" data-past="${past ? 1 : 0}"
+      cells.push(`<button class="cd ${c.type || ""}${k === today ? " today" : ""}${sh ? " shipped" : ""}${missed ? " missed" : ""}${k === calPick ? " picked" : ""}" data-day="${k}" data-past="${past ? 1 : 0}"
         ${past && !sh ? " disabled" : ""} title="${esc([c.version, c.owner && "owner " + c.owner, (c.epics || []).join(", "), c.note].filter(Boolean).join(" · "))}">
-        <span class="n">${d.getDate()}</span>${c.type && c.type !== "normal" ? `<span class="tag">${c.type === "electron" ? "electron" : "no release"}</span>` : sh ? '<span class="tag">shipped</span>' : ""}${info ? `<span class="nt">${info}</span>` : ""}</button>`);
+        <span class="n">${d.getDate()}</span>${missed ? '<span class="tag">not shipped</span>' : c.type && c.type !== "normal" ? `<span class="tag">${c.type === "electron" ? "electron" : "no release"}</span>` : sh ? '<span class="tag">shipped</span>' : ""}${info ? `<span class="nt">${info}</span>` : ""}</button>`);
     }
     return `<div><div class="calh">${first.toLocaleDateString([], { month: "long", year: "numeric" })}</div>
       <div class="calg">${["Mon", "Tue", "Wed", "Thu", "Fri"].map((x) => `<span class="dow">${x}</span>`).join("")}${cells.join("")}</div></div>`;
@@ -850,6 +856,10 @@ function editDay(day) {
   D.querySelector(`input[value="${c.type || "normal"}"]`).checked = true;
   $("calNote").value = c.note || ""; $("calVer").value = c.version || ""; $("calOwner").value = c.owner || ""; $("calEpics").value = (c.epics || []).join(", ");
   $("teamNames").innerHTML = (LIVE.team_names || []).map((n) => `<option value="${esc(n)}">`).join("");
+  const ms = LIVE.missed || [], carry = [...new Set(ms.flatMap((m) => m.epics || []))];
+  $("calMissed").innerHTML = ms.length ? `<div class="missbox"><b>Not shipped in the last 5 days</b>${ms.map((m) => `<div>${esc(dayLong(m.date))} · ${esc(m.version || "no version")}${m.owner ? " · " + esc(m.owner) : ""}${(m.epics || []).length ? " · " + m.epics.map(esc).join(", ") : ""}</div>`).join("")}
+    ${carry.length ? `<button type="button" class="btn btn-sm" id="calCarry">Add their epics (${carry.length})</button>` : ""}</div>` : "";
+  if ($("calCarry")) $("calCarry").onclick = () => { const cur = $("calEpics").value.split(/[\s,]+/).filter(Boolean); $("calEpics").value = [...new Set([...cur, ...carry])].join(", "); };
   D.returnValue = ""; D.showModal();
   D.addEventListener("close", () => {
     if (D.returnValue !== "yes") return;
