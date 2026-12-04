@@ -200,6 +200,10 @@ header .wrap { height: 60px; }
 kbd { font-family: var(--mono); font-size: 11px; padding: 2px 6px; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 6px; background: var(--subtle); }
 .keys { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; align-items: center; font-size: 13px; }
 /* observability + insights */
+.cd.shipped { border-color: var(--success); } .cd.shipped .tag { color: var(--success); } .cd.picked { box-shadow: 0 0 0 2px var(--success); }
+.calday, .calrep { margin-top: 16px; } .calday .feat, .calrep .feat { font-size: 13px; padding: 3px 0 3px 12px; } .calday .Box-header .sp { flex: 1; }
+.rtab { width: 100%; border-collapse: collapse; font-size: 13px; } .rtab th { text-align: left; font-weight: 600; color: var(--muted); padding: 8px 16px; border-bottom: 1px solid var(--border-muted); }
+.rtab td { padding: 8px 16px; border-bottom: 1px solid var(--border-muted); vertical-align: top; }
 .look.off .lk { opacity: .55; } .look .unrel { margin-left: auto; align-self: flex-start; flex: none; }
 .hdot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; vertical-align: middle; }
 .hdot.green { background: var(--success); } .hdot.yellow { background: var(--attention); } .hdot.red { background: var(--danger); }
@@ -510,7 +514,10 @@ code.sample, code.cp, pre.notes { border-radius: 2px; }
     <label><input type="radio" name="calType" value="normal"><b>Normal release</b></label>
     <label><input type="radio" name="calType" value="electron"><b>Electron release</b><span class="muted">Releasy builds the app; QA GTG and Go live steps are added</span></label>
     <label><input type="radio" name="calType" value="skip"><b>No release</b><span class="muted">holiday or freeze; the window doesn't open</span></label>
-  </div><label for="calNote">Note</label><input id="calNote" type="text" maxlength="100" placeholder="e.g. SMS OTP, Diwali"></div>
+  </div><label for="calVer">Version</label><input id="calVer" type="text" maxlength="20" placeholder="e.g. 3.55.7">
+  <label for="calOwner">Release owner</label><input id="calOwner" type="text" maxlength="60" list="teamNames" placeholder="who runs it"><datalist id="teamNames"></datalist>
+  <label for="calEpics">Epics</label><input id="calEpics" type="text" maxlength="300" placeholder="LCNC-123, LCNC-456">
+  <label for="calNote">Note</label><input id="calNote" type="text" maxlength="100" placeholder="e.g. SMS OTP, Diwali"></div>
   <div class="df"><button class="btn" value="no" formnovalidate>Cancel</button><button class="btn btn-primary" value="yes">Save</button></div>
 </form></dialog>
 <dialog id="help"><form method="dialog">
@@ -688,6 +695,7 @@ async function route() {
   if (o && o[1]) tab = "obs";
   const pg = (location.hash.match(/^#\/(calendar|shipped|insights|settings)\b/) || [])[1];
   view = o && !o[1] ? "obs" : m ? "release" : pg || "home"; viewing = null;
+  if (view === "calendar") loadCal();
   if (view === "shipped") try { SHIPPED = await api("/api/shipped"); } catch (e) { toast("Couldn't load the shipped log: " + esc(e.message), "bad"); }
   if (m && m[1] !== "current" && LIVE) {
     const cur = (LIVE.grout_releases || []).find((r) => r.current);
@@ -759,29 +767,88 @@ function status(p) {
 
 const dayKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const dayLong = (k) => new Date(k + "T00:00").toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" });
-function calHtml(L) {  // this month and next, weekdays only; past days are read-only
+const monthKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+const jiraUrl = (k) => `https://browserstack.atlassian.net/browse/${encodeURIComponent(k)}`;
+let calOff = 0, calPick = null, CALREP = {}, calTimer = null;
+async function loadCal() {  // the two months on screen: planned vs shipped (Jira epics fill in over a minute or two)
+  clearTimeout(calTimer);
+  const base = new Date(LIVE.date + "T00:00");
+  for (const m of [0, 1]) {
+    const k = monthKey(new Date(base.getFullYear(), base.getMonth() + calOff + m, 1));
+    try { CALREP[k] = await api("/api/calendar?month=" + k); } catch (e) { console.error(e); }
+  }
+  if (view === "calendar") { homeSig = ""; draw(); }
+  if (view === "calendar" && Object.values(CALREP).some((r) => r.jira_pending)) calTimer = setTimeout(loadCal, 60000);
+}
+function calHtml(L) {  // two months from calOff, weekdays only; past days show what shipped, future days are planned here
   const cal = L.calendar || {}, today = L.date, base = new Date(today + "T00:00");
   return [0, 1].map((m) => {
-    const first = new Date(base.getFullYear(), base.getMonth() + m, 1), lead = (first.getDay() + 6) % 7, cells = [];
+    const first = new Date(base.getFullYear(), base.getMonth() + calOff + m, 1), lead = (first.getDay() + 6) % 7, cells = [];
+    const rep = CALREP[monthKey(first)] || { days: [] };
     for (let k = 0; k < (lead < 5 ? lead : 0); k++) cells.push("<span></span>");
     for (const d = new Date(first); d.getMonth() === first.getMonth(); d.setDate(d.getDate() + 1)) {
       if (d.getDay() === 0 || d.getDay() === 6) continue;
-      const k = dayKey(d), c = cal[k] || {};
-      cells.push(`<button class="cd ${c.type || ""}${k === today ? " today" : ""}" data-day="${k}"${k < today ? " disabled" : ""} title="${esc(c.note || "")}">
-        <span class="n">${d.getDate()}</span>${c.type ? `<span class="tag">${c.type === "electron" ? "electron" : "no release"}</span>` : ""}${c.note ? `<span class="nt">${esc(c.note)}</span>` : ""}</button>`);
+      const k = dayKey(d), c = cal[k] || {}, sh = (rep.days.find((x) => x.date === k) || {}).shipped, past = k < today;
+      const info = sh ? `${esc(sh.version || "released")} · ${sh.prs} PRs` : c.version ? esc(c.version) : c.note ? esc(c.note) : "";
+      cells.push(`<button class="cd ${c.type || ""}${k === today ? " today" : ""}${sh ? " shipped" : ""}${k === calPick ? " picked" : ""}" data-day="${k}" data-past="${past ? 1 : 0}"
+        ${past && !sh ? " disabled" : ""} title="${esc([c.version, c.owner && "owner " + c.owner, (c.epics || []).join(", "), c.note].filter(Boolean).join(" · "))}">
+        <span class="n">${d.getDate()}</span>${c.type && c.type !== "normal" ? `<span class="tag">${c.type === "electron" ? "electron" : "no release"}</span>` : sh ? '<span class="tag">shipped</span>' : ""}${info ? `<span class="nt">${info}</span>` : ""}</button>`);
     }
     return `<div><div class="calh">${first.toLocaleDateString([], { month: "long", year: "numeric" })}</div>
       <div class="calg">${["Mon", "Tue", "Wed", "Thu", "Fri"].map((x) => `<span class="dow">${x}</span>`).join("")}${cells.join("")}</div></div>`;
   }).join("");
 }
+function calDay(k) {  // one shipped day: version, owner, PRs, epic -> features (deduplicated), features with no epic
+  const rep = CALREP[k.slice(0, 7)], row = rep && rep.days.find((x) => x.date === k);
+  if (!row || !row.shipped) return "";
+  const sh = row.shipped, planned = (row.plan || {}).epics || [], jl = (x) => `<a class="mono" href="${jiraUrl(x)}" target="_blank" rel="noopener">${esc(x)}</a>`;
+  const prs = (list) => list.map((x) => `<a class="mono" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.pr)}</a>`).join(", ");
+  return `<section class="Box calday"><div class="Box-header"><b>${esc(dayLong(k))} · ${esc(sh.version || "—")}</b>
+      <span class="muted">${sh.prs} PRs shipped${sh.owner ? ` · release owner <b>${esc(sh.owner)}</b>` : ""} · ${sh.epics.length} epic${sh.epics.length === 1 ? "" : "s"}</span>
+      <span class="sp"></span><a href="#/r/${esc(k)}">Open the release →</a><button class="btn btn-sm btn-invisible" id="calClose">Close</button></div>
+    ${sh.epics.map((e) => `<div class="Box-row"><div>${jl(e.key)} <b>${esc(e.summary)}</b>${planned.includes(e.key) ? ' <span class="lchip ok">planned</span>' : ""}</div>
+      ${e.features.map((f) => `<div class="feat">${jl(f.key)} ${esc(f.summary)} <span class="muted">${prs(f.prs)}</span></div>`).join("")}</div>`).join("")}
+    ${sh.no_epic.length ? `<div class="Box-row"><div><b>No epic</b> <span class="muted">${sh.no_epic.length} PR${sh.no_epic.length === 1 ? "" : "s"}${rep.jira_pending ? " (some may move under an epic once Jira is read)" : ""}</span></div>
+      ${sh.no_epic.map((f) => `<div class="feat">${f.keys.map(jl).join(" ")} ${esc(f.title || "untitled")} <span class="muted">${prs([f])}</span></div>`).join("")}</div>` : ""}
+    ${rep.jira_pending ? `<div class="Box-row muted"><span class="spin"></span> Reading ${rep.jira_pending} Jira issue${rep.jira_pending === 1 ? "" : "s"} for their epics…</div>` : ""}</section>`;
+}
+function calReport(rep, today) {  // one month: planned vs shipped, per day and per epic
+  if (!rep) return "";
+  const s2 = rep.summary, jl = (x) => `<a class="mono" href="${jiraUrl(x)}" target="_blank" rel="noopener">${esc(x)}</a>`;
+  if (!rep.days.length) return `<section class="Box calrep"><div class="Box-header"><b>${monthLong(rep.month)}</b><span class="muted">nothing planned or shipped</span></div></section>`;
+  const status = (r) => {
+    const p = r.plan, sh = r.shipped;
+    if (p && p.type === "skip") return ["neutral", "No release"];
+    if (sh && !p) return ["attention", "Unplanned"];
+    if (sh) return p.version && sh.version && p.version !== sh.version ? ["merged", "Shipped as " + sh.version] : ["merged", "Shipped"];
+    return r.date < today ? ["closed", "Missed"] : ["open", "Planned"];
+  };
+  const shippedPlanned = s2.planned_epics.filter((e) => e.shipped.length).length;
+  return `<section class="Box calrep"><div class="Box-header"><b>${monthLong(rep.month)}: planned vs shipped</b>
+      <span class="muted">${s2.shipped_releases} release${s2.shipped_releases === 1 ? "" : "s"} shipped of ${s2.planned_releases} planned · ${s2.prs} PRs · planned epics shipped ${shippedPlanned} of ${s2.planned_epics.length} · ${s2.unplanned_epics.length} unplanned</span></div>
+    <table class="rtab"><thead><tr><th>Day</th><th>Planned</th><th>Shipped</th><th></th></tr></thead><tbody>
+    ${rep.days.map((r) => { const p = r.plan || {}, sh = r.shipped, [cls, lab] = status(r);
+      return `<tr><td class="mono">${esc(dayLong(r.date))}</td>
+        <td>${r.plan ? `${esc(p.version || (p.type === "skip" ? "no release" : "—"))}${p.type === "electron" ? " · electron" : ""}${p.owner ? ` · ${esc(p.owner)}` : ""}${(p.epics || []).length ? ` · ${p.epics.length} epic${p.epics.length === 1 ? "" : "s"}` : ""}` : '<span class="muted">not planned</span>'}</td>
+        <td>${sh ? `${esc(sh.version || "—")} · ${sh.prs} PRs${sh.owner ? ` · ${esc(sh.owner)}` : ""}${sh.epics.length ? ` · ${sh.epics.length} epic${sh.epics.length === 1 ? "" : "s"}` : ""}` : '<span class="muted">—</span>'}</td>
+        <td><span class="State State--${cls}" style="height:22px">${esc(lab)}</span></td></tr>`; }).join("")}</tbody></table>
+    ${s2.planned_epics.length ? `<div class="Box-row"><div class="calh">Planned epics</div>${s2.planned_epics.map((e) => `<div class="feat">${jl(e.key)} ${esc(e.summary)}
+        <span class="muted">planned ${esc(dayLong(e.planned))}</span> ${e.shipped.length ? `<span class="lchip ok">shipped ${e.shipped.map(dayLong).map(esc).join(", ")}</span>` : `<span class="lchip ${e.planned < today ? "bad" : "warn"}">${e.planned < today ? "not shipped" : "not yet"}</span>`}</div>`).join("")}</div>` : ""}
+    ${s2.unplanned_epics.length ? `<div class="Box-row"><div class="calh">Shipped without a plan</div>${s2.unplanned_epics.map(([k, t]) => `<div class="feat">${jl(k)} ${esc(t)}</div>`).join("")}</div>` : ""}
+  </section>`;
+}
 function editDay(day) {
   const c = (LIVE.calendar || {})[day] || {}, D = $("calDlg");
   $("calT").textContent = new Date(day + "T00:00").toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" });
   D.querySelector(`input[value="${c.type || "normal"}"]`).checked = true;
-  $("calNote").value = c.note || ""; D.returnValue = ""; D.showModal();
+  $("calNote").value = c.note || ""; $("calVer").value = c.version || ""; $("calOwner").value = c.owner || ""; $("calEpics").value = (c.epics || []).join(", ");
+  $("teamNames").innerHTML = (LIVE.team_names || []).map((n) => `<option value="${esc(n)}">`).join("");
+  D.returnValue = ""; D.showModal();
   D.addEventListener("close", () => {
     if (D.returnValue !== "yes") return;
-    act({ action: "calendar_set", date: day, type: D.querySelector("input[name=calType]:checked").value, note: $("calNote").value.trim() }, null, "Saving the calendar");
+    act({ action: "calendar_set", date: day, type: D.querySelector("input[name=calType]:checked").value, note: $("calNote").value.trim(),
+          version: $("calVer").value.trim(), owner: $("calOwner").value.trim(), epics: $("calEpics").value }, null, "Saving the calendar");
+    setTimeout(loadCal, 1500);
   }, { once: true });
 }
 
@@ -858,16 +925,18 @@ function renderHome() {
   const idle = st === "waiting" && !allP.length, today = new Date(L.date + "T00:00").toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" });
   const cal = L.calendar || {}, nx = Object.keys(cal).filter((k) => k >= L.date && cal[k].type === "electron").sort()[0];
   tickUpdated();
-  const sig = JSON.stringify([view, shipMonth, SHIPPED.length, L.checked_at, L.stage, L.calendar, L.insights && L.insights.n, (L.health || {}).checked_at, (L.day_health || {}).checked_at, L.settings, L.add_link, store.get("lrd.notify", "")]);
+  const sig = JSON.stringify([view, shipMonth, SHIPPED.length, calOff, calPick, Object.values(CALREP).map((r) => [r.month, r.jira_pending, r.summary.prs, r.days.length]), L.checked_at, L.stage, L.calendar, L.insights && L.insights.n, (L.health || {}).checked_at, (L.day_health || {}).checked_at, L.settings, L.add_link, store.get("lrd.notify", "")]);
   if (sig === homeSig) return;  // re-render only on change, so clicks and focus aren't lost every poll
   homeSig = sig;
   let html = "";
   if (view === "calendar") {
     document.title = "Calendar · Grout";
-    html = phead("Calendar", "Mark electron release days and no-release days ahead. Grout applies them when the day starts.")
+    const base = new Date(L.date + "T00:00"), mk = (m) => monthKey(new Date(base.getFullYear(), base.getMonth() + calOff + m, 1));
+    html = phead("Calendar", "Plan releases ahead (type, version, owner, epics); past days show what shipped. Grout applies a day's plan when it starts.",
+        `<button class="btn btn-sm" id="calPrev">← Earlier</button>${calOff ? '<button class="btn btn-sm" id="calNow">This month</button>' : ""}<button class="btn btn-sm" id="calNext">Later →</button>`)
       + `<div class="callead">${nx ? `Next electron release: <b>${esc(dayLong(nx))}</b>${cal[nx].note ? " · " + esc(cal[nx].note) : ""}` : "No electron release marked yet."}
-         <span class="muted">Click a weekday to change it.</span><span class="sp"></span><span class="legend"><i class="cd electron"></i>Electron <i class="cd skip"></i>No release</span></div>
-         <div class="cal">${calHtml(L)}</div>`;
+         <span class="muted">Click a coming weekday to plan it, a shipped day to see what went out.</span><span class="sp"></span><span class="legend"><i class="cd electron"></i>Electron <i class="cd skip"></i>No release</span></div>
+         <div class="cal">${calHtml(L)}</div>${calPick ? calDay(calPick) : ""}${calReport(CALREP[mk(0)], L.date)}${calReport(CALREP[mk(1)], L.date)}`;
   } else if (view === "shipped") {
     document.title = "Shipped · Grout";
     html = phead("Shipped", "Every PR that reached prod, by release day. Pick a month, then copy it for Slack or download a CSV.") + shippedHtml();
@@ -908,7 +977,13 @@ function renderHome() {
       </div>`;
   }
   $("home").innerHTML = html;
-  $("home").querySelectorAll(".cd:not(:disabled)").forEach((b) => { b.onclick = () => editDay(b.dataset.day); });
+  $("home").querySelectorAll(".cd:not(:disabled)").forEach((b) => { b.onclick = () => {
+    if (b.dataset.past === "1") { calPick = calPick === b.dataset.day ? null : b.dataset.day; homeSig = ""; draw(); } else editDay(b.dataset.day); }; });
+  const calNav = (d) => { calOff = d === 0 ? 0 : calOff + d; calPick = null; homeSig = ""; draw(); loadCal(); };
+  if ($("calPrev")) $("calPrev").onclick = () => calNav(-1);
+  if ($("calNext")) $("calNext").onclick = () => calNav(1);
+  if ($("calNow")) $("calNow").onclick = () => calNav(0);
+  if ($("calClose")) $("calClose").onclick = () => { calPick = null; homeSig = ""; draw(); };
   if ($("startRel")) $("startRel").onclick = async () => { await act({ action: "new_release" }, ASK.new_release, start.label); location.hash = "#/r/current"; };
   if (view === "settings") bindSettings($("home"));
   if (view === "shipped") bindShipped();
