@@ -213,14 +213,6 @@ kbd { font-family: var(--mono); font-size: 11px; padding: 2px 6px; border: 1px s
 .rtab td { padding: 8px 16px; border-bottom: 1px solid var(--border-muted); vertical-align: top; }
 .owin { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; margin: 12px 0 0; padding: 10px 14px; border: 1px solid var(--border-muted);
   border-radius: 8px; font-size: 13px; } .owin svg { color: var(--muted); }
-.ot-btn { text-align: left; font: inherit; color: inherit; cursor: pointer; } .ot-btn:hover { border-color: var(--gold, var(--accent)); }
-.ot-btn.on { border-color: var(--gold, var(--accent)); box-shadow: 0 0 0 1px var(--gold, var(--accent)); } .ot-more { font-size: 12px; color: var(--muted); margin-top: 8px; }
-.ot-btn.on .ot-more { color: var(--gold, var(--accent)); } .obs-hint { padding: 14px 2px; font-size: 13px; }
-.otabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin: 18px 0 16px; overflow-x: auto; }
-.otabs button { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--muted);
-  font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; margin-bottom: -1px; }
-.otabs button:hover { color: var(--fg); } .otabs button.on { color: var(--fg); border-bottom-color: var(--gold, var(--accent)); }
-.otabs .hdot { width: 8px; height: 8px; } .obs-quiet { display: flex; gap: 8px; align-items: center; padding: 14px 16px; margin-top: 16px; }
 .ztab tr.off td { opacity: .55; } .ztab td:last-child { text-align: right; white-space: nowrap; } .ztab td { vertical-align: middle; }
 .look.off .lk { opacity: .55; } .look .unrel { margin-left: auto; align-self: flex-start; flex: none; }
 .hdot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; vertical-align: middle; }
@@ -239,7 +231,7 @@ pre.notes { white-space: pre-wrap; font-family: var(--mono); font-size: 12px; ba
 .tchart .tsum { margin-left: auto; } .tchart svg { width: 100%; height: auto; display: block; overflow: visible; }
 .tchart text { font-size: 9px; fill: var(--muted); } .tg { stroke: var(--border-muted); stroke-width: 1; }
 .tm, .tdot { fill: var(--chart, var(--accent)); } .tl { fill: none; stroke: var(--chart, var(--accent)); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-.tdep { stroke: var(--fg); stroke-width: 1; stroke-dasharray: 3 3; opacity: .55; } .tchart text.tdl { fill: var(--fg); opacity: .7; }
+.tdep { stroke: var(--fg); stroke-width: 1; opacity: .45; } .tchart text.tdl { fill: var(--fg); opacity: .7; }
 .tx { stroke: var(--muted); stroke-width: 1; } .thit { fill: transparent; cursor: crosshair; }
 .tip { position: fixed; z-index: 70; pointer-events: none; background: var(--fg); color: var(--canvas); font-size: 12px; line-height: 1.5; padding: 8px 10px; border-radius: 6px; max-width: 230px; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
 /* observability page */
@@ -301,9 +293,9 @@ svg.chart text { font-size: 10px; fill: var(--muted); } svg.chart text.tdl { fil
 .btabs button.on { background: var(--canvas); color: var(--fg); z-index: 2; box-shadow: inset 0 2px 0 var(--gold); }
 .rtabs { border-top-left-radius: 0 !important; position: relative; z-index: 1; }
 form.addtop { border-top: 0; border-bottom: 1px solid var(--border-muted); background: var(--subtle); padding: 14px 16px; } form.addtop input { font-size: 14px; }
-.tyd { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 4 3; opacity: .8; }
+.tyd { fill: none; stroke: var(--cmp); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
 .lgd { display: inline-flex; gap: 6px; align-items: center; font-size: 11px; color: var(--muted); font-weight: 500; margin-left: 8px; }
-.lgd i { display: inline-block; width: 14px; height: 0; border-top: 2px solid var(--chart); margin-left: 6px; } .lgd i.ly { border-top: 2px dashed var(--muted); } .lgd i.lm { border-top: 6px solid var(--border); }
+.lgd i { display: inline-block; width: 14px; height: 0; border-top: 2px solid var(--chart); margin-left: 6px; } .lgd i.ly { border-top: 2px solid var(--cmp); } .lgd i.lm { border-top: 6px solid var(--border); }
 .ev-chart .lgd { margin: 0 0 4px; }
 .cmp { display: grid; grid-template-columns: 150px 1fr 64px 120px; gap: 12px; align-items: center; padding: 6px 0; font-size: 13px; }
 .cmp .bars { position: relative; height: 18px; } .cmp .bars span { position: absolute; left: 0; height: 6px; } .cmp .b1 { top: 2px; background: var(--chart); } .cmp .b2 { top: 10px; background: var(--border); }
@@ -438,6 +430,71 @@ h1, .phead h1, .obs-title h1, .bigver, .relcard .v, .kv2, .ot-v, .tile .tv { fon
 .verdict.ok { border-left: 3px solid var(--success); } .verdict.warn { border-left: 3px solid var(--attention); } .verdict.bad { border-left: 3px solid var(--danger); }
 .ftable .fr.flag { background: var(--accent-soft); }
 code.sample, code.cp, pre.notes { border-radius: 2px; }
+/* ===== observability: a Grafana-style board (stat row, collapsible rows of panels on one time axis) ===== */
+:root { --cmp: #b5b0a4; }  /* "same time yesterday": a recessive gray, validated against --chart (dataviz validator, both themes) */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --cmp: #5c5a55; } }
+:root[data-theme="dark"] { --cmp: #5c5a55; }
+.owin .okey { margin-left: auto; display: inline-flex; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+.okey i, .plg i, .tip i, .tn-key i { display: inline-block; vertical-align: middle; margin-right: 5px; }
+i.lt { width: 14px; border-top: 2px solid var(--chart); } i.ly { width: 14px; border-top: 2px solid var(--cmp); } i.ld { width: 1px; height: 11px; background: var(--fg); opacity: .5; margin-left: 6px; }
+.tip i.ly { border-top-color: #8c8a85; } .tip .tt { opacity: .72; font-size: 11px; } .tip > div { margin-top: 3px; } .tip { max-width: 260px; }
+.obs-find { margin-top: 16px; } .obs-find .look { flex-wrap: wrap; } .look .lk { flex: 1 1 240px; }
+.look.lv-red { box-shadow: inset 3px 0 0 var(--danger); } .look.lv-yellow { box-shadow: inset 3px 0 0 var(--attention); }
+.lk-h { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; } .look .acts { display: flex; gap: 6px; margin-left: auto; align-self: flex-start; flex: none; }
+.lgo { font: inherit; font-size: 12px; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; } .lgo:hover { text-decoration: underline; }
+.look-sub { padding: 8px 16px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--border-muted); background: var(--subtle); }
+.evd .ev-chart { max-width: 620px; }
+.ostats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 16px; }
+.stat { font: inherit; color: var(--fg); text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 10px 12px;
+  background: var(--canvas); border: 1px solid var(--border-muted); border-top: 3px solid var(--border); border-radius: 4px; }
+.stat:hover { border-color: var(--gold); } .stat:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.stat.ok { border-top-color: var(--success); } .stat.warn { border-top-color: var(--attention); } .stat.bad { border-top-color: var(--danger); }
+.st-l { display: flex; justify-content: space-between; align-items: flex-start; gap: 4px 6px; flex-wrap: wrap; font-size: 12px; font-weight: 600; color: var(--muted); }
+.st-v { font-family: "Manrope", sans-serif; font-weight: 800; font-size: 26px; letter-spacing: -.03em; line-height: 1.2; }
+.st-d, .st-s { font-size: 12px; } .st-s { color: var(--muted); margin-top: 2px; } .st-sp { display: block; margin-top: 4px; }
+.st-sp svg.chart { max-width: none; width: 100%; height: 28px; }
+svg.chart:not(.big) * { vector-effect: non-scaling-stroke; }
+.orows { margin-top: 4px; } .orow { margin-top: 22px; scroll-margin-top: 12px; }
+.orow-h { font: inherit; color: var(--fg); background: none; border: 0; border-bottom: 1px solid var(--border-muted); width: 100%; cursor: pointer; text-align: left;
+  display: flex; gap: 6px 10px; align-items: center; flex-wrap: wrap; padding: 8px 2px; font-size: 16px; }
+.orow-h::before { content: ""; width: 0; height: 0; border: 5px solid transparent; border-left: 6px solid var(--muted); transition: transform .15s; transform-origin: 3px 5px; }
+.orow-h[aria-expanded="true"]::before { transform: rotate(90deg); } .orow-h .muted { font-size: 13px; } .orow-h:hover b { color: var(--gold); }
+.orow-h:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; margin-top: 12px; } .pgrid.one { grid-template-columns: 1fr; }
+.pgrid + .obs-sec, .orow-b > .obs-sec:first-child { margin-top: 12px; }
+.pnl { margin: 0; min-width: 0; padding: 10px 12px 12px; background: var(--canvas); border: 1px solid var(--border-muted); border-radius: 4px; }
+.pnl figcaption { display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: center; font-size: 13px; margin-bottom: 6px; }
+.pnl .pinfo { flex-basis: 100%; font-size: 12px; color: var(--muted); line-height: 1.4; }
+.pdata { margin-left: auto; font: inherit; font-size: 11px; font-weight: 600; color: var(--muted); background: none; border: 1px solid var(--border); border-radius: 2px; padding: 0 7px; cursor: pointer; }
+.pdata:hover, .pdata.on { color: var(--fg); border-color: var(--fg); }
+.pnl svg.chart.big, .ev-chart svg.chart.big { max-width: 640px; }
+.plg { display: grid; grid-template-columns: auto 1fr; gap: 1px 12px; margin-top: 6px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.plg b { color: var(--fg); font-weight: 600; }
+.pdt { max-height: 220px; overflow: auto; margin-top: 8px; border-top: 1px solid var(--border-muted); } .pdt .rtab th, .pdt .rtab td { padding: 3px 8px; font-variant-numeric: tabular-nums; }
+.pempty { font-size: 13px; padding: 18px 0; }
+.tarea { fill: var(--chart); opacity: .1; } .tdot { stroke: var(--canvas); stroke-width: 2; } .tb { stroke: var(--border); stroke-width: 1; }
+.tdepm { fill: var(--fg); opacity: .55; } svg.chart text { font-variant-numeric: tabular-nums; }
+.thr { stroke-width: 1; stroke-dasharray: 4 3; fill: none; } .thr.danger { stroke: var(--danger); } .thr.attention { stroke: var(--attention); }
+.tband { opacity: .07; } .tband.danger { fill: var(--danger); } .tband.attention { fill: var(--attention); }
+svg.chart.big text { font-size: 10.5px; } svg.chart text.thl { fill: var(--muted); font-size: 10px; }
+.adot { stroke: var(--canvas); stroke-width: 2; } .adot.p1 { fill: var(--danger); } .adot.p2 { fill: var(--attention); }
+.tnl { display: grid; }
+.tn { font: inherit; color: var(--fg); background: none; border: 0; border-top: 1px solid var(--border-muted); width: 100%; cursor: pointer; text-align: left;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; padding: 7px 0 8px; font-size: 12px; }
+.tn:first-child { border-top: 0; padding-top: 2px; } .tn:hover .tn-n b { text-decoration: underline; } .tn:focus-visible { outline: 2px solid var(--accent); }
+.tn-n { display: flex; gap: 6px; align-items: center; min-width: 0; } .tn-n b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tn-v { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; } .tn-v .muted { margin-left: 6px; }
+.tn-b { grid-column: 1 / -1; position: relative; height: 8px; background: var(--subtle); border-radius: 0 4px 4px 0; }
+.tn-b i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--chart); border-radius: 0 4px 4px 0; min-width: 2px; }
+.tn-b s { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--fg); opacity: .6; }
+.tn-b u { position: absolute; top: -4px; bottom: -4px; border-left: 1px dashed; } .tn-b u.attention { border-color: var(--attention); } .tn-b u.danger { border-color: var(--danger); }
+.tn-key { display: flex; gap: 12px; flex-wrap: wrap; font-size: 11px; color: var(--muted); padding-top: 8px; border-top: 1px solid var(--border-muted); }
+.tn-key i.kb { width: 12px; height: 8px; background: var(--chart); border-radius: 0 3px 3px 0; } .tn-key i.kt { width: 2px; height: 12px; background: var(--fg); opacity: .6; }
+.tn-key i.ka { height: 12px; border-left: 1px dashed var(--attention); } .tn-key i.kd { height: 12px; border-left: 1px dashed var(--danger); }
+.tscroll { overflow-x: auto; } .ztab td:nth-child(2) { overflow-wrap: anywhere; min-width: 180px; }
+.rmore { display: block; width: 100%; padding: 10px 16px; font: inherit; font-size: 13px; color: var(--accent); background: none; border: 0; border-top: 1px solid var(--border-muted); cursor: pointer; text-align: left; }
+.ftable .fr:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+@media (max-width: 600px) { .ztab th:nth-child(5), .ztab td:nth-child(5) { display: none; } .owin .okey { margin-left: 0; } .st-v { font-size: 22px; } .orow-h { font-size: 15px; } .obs-ctl input { width: 100%; } .look .acts { margin-left: 0; } }
 </style>
 </head>
 <body>
@@ -481,15 +538,21 @@ code.sample, code.cp, pre.notes { border-radius: 2px; }
   <div id="obs">
     <div id="obsHead"></div>
     <div id="obsBody"></div>
-    <section class="Box obs-sec" id="obsFeatBox">
-      <div class="Box-header obs-ctl"><b>APIs and desktop actions</b><span class="muted" id="obsFeatNote"></span><span class="sp"></span>
-        <span class="ctl-l">Show</span><span class="tabsel" id="obsFilt"><button data-f="failing">Failing</button><button data-f="changed">Changed</button><button data-f="all">All</button></span>
-        <span class="ctl-l">Chart</span><span class="tabsel" id="obsMetric"><button data-m="failed">Failures</button><button data-m="p90">Latency</button><button data-m="n">Volume</button></span>
-        <input id="obsQ" type="search" placeholder="Find an API or action"></div>
-      <div id="obsFeat"></div>
-    </section>
-    <section class="Box obs-sec" id="obsRunBox"><div class="Box-header"><b>Cloud test-run failures, by error</b><span class="muted" id="obsRunNote"></span></div><div id="obsRuns"></div></section>
-    <section class="Box obs-sec" id="obsPodBox"><div class="Box-header"><b>Pods</b><span class="muted">namespace lcnc, all four prod clusters (Bifrost)</span></div><div id="obsPods"></div></section>
+    <div id="obsRows" class="orows" hidden>
+      <section class="orow" id="row-alerts"><button class="orow-h" id="orh-alerts" aria-expanded="true"></button><div class="orow-b" id="orb-alerts"><div id="obsAlerts"></div></div></section>
+      <section class="orow" id="row-runs"><button class="orow-h" id="orh-runs" aria-expanded="true"></button><div class="orow-b" id="orb-runs"><div class="pgrid" id="obsRunPanels"></div>
+        <section class="Box obs-sec" id="obsRunBox"><div class="Box-header"><b>Cloud test-run failures, by error</b><span class="muted" id="obsRunNote"></span></div><div id="obsRuns"></div></section></div></section>
+      <section class="orow" id="row-apis"><button class="orow-h" id="orh-apis" aria-expanded="true"></button><div class="orow-b" id="orb-apis"><div class="pgrid" id="obsApiPanels"></div>
+        <section class="Box obs-sec" id="obsFeatBox">
+          <div class="Box-header obs-ctl"><b>Every API and desktop action</b><span class="muted" id="obsFeatNote"></span><span class="sp"></span>
+            <span class="ctl-l">Show</span><span class="tabsel" id="obsFilt"><button data-f="failing">Failing</button><button data-f="changed">Changed</button><button data-f="all">All</button></span>
+            <span class="ctl-l">Chart</span><span class="tabsel" id="obsMetric"><button data-m="failed">Failures</button><button data-m="p90">Latency</button><button data-m="n">Volume</button></span>
+            <input id="obsQ" type="search" placeholder="Find an API or action" aria-label="Find an API or action"></div>
+          <div id="obsFeat"></div>
+        </section></div></section>
+      <section class="orow" id="row-pods"><button class="orow-h" id="orh-pods" aria-expanded="true"></button><div class="orow-b" id="orb-pods">
+        <section class="Box obs-sec" id="obsPodBox"><div class="Box-header"><b>Pods</b><span class="muted">namespace lcnc, all four prod clusters (Bifrost)</span></div><div id="obsPods"></div></section></div></section>
+    </div>
     <div class="muted obs-src" id="obsSrc"></div>
   </div>
   </div>
@@ -1165,11 +1228,14 @@ const linkify = (t) => esc(t).replace(/&lt;[@!](?:subteam\^)?[A-Z0-9]+\|?([^&]*?
   .replace(/&lt;(https?:\/\/[^|&]+?)(?:\|([^&]*?))?&gt;|(https?:\/\/[^\s<>&]+)/g, (m, u1, lb, u2) => { const u = u1 || u2;
     return `<a href="${u}" target="_blank" rel="noopener">${lb || u.replace(/^https:\/\/github\.com\/browserstack\//, "").replace("/pull/", "#")}</a>`; });
 const ago = (iso) => { if (!iso) return ""; const m = Math.round((Date.now() - new Date(iso)) / 60000); return m < 60 ? m + "m" : Math.floor(m / 60) + "h " + (m % 60) + "m"; };
-// ---- Observability (#/obs): is the release hurting anyone? The hour after the backend deploy vs the hour before.
-let obsTab = store.get("lrd.obstile", ""), obsSig = "", obsFilt = store.get("lrd.obsf", "failing"), obsMetric = store.get("lrd.trend", "failed"), obsQ = "", obsOpen = new Set();
+// ---- Observability (#/obs): is the release hurting anyone? Laid out like a Grafana board: the verdict, what needs a look,
+// a row of stats, then collapsible rows of panels (alerts, cloud test runs, APIs and desktop actions, pods) on one shared time axis.
+let obsSig = "", obsFilt = store.get("lrd.obsf", "failing"), obsMetric = store.get("lrd.trend", "failed"), obsQ = "", obsOpen = new Set(), obsData = new Set();
+let obsShut = new Set(store.get("lrd.obsrows", "alerts,runs,apis,pods").split(",").filter(Boolean));  // collapsed rows: all of them until you open one (click a tile or a row header)
 const LV = { red: ["Bad", "x", "fg-danger", "bad"], yellow: ["Check", "slash", "fg-attention", "warn"], green: ["OK", "check", "fg-success", "ok"] };
 const chip = (lv) => `<span class="lchip ${LV[lv][3]}">${ic(LV[lv][1], 12)}${LV[lv][0]}</span>`;
 const n0 = (x) => (x || 0).toLocaleString(), sec = (ms) => ms ? (ms / 1000).toFixed(2) + " s" : "—", pc = (a, n) => n ? (100 * a / n).toFixed(a && a / n < 0.001 ? 2 : 1) + "%" : "—";
+const CODE_ERR = /Cannot read propert|is not a function|is not defined|TypeError|ReferenceError/i;
 // One plain line on what a failure most likely is, from its status codes or error text
 function apiHint(x) {
   const c = (x.codes || "").split(", ").filter(Boolean);
@@ -1181,51 +1247,132 @@ function apiHint(x) {
   return "";
 }
 function runHint(t) {
-  if (/Cannot read propert|is not a function|is not defined|TypeError|ReferenceError/i.test(t)) return "Looks like a code bug: check this release's PRs that touch this step.";
+  if (CODE_ERR.test(t)) return "Looks like a code bug: check this release's PRs that touch this step.";
   if (/no progress|inactivity cap/i.test(t)) return "The worker gave up on a stuck run: usually the browser or the customer's site; open the build.";
   if (/isBrowserOnline|Session not started|invalid session|NoSuchSession|Unable to communicate to node/i.test(t)) return "The browser session was lost: usually Automate or infra, not the release.";
   return "";
 }
-// Charts: today's series (gold) and the same time yesterday (muted, dashed), deploys marked. Kept in CH so one hover handler serves them all.
-const TM = { failed: ["Failures", (p) => p[2], "bar"], p90: ["p90 latency", (p) => p[3] == null ? null : p[3] / 1000, "line"], n: ["Volume", (p) => p[1], "line"] };
-const CH = new Map(); let chN = 0;
+// What a panel can plot from a trend point [minute from window start, n, failed, p90_ms]. sum: counts (a quiet bucket is 0, totals add up).
+const cpt = (v) => v >= 1000 ? +(v / 1000).toFixed(v >= 10000 ? 0 : 1) + "K" : String(+v.toFixed(2));
+const TM = {
+  failed: { t: "Failures", v: (p) => p[2], sum: 1, bar: 1, fmt: (v) => n0(Math.round(v)), ax: cpt },
+  p90: { t: "Latency p90", v: (p) => p[3] == null ? null : p[3] / 1000, min: 0.5, fmt: (v) => v.toFixed(v < 10 ? 2 : 1) + " s", ax: (v) => +v.toFixed(2) + " s" },
+  n: { t: "Volume", v: (p) => p[1], sum: 1, fmt: (v) => n0(Math.round(v)), ax: cpt },
+  pass: { t: "Pass rate", v: (p) => p[1] ? 100 * (1 - p[2] / p[1]) : null, fmt: (v) => (v === 100 ? "100" : v.toFixed(2)) + "%", ax: (v) => +v.toFixed(2) + "%" },
+};
+const MARK = { fe_go: "deploy" };  // deploy markers: backend stage ids read as words
+const labelsOf = (R) => Object.assign({ after: "now", before: "yesterday" }, R.labels || {});
+const isoAt = (t) => new Date(t).toISOString();
+// The time axis every panel of a report shares: the window in buckets, so crosshairs line up across panels.
+const XD = new WeakMap();
+function xdom(R) {
+  if (XD.has(R)) return XD.get(R);
+  const bk = R.bucket || 5, T0 = new Date(R.from).getTime(), span = R.to ? (new Date(R.to).getTime() - T0) / 60000 : bk;
+  let hi = Math.max(0, Math.ceil(span / bk) * bk - bk);
+  for (const f of R.trends || []) for (const p of f.pts.concat(f.base || [])) if (p[0] > hi) hi = p[0];
+  const d = { bk, T0, hi, n: Math.floor(hi / bk) + 1 };
+  XD.set(R, d); return d;
+}
+const grid = (R, pts, v, gap) => { const { bk, n } = xdom(R), at = new Map((pts || []).map((p) => [p[0], p])), out = [];
+  for (let k = 0; k < n; k++) { const p = at.get(k * bk); out.push(p ? v(p) : gap); } return out; };
+// Several features summed per bucket; p90 becomes a call-weighted mean of their p90s (an approximation, and labelled so).
+function sumOf(fs, name, unit) {
+  const m = (key) => { const at = new Map(); fs.forEach((f) => (f[key] || []).forEach(([b, n, bad, p]) => { const x = at.get(b) || [b, 0, 0, 0, 0]; x[1] += n; x[2] += bad; if (p != null) { x[3] += p * n; x[4] += n; } at.set(b, x); }));
+    return [...at.values()].sort((a, b) => a[0] - b[0]).map((x) => [x[0], x[1], x[2], x[4] ? Math.round(x[3] / x[4]) : null]); };
+  return { kind: "sum", unit, name, pts: m("pts"), base: m("base"), total: fs.reduce((t, f) => t + f.total, 0) };
+}
+const nice = (x) => { const e = Math.pow(10, Math.floor(Math.log10(x))), f = x / e; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * e; };
+// x-axis labels on round clock times, at most ~5
+function xticks(D, xm, y, right) {
+  const span = D.n * D.bk, step = [5, 10, 15, 30, 60, 120, 180, 240, 360, 720].find((s) => span / s <= 5) || 1440, d = new Date(D.T0);
+  const m0 = d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60; let out = "";
+  for (let m = Math.ceil(m0 / step) * step - m0; m <= span; m += step) { const x = xm(m); if (x > right - 14) break; out += `<text x="${x.toFixed(1)}" y="${y}" text-anchor="middle">${fmtT(isoAt(D.T0 + m * 60000))}</text>`; }
+  return out;
+}
+// Deploy annotations (Grafana-style): a hairline and a small flag with its label on big panels.
+const deployMarks = (R, D, xm, y1, y2, big) => (R.marks || []).map(([lab, at]) => [MARK[lab] || lab, (new Date(at) - D.T0) / 60000]).filter(([, m]) => m >= 0 && m <= D.n * D.bk)
+  .map(([lab, m]) => { const x = xm(m).toFixed(1); return `<line class="tdep" x1="${x}" x2="${x}" y1="${y1}" y2="${y2}"/>${big ? `<path class="tdepm" d="M${x - 4},${y1 - 6}h8l-4,6z"/><text class="tdl" x="${+x + 7}" y="${y1}">${esc(lab)}</text>` : ""}`; }).join("");
+// Charts keep their geometry and a tooltip builder in CH, so one pointer handler serves them all.
+const CH = new Map(); let chN = 0, chLit = [];
 const LEGEND = (L) => `<span class="lgd"><i class="lt"></i>${esc(L.after)}<i class="ly"></i>${esc(L.before)}</span>`;
-function chart(f, metric, R, big) {
+// One time series against the same time yesterday. o: { thr: [[value, "danger"|"attention", label, always]], band: [[from, to, cls]], legend }
+function chart(f, metric, R, big, o = {}) {
   if (!f || !R.from) return "";
-  const bk = R.bucket || 5, T0 = new Date(R.from).getTime(), [, val, kind] = TM[metric];
-  const hi = Math.max(bk, ...f.pts.map((p) => p[0]), ...(f.base || []).map((p) => p[0]));
-  const ser = (pts) => { const at = new Map(pts.map((p) => [p[0], p])), out = []; for (let b = 0; b <= hi; b += bk) { const p = at.get(b); out.push([b, p ? val(p) : metric === "p90" ? null : 0, p]); } return out; };
-  const sr = ser(f.pts), sb = ser(f.base || []);
-  const W = big ? 560 : 150, H = big ? 130 : 30, L = big ? 40 : 2, Rt = 4, Tp = big ? 18 : 3, B = big ? 18 : 3, n = sr.length;
-  const xs = (b) => L + b / (hi + bk) * (W - L - Rt), bw = Math.max(1.5, (W - L - Rt) / n - (big ? 2 : 1));
-  const mx = Math.max(metric === "p90" ? 0.5 : 1, ...sr.map((x) => x[1] || 0), ...sb.map((x) => x[1] || 0)), ys = (v) => Tp + (1 - v / mx) * (H - Tp - B);
-  const fmt = (v) => v == null ? "—" : metric === "p90" ? v.toFixed(2) + " s" : Math.round(v).toLocaleString();
-  const path = (s2) => s2.map((x, k) => x[1] == null ? "" : `${k && s2[k - 1][1] != null ? "L" : "M"}${xs(x[0]) + bw / 2},${ys(x[1])}`).join("");
-  const today = kind === "bar" ? sr.filter((x) => x[1]).map((x) => `<rect x="${xs(x[0]) + 0.5}" y="${ys(x[1])}" width="${bw}" height="${Math.max(1, ys(0) - ys(x[1]))}" rx="1" class="tm"/>`).join("")
-    : `<path class="tl" d="${path(sr)}"/>` + sr.filter((x, k) => x[1] != null && (sr[k - 1] || [])[1] == null && (sr[k + 1] || [])[1] == null).map((x) => `<circle class="tdot" cx="${xs(x[0]) + bw / 2}" cy="${ys(x[1])}" r="${big ? 2.5 : 1.5}"/>`).join("");
-  const base = (f.base || []).length ? `<path class="tyd" d="${path(sb)}"/>` : "";
-  const marks = (R.marks || []).map(([lab, at]) => [lab, (new Date(at) - T0) / 60000]).filter(([, m]) => m >= 0 && m <= hi + bk)
-    .map(([lab, m]) => `<line class="tdep" x1="${xs(m)}" x2="${xs(m)}" y1="${big ? Tp - 8 : 0}" y2="${H - B}"/>${big ? `<text class="tdl" x="${xs(m) + 3}" y="${Tp - 9}">${esc(lab)}</text>` : ""}`).join("");
-  const id = "c" + ++chN; CH.set(id, { f, sr, sb, xs, bw, W, L, Rt, T0, bk });
-  const tAt = (b) => fmtT(new Date(T0 + b * 60000).toISOString());
-  const axes = big ? `<line class="tg" x1="${L}" x2="${W - Rt}" y1="${ys(0)}" y2="${ys(0)}"/><line class="tg" x1="${L}" x2="${W - Rt}" y1="${ys(mx)}" y2="${ys(mx)}"/>
-      <text x="${L - 4}" y="${ys(mx) + 3}" text-anchor="end">${fmt(mx)}</text><text x="${L - 4}" y="${ys(0) + 3}" text-anchor="end">0</text>
-      <text x="${xs(0)}" y="${H - 3}">${tAt(0)}</text><text x="${xs(hi) + bw}" y="${H - 3}" text-anchor="end">${tAt(hi + bk)}</text>` : `<line class="tg" x1="${L}" x2="${W - Rt}" y1="${ys(0)}" y2="${ys(0)}"/>`;
-  return `<svg class="chart${big ? " big" : ""}" data-c="${id}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(f.name)}: ${TM[metric][0]}, against the same time yesterday">${axes}${base}${today}${marks}
-    <line class="tx" x1="0" x2="0" y1="${Tp}" y2="${H - B}" visibility="hidden"/><rect class="thit" x="0" y="0" width="${W}" height="${H}"/></svg>`;
+  const M = TM[metric], D = xdom(R), { bk, T0, n } = D, gap = M.sum ? 0 : null, L = labelsOf(R);
+  const sr = grid(R, f.pts, M.v, gap), hasB = (f.base || []).length > 0, sb = hasB ? grid(R, f.base, M.v, gap) : [];
+  const W = big ? 400 : 150, Ht = big ? 140 : 30, X0 = big ? 42 : 1, Rt = big ? 10 : 1, Tp = big ? 18 : 3, B = big ? 20 : 2, pw = W - X0 - Rt, ph = Ht - Tp - B;
+  const bw = pw / n, xc = (k) => X0 + (k + 0.5) * bw, xm = (m) => X0 + m / bk * bw;
+  const vals = sr.concat(sb).filter((x) => x != null), dmax = Math.max(0, ...vals);
+  const thr = (o.thr || []).filter((t) => t[3] || t[0] <= Math.max(dmax, M.min || 0) * 1.5), off = (o.thr || []).filter((t) => !thr.includes(t));
+  let lo = 0, top = Math.max(M.min || 1, dmax, ...thr.map((t) => t[0] * 1.08)), step;
+  if (metric === "pass") { top = 100; lo = Math.min(100, ...vals, ...thr.map((t) => t[0])); step = nice(Math.max(top - lo, 0.3) / 3); lo = Math.max(0, Math.min(Math.floor(lo / step) * step, top - step)); }
+  else { step = nice(top / 3); if (M.sum) step = Math.max(1, step); top = Math.ceil(top / step - 1e-9) * step; }
+  const ys = (v) => Tp + (1 - (v - lo) / (top - lo)) * ph, y0 = ys(lo), fx = (v) => v.toFixed(1);
+  const path = (s) => s.map((v, k) => v == null ? "" : `${k && s[k - 1] != null ? "L" : "M"}${fx(xc(k))},${fx(ys(v))}`).join("");
+  const area = (s) => { let d = "", seg = []; const flush = () => { if (seg.length > 1) d += `M${fx(xc(seg[0]))},${fx(y0)}` + seg.map((k) => `L${fx(xc(k))},${fx(ys(s[k]))}`).join("") + `L${fx(xc(seg[seg.length - 1]))},${fx(y0)}Z`; seg = []; };
+    s.forEach((v, k) => v == null ? flush() : seg.push(k)); flush(); return d; };
+  let svg = "";
+  if (big) {
+    for (let i = 0; lo + i * step <= top + 1e-9; i++) { const v = lo + i * step, y = fx(ys(v)); svg += `<line class="${i ? "tg" : "tb"}" x1="${X0}" x2="${X0 + pw}" y1="${y}" y2="${y}"/><text x="${X0 - 6}" y="${+y + 3}" text-anchor="end">${M.ax(v)}</text>`; }
+    svg += xticks(D, xm, Ht - 5, X0 + pw);
+  } else svg += `<line class="tb" x1="${X0}" x2="${X0 + pw}" y1="${fx(y0)}" y2="${fx(y0)}"/>`;
+  for (const [a, b, cls] of o.band || []) { const ya = ys(Math.max(lo, Math.min(top, a))), yb = ys(Math.max(lo, Math.min(top, b))); if (Math.abs(ya - yb) > 0.5) svg += `<rect class="tband ${cls}" x="${X0}" width="${pw}" y="${fx(Math.min(ya, yb))}" height="${fx(Math.abs(ya - yb))}"/>`; }
+  for (const [v, cls, lab] of thr) { const y = fx(ys(v)); svg += `<line class="thr ${cls}" x1="${X0}" x2="${X0 + pw}" y1="${y}" y2="${y}"/>${big && lab ? `<text class="thl" x="${X0 + pw - 3}" y="${+y + 11}" text-anchor="end">${esc(lab)}</text>` : ""}`; }
+  if (hasB) svg += `<path class="tyd" d="${path(sb)}"/>`;
+  if (M.bar) { const g = bw > 6 ? 2 : bw > 3 ? 1 : 0.5, w = Math.min(24, bw - g), r = big ? 2 : 1;
+    svg += sr.map((v, k) => { if (!v) return ""; const h = Math.max(1, y0 - ys(v)), x = xc(k) - w / 2, y = y0 - h, rr = Math.min(r, w / 2, h);
+      return `<path class="tm" d="M${fx(x)},${fx(y0)}V${fx(y + rr)}Q${fx(x)},${fx(y)} ${fx(x + rr)},${fx(y)}H${fx(x + w - rr)}Q${fx(x + w)},${fx(y)} ${fx(x + w)},${fx(y + rr)}V${fx(y0)}Z"/>`; }).join(""); }
+  else svg += (big ? `<path class="tarea" d="${area(sr)}"/>` : "") + `<path class="tl" d="${path(sr)}"/>`
+    + sr.map((v, k) => v != null && sr[k - 1] == null && sr[k + 1] == null ? `<circle class="tdot" cx="${fx(xc(k))}" cy="${fx(ys(v))}" r="${big ? 4 : 2}"/>` : "").join("");
+  svg += deployMarks(R, D, xm, Tp - 4, Tp + ph, big);
+  const id = "c" + ++chN, raw = (pts) => { const at = new Map((pts || []).map((p) => [p[0], p])); return (k) => at.get(k * bk); }, rN = raw(f.pts), rB = raw(f.base);
+  const unit = f.unit || (f.kind === "run" ? "runs" : f.kind === "core" ? "actions" : "calls");
+  const det = (p) => p ? `${n0(p[1])} ${unit}${p[2] ? ` · ${n0(p[2])} failed` : ""}${p[3] != null && metric !== "p90" ? ` · p90 ${(p[3] / 1000).toFixed(2)} s` : ""}` : "nothing";
+  CH.set(id, { W, X0, pw, n, bk, T0, big, xc, tip: (k) => `<b>${esc(f.name)}</b> <span class="tt">${M.t}</span><div class="tt">${fmtT(isoAt(T0 + k * bk * 60000))}–${fmtT(isoAt(T0 + (k + 1) * bk * 60000))}</div>
+      <div><i class="lt"></i><b>${sr[k] == null ? "—" : M.fmt(sr[k])}</b> ${esc(L.after)}<div class="tt">${det(rN(k))}</div></div>
+      ${hasB ? `<div><i class="ly"></i><b>${sb[k] == null ? "—" : M.fmt(sb[k])}</b> ${esc(L.before)}<div class="tt">${det(rB(k))}</div></div>` : ""}` });
+  const out = `<svg class="chart${big ? " big" : ""}" data-c="${id}" viewBox="0 0 ${W} ${Ht}"${big ? "" : ' preserveAspectRatio="none"'} role="img" aria-label="${esc(f.name)}: ${M.t}, ${esc(L.after)} against ${esc(L.before)}">${svg}
+    <line class="tx" x1="0" x2="0" y1="${Tp}" y2="${Tp + ph}" visibility="hidden"/><rect class="thit" x="0" y="0" width="${W}" height="${Ht}"/></svg>`;
+  if (!big || !o.legend) return out;
+  // Legend as a small table, like Grafana's: total (or min) · max · last for each window
+  const stat = (s) => { const v = s.filter((x) => x != null); if (!v.length) return '<span>no data</span>';
+    const last = v[v.length - 1], lead = M.sum ? `total <b>${M.fmt(v.reduce((a, b) => a + b, 0))}</b>` : `min <b>${M.fmt(Math.min(...v))}</b>`;
+    return `<span>${lead} · max <b>${M.fmt(Math.max(...v))}</b> · last <b>${M.fmt(last)}</b></span>`; };
+  return out + `<div class="plg"><span><i class="lt"></i>${esc(L.after)}</span>${stat(sr)}${hasB ? `<span><i class="ly"></i>${esc(L.before)}</span>${stat(sb)}` : ""}
+    ${off.length ? `<span></span><span>Thresholds ${off.map((t) => esc(t[2] || M.fmt(t[0]))).join(" / ")} are above this scale</span>` : ""}</div>`;
+}
+// Alerts on the same time axis: P1 a circle, P2 a diamond (shape and colour), deploys marked.
+function alertStrip(R, al, big) {
+  if (!R.from) return "";
+  const D = xdom(R), { bk, T0, n } = D, W = big ? 400 : 150, Ht = big ? 48 : 30, X0 = big ? 42 : 1, Rt = big ? 10 : 1, pw = W - X0 - Rt, bw = pw / n, y = big ? 18 : 15;
+  const xm = (m) => X0 + m / bk * bw, xc = (k) => X0 + (k + 0.5) * bw;
+  const at = (al || []).map((a) => [a, (new Date(a.created) - T0) / 60000]).filter(([, m]) => m >= 0 && m <= n * bk);
+  const dot = ([a, m]) => { const x = xm(m).toFixed(1), s = big ? 5 : 4; return a.priority === "P1" ? `<circle class="adot p1" cx="${x}" cy="${y}" r="${s}"/>` : `<path class="adot p2" d="M${x},${y - s - 1}l${s + 1},${s + 1}l-${s + 1},${s + 1}l-${s + 1},-${s + 1}z"/>`; };
+  const id = "c" + ++chN, L = labelsOf(R);
+  CH.set(id, { W, X0, pw, n, bk, T0, big, xc, tip: (k) => { const here = at.filter(([, m]) => Math.floor(m / bk) === k);
+    return `<b>Alerts opened</b><div class="tt">${fmtT(isoAt(T0 + k * bk * 60000))}–${fmtT(isoAt(T0 + (k + 1) * bk * 60000))}</div>`
+      + (here.length ? here.map(([a]) => `<div><b>${esc(a.priority)}</b> #${esc(a.number)} ${esc(a.title)}</div>`).join("") : `<div class="tt">None ${esc(L.after)}</div>`); } });
+  return `<svg class="chart${big ? " big" : ""} astrip" data-c="${id}" viewBox="0 0 ${W} ${Ht}" role="img" aria-label="${at.length} P1/P2 alerts opened ${esc(L.after)}, on the time axis">
+    <line class="tb" x1="${X0}" x2="${X0 + pw}" y1="${y}" y2="${y}"/>${big ? xticks(D, xm, Ht - 4, X0 + pw) : ""}${deployMarks(R, D, xm, big ? 6 : 2, y + 6, false)}${at.map(dot).join("")}
+    <line class="tx" x1="0" x2="0" y1="2" y2="${y + 8}" visibility="hidden"/><rect class="thit" x="0" y="0" width="${W}" height="${Ht}"/></svg>`;
 }
 document.addEventListener("mousemove", (e) => {
   const svg = e.target.closest && e.target.closest("svg.chart"), c = svg && CH.get(svg.dataset.c);
-  document.querySelectorAll("svg.chart .tx[visibility=visible]").forEach((x) => { if (!svg || !svg.contains(x)) x.setAttribute("visibility", "hidden"); });
-  if (!c) { $("tip").hidden = true; return; }
-  const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * c.W;
-  const k = Math.max(0, Math.min(c.sr.length - 1, Math.floor((x - c.L) / ((c.W - c.L - c.Rt) / c.sr.length))));
-  const [b, , p] = c.sr[k], [, , q] = c.sb[k] || [], cx = c.xs(b) + c.bw / 2, cross = svg.querySelector(".tx");
-  cross.setAttribute("x1", cx); cross.setAttribute("x2", cx); cross.setAttribute("visibility", "visible");
-  const line = (who, p2) => `${who}: ` + (p2 ? `${n0(p2[1])} ${c.f.kind === "run" ? "runs" : "calls"} · <b>${p2[2]} failed</b>${p2[3] != null ? ` · p90 ${(p2[3] / 1000).toFixed(2)} s` : ""}` : "no events");
-  $("tip").innerHTML = `<b>${esc(c.f.name)}</b><br>${fmtT(new Date(c.T0 + b * 60000).toISOString())}–${fmtT(new Date(c.T0 + (b + c.bk) * 60000).toISOString())}<br>${line("Now", p)}<br><span style="opacity:.75">${line("Yesterday", q)}</span>`;
-  $("tip").hidden = false; $("tip").style.left = Math.min(innerWidth - 240, e.clientX + 12) + "px"; $("tip").style.top = e.clientY + 14 + "px";
+  if (!c) { if (chLit.length) { chLit.forEach((s) => { const x = s.querySelector(".tx"); if (x) x.setAttribute("visibility", "hidden"); }); chLit = []; } $("tip").hidden = true; return; }
+  const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * c.W, k = Math.max(0, Math.min(c.n - 1, Math.floor((x - c.X0) / c.pw * c.n)));
+  // Shared crosshair: every big panel on the same time axis follows the pointer, as in Grafana
+  const lit = c.big ? [...document.querySelectorAll("svg.chart.big")].filter((s) => { const d = CH.get(s.dataset.c); return d && d.T0 === c.T0 && d.n === c.n && d.bk === c.bk; }) : [svg];
+  chLit.forEach((s) => { if (!lit.includes(s)) { const x2 = s.querySelector(".tx"); if (x2) x2.setAttribute("visibility", "hidden"); } });
+  lit.forEach((s) => { const d = CH.get(s.dataset.c), cross = s.querySelector(".tx"); if (!d || !cross) return; const cx = d.xc(k); cross.setAttribute("x1", cx); cross.setAttribute("x2", cx); cross.setAttribute("visibility", "visible"); });
+  chLit = lit;
+  $("tip").innerHTML = c.tip(k); $("tip").hidden = false; $("tip").style.left = Math.min(innerWidth - 250, e.clientX + 14) + "px"; $("tip").style.top = e.clientY + 16 + "px";
 });
+// A panel: title, one line on what it shows, the chart, and a Data toggle for the numbers behind it (the table view).
+const panel = (id, title, info, body, data) => `<figure class="pnl"><figcaption><b>${title}</b>${data ? `<button class="pdata${obsData.has(id) ? " on" : ""}" data-pdata="${id}" aria-pressed="${obsData.has(id)}">Data</button>` : ""}<span class="pinfo">${info}</span></figcaption>${body}${data && obsData.has(id) ? data() : ""}</figure>`;
+const dataTab = (f, metric, R) => () => { const M = TM[metric], { bk, T0 } = xdom(R), gap = M.sum ? 0 : null, a = grid(R, f.pts, M.v, gap), hasB = (f.base || []).length > 0, b = grid(R, f.base, M.v, gap), L = labelsOf(R);
+  return `<div class="pdt"><table class="rtab"><thead><tr><th>From</th><th class="num">${esc(L.after)}</th><th class="num">${esc(L.before)}</th></tr></thead><tbody>${a.map((v, k) =>
+    `<tr><td class="mono">${fmtT(isoAt(T0 + k * bk * 60000))}</td><td class="num">${v == null ? "—" : M.fmt(v)}</td><td class="num">${hasB && b[k] != null ? M.fmt(b[k]) : "—"}</td></tr>`).join("")}</tbody></table></div>`; };
+const tsPanel = (id, title, info, f, metric, R, o = {}) => panel(id, title, info, f ? chart(f, metric, R, true, Object.assign({ legend: true }, o)) : '<div class="pempty muted">Too few events to chart.</div>', f && dataTab(f, metric, R));
 let obsH = null, obsCtx = {};
 function renderDay() {  // #/obs: the whole day so far, live
   if ($("obs").parentNode !== $("obsPage")) { $("obsPage").appendChild($("obs")); obsSig = ""; }
@@ -1234,132 +1381,186 @@ function renderDay() {  // #/obs: the whole day so far, live
     sub: "Everything LCNC users hit today, so far, against the same time yesterday. Refreshes every 10 minutes.",
     empty: "Building today's scan: Zenduty, BigQuery and Grafana, about a minute." });
 }
+const OROWS = ["alerts", "runs", "apis", "pods"];
+function obsGoto(row) {  // open a row and bring it into view
+  if (obsShut.delete(row)) { store.set("lrd.obsrows", [...obsShut].join(",")); renderObs(true); }
+  const el = $("row-" + row); if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "start" });
+}
 function renderObs(force, H, ctx) {
   if (H !== undefined) { obsH = H; obsCtx = ctx || {}; }
   H = obsH || {}; ctx = obsCtx;
-  const v = H.verdict, L = Object.assign({ after: "now", before: "yesterday" }, H.labels || {});
+  const v = H.verdict, L = labelsOf(H);
   $("obsFilt").querySelectorAll("button").forEach((b) => b.className = b.dataset.f === obsFilt ? "on" : "");
   $("obsMetric").querySelectorAll("button").forEach((b) => b.className = b.dataset.m === obsMetric ? "on" : "");
-  const sig = [ctx.key, obsTab, H.checked_at, H.final, v ? v.items.map((i) => i.level).join() : "", obsFilt, obsMetric, obsQ, [...obsOpen].join("|")].join("~");
+  const sig = [ctx.key, H.checked_at, H.final, v ? v.items.map((i) => i.level).join() : "", obsFilt, obsMetric, obsQ, [...obsOpen].join("|"), [...obsShut].join(), [...obsData].join(), S.readonly].join("~");
   if (sig === obsSig && !force) return;
-  obsSig = sig; CH.clear();
+  obsSig = sig; CH.clear(); chLit = [];
   $("obsHead").innerHTML = `<div class="obs-title"><div><div class="eyebrow">${esc(ctx.eyebrow || "Observability")}</div><h1>${esc(ctx.title || "")}</h1>
       <div class="muted">${ctx.sub || ""}${H.checked_at ? ` ${H.final ? "Final." : ""} Checked ${fmtT(H.checked_at)}.` : ""}</div></div></div>`;
-  const show = (on) => { $("obsFeatBox").hidden = !(on && ["api", "latency"].includes(obsTab)); $("obsPodBox").hidden = !(on && obsTab === "pods"); $("obsRunBox").hidden = !(on && obsTab === "stability"); };
   if (!v) {
     $("obsBody").innerHTML = `<div class="Box blank obs-empty">${H.error ? `<b>Couldn't build the report</b><span class="mono">${esc(H.error)}</span>`
       : ctx.waiting ? `${ic("clock", 24, "muted")}<b>Nothing to judge yet.</b><span>${esc(ctx.waiting)}</span>` : `<span class="spin"></span><b>Building the report…</b><span>${esc(ctx.empty || "")}</span>`}</div>`;
-    show(false); $("obsSrc").textContent = ""; return;
+    $("obsRows").hidden = true; $("obsSrc").textContent = ""; return;
   }
-  show(true);
+  $("obsRows").hidden = false;
   const U = H.usage || { before: {}, after: {} }, P = H.pods || {}, apis = H.apis || [], core = H.core || [], runs = H.run_errors || [], trends = H.trends || [];
   const trendOf = (kind, name) => trends.find((f) => f.kind === kind && f.name === name);
   const all = v.items || v.why.map((w) => ({ level: v.level, what: w, detail: "" })), items = all.filter((i) => i.level !== "unrelated");
   const canMark = String(ctx.key || "").startsWith("rel:") && !S.readonly;  // this release's report only, and not a past one
   const mark = (i) => canMark ? `<button class="btn btn-sm unrel" data-unrel="${esc(i.what)}" data-on="${i.level === "unrelated" ? "0" : "1"}"
       title="${i.level === "unrelated" ? "Count it against this release again" : "Not this release's doing (an infra alert, a customer, another deploy): leave it out of the verdict"}">${i.level === "unrelated" ? "Undo" : "Unrelated"}</button>` : "";
-  const tileLv = (t) => items.some((i) => i.tile === t && i.level === "red") ? "red" : items.some((i) => i.tile === t) ? "yellow" : "green";
+  // Which row a finding belongs to, and each row's worst level
+  const rowOf = (i) => { const r = i.ref || {}, t = i.tile || (r.alert ? "alerts" : "api"); return t === "stability" ? "runs" : t === "api" || t === "latency" ? "apis" : t; };
+  const lvOf = (pred) => items.some((i) => pred(i) && i.level === "red") ? "red" : items.some(pred) ? "yellow" : "green";
+  const rowLv = (row) => lvOf((i) => rowOf(i) === row);
   const head = { green: ["Healthy", `Nothing got worse ${L.after}, compared with ${L.before}.`], yellow: ["Needs a look", `${items.length} thing${items.length === 1 ? "" : "s"} changed ${L.after}. Most are worth a minute, not a rollback.`],
     red: ["Unhealthy", `${items.filter((i) => i.level === "red").length} serious, ${items.filter((i) => i.level !== "red").length} to check.`] }[v.level];
   const ids = (s2) => s2 ? s2.split(" ").map((b) => `<code class="cp" title="Copy">${esc(b)}</code>`).join(" ") : "";
+  const passT = trendOf("run", "Cloud test runs"), PASS = { thr: [[99.6, "danger", "99.6% healthy", 1]], band: [[0, 99.6, "danger"]] }, SLOW = { thr: [[5, "attention", "5 s"], [10, "danger", "10 s"]], band: [[5, 10, "attention"], [10, 1e9, "danger"]] };
   const evidence = (i) => {
     const r = i.ref || {};
     if (r.alert) return r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">Open #${esc(r.alert)} in Zenduty →</a>` : "";
     if (r.run_error) { const e = runs.find((x) => x.name === r.run_error); if (!e) return "";
-      return `${runHint(e.name) ? `<div class="likely">${esc(runHint(e.name))}</div>` : ""}${e.after.ids ? `<div>Builds: ${ids(e.after.ids)}</div>` : ""}`; }
+      return `${e.after.groups ? `<div>${e.after.groups} group${e.after.groups === 1 ? "" : "s"} hit</div>` : ""}${e.after.ids ? `<div>Builds: ${ids(e.after.ids)}</div>` : ""}`; }
     if (r.kind === "api" || r.kind === "core") { const a = (r.kind === "api" ? apis : core).find((x) => x.name === r.name); if (!a) return "";
-      return `${apiHint(a.after) ? `<div class="likely">${esc(apiHint(a.after))}</div>` : ""}<div>${a.after.codes ? `Status <b>${esc(a.after.codes)}</b> · ` : ""}${a.after.groups} group${a.after.groups === 1 ? "" : "s"} hit</div>
-        ${a.after.sample ? `<code class="sample">${esc(a.after.sample)}</code>` : ""}<div class="ev-chart">${LEGEND(L)}${chart(trendOf(r.kind, r.name), "failed", H, true)}</div>`; }
-    if (r.kind === "run") return `<div class="ev-chart">${LEGEND(L)}${chart(trendOf("run", "Cloud test runs"), "failed", H, true)}</div>`;
+      return `<div>${a.after.codes ? `Status <b>${esc(a.after.codes)}</b> · ` : ""}${a.after.groups} group${a.after.groups === 1 ? "" : "s"} hit</div>
+        ${a.after.sample ? `<code class="sample">${esc(a.after.sample)}</code>` : ""}<div class="ev-chart">${chart(trendOf(r.kind, r.name), "failed", H, true, { legend: true })}</div>`; }
+    if (r.kind === "run") return `<div class="ev-chart">${chart(passT, "pass", H, true, Object.assign({ legend: true }, PASS))}</div>`;
     return "";
   };
-  const totF = (w) => apis.reduce((t, a) => t + a[w].failed, 0), totN = (w) => apis.reduce((t, a) => t + a[w].n, 0), st = (x) => x.runs ? 100 * (1 - x.failures / x.runs) : null;
-  const tile = (t, label, value, sub) => `<div class="otile"><div class="ot-l">${label}${chip(tileLv(t))}</div><div class="ot-v">${value}</div><div class="ot-s">${sub}</div></div>`;
-  const yd = (x) => `${esc(L.before)}: ${x}`;
-  // Five tiles on top; a click opens that tile's details underneath (findings first, then the data behind them).
-  const group = (i) => i.tile || ((i.ref || {}).alert ? "alerts" : "api");
-  const looks = (g) => { const list = all.filter((i) => group(i) === g), live = list.filter((i) => i.level !== "unrelated").length;
-    return list.length ? `<section class="Box obs-sec"><div class="Box-header"><b>Needs a look</b><span class="Counter">${live}</span><span class="muted">worst first${list.length > live ? ` · ${list.length - live} marked unrelated` : ""}</span></div>
-      ${list.map((i) => `<div class="look${i.level === "unrelated" ? " off" : ""}">${i.level === "unrelated" ? `<span class="lchip ok">${ic("check", 12)}Unrelated</span>` : chip(i.level)}<div class="lk"><b>${esc(i.what)}</b><div class="muted">${esc(i.detail)}</div><div class="evd">${evidence(i)}</div></div>${mark(i)}</div>`).join("")}</section>`
-      : `<div class="Box blank obs-quiet">${ic("check", 16, "fg-success")} Nothing here got worse ${esc(L.after)}.</div>`; };
-  const al = H.alerts || [], marked = (n) => all.find((i) => (i.ref || {}).alert == n);
-  const alertsBox = `<section class="Box obs-sec"><div class="Box-header"><b>Zenduty alerts</b><span class="Counter">${al.length}</span><span class="muted">P1 / P2 · teams lcnc, app-lcnc · ${esc(L.after)} · ${yd(n0(H.alerts_before))}</span></div>
-      ${al.length ? `<table class="rtab ztab"><thead><tr><th></th><th>Alert</th><th>Status</th><th>Opened</th><th>Team</th><th></th></tr></thead><tbody>${al.map((x) => { const m = marked(x.number) || {};
-        return `<tr class="${m.level === "unrelated" ? "off" : ""}"><td><span class="Label ${x.priority === "P1" ? "Label--danger" : "Label--attention"}">${esc(x.priority)}</span></td>
-          <td><a class="mono" href="${esc(x.url || "")}" target="_blank" rel="noopener">#${esc(x.number)}</a> ${esc(x.title)}</td><td>${esc(x.status || "—")}</td>
-          <td class="mono">${x.created ? fmtT(x.created) : "—"}</td><td>${esc(x.team || "—")}</td><td>${m.what ? (m.level === "unrelated" ? `<span class="lchip ok">${ic("check", 12)}Unrelated</span> ` : "") + mark(m) : ""}</td></tr>`; }).join("")}</tbody></table>`
-        : `<div class="blank" style="border:0">${H.alerts ? "No P1 or P2 alert " + esc(L.after) + "." : "Couldn't read Zenduty."}</div>`}</section>`;
-  const passT = trendOf("run", "Cloud test runs");
-  const detail = {
-    alerts: alertsBox,
-    stability: `${passT ? `<section class="Box obs-sec"><div class="Box-header"><b>Failed cloud test runs over time</b><span class="muted">${n0(U.after.failures)} of ${n0(U.after.runs)} runs failed · healthy is 99.6% · ${LEGEND(L)}</span></div><div class="ev-chart" style="padding:12px 16px">${chart(passT, "failed", H, true)}</div></section>` : ""}${looks("stability")}`,
-    latency: looks("latency"), api: looks("api"), pods: looks("pods"),
-  }[obsTab] || `<div class="obs-hint muted">Click a tile for its details.</div>`;
-  const tileBtn = (t, label, value, sub) => `<button class="otile ot-btn${obsTab === t ? " on" : ""}" data-ot="${t}" aria-pressed="${obsTab === t}">
-      <div class="ot-l">${label}${chip(tileLv(t))}</div><div class="ot-v">${value}</div><div class="ot-s">${sub}</div><div class="ot-more">${obsTab === t ? "Hide details ↑" : "Details ↓"}</div></button>`;
+  const likely = (i) => { const r = i.ref || {}, a = (r.kind === "api" ? apis : r.kind === "core" ? core : []).find((x) => x.name === r.name), h = r.run_error ? runHint(r.run_error) : a ? apiHint(a.after) : "";
+    return h ? `<div class="likely">${esc(h)}</div>` : ""; };
+  const ROWN = { alerts: "Alerts", runs: "Cloud test runs", apis: "APIs", pods: "Pods", data: "Data sources" };
+  // Findings: worst first, short; the evidence (hint, ids, sample, chart) opens per finding, red ones open by default.
+  const look = (i, k) => { const key = "f:" + k, off = i.level === "unrelated", open = !off && ((i.level === "red") !== obsOpen.has(key)), ev = off ? "" : evidence(i), row = rowOf(i);
+    return `<div class="look lv-${i.level}${off ? " off" : ""}">${off ? `<span class="lchip ok">${ic("check", 12)}Unrelated</span>` : chip(i.level)}
+      <div class="lk"><div class="lk-h"><b>${esc(i.what)}</b>${OROWS.includes(row) ? `<button class="lgo" data-goto="${row}">${ROWN[row]} ↓</button>` : ""}</div><div class="muted">${esc(i.detail)}</div>${off ? "" : likely(i)}
+        ${open && ev ? `<div class="evd">${ev}</div>` : ""}</div>
+      <div class="acts">${ev ? `<button class="btn btn-sm" data-fx="${key}" aria-expanded="${open}">${open ? "Hide evidence" : "Evidence"}</button>` : ""}${mark(i)}</div></div>`; };
+  const offs = all.filter((i) => i.level === "unrelated");
+  const finds = all.length ? `<section class="Box obs-find"><div class="Box-header"><b>Needs a look</b><span class="Counter">${items.length}</span><span class="muted">${items.length ? "worst first" : `nothing counts against ${esc(L.after)}`}${offs.length ? ` · ${offs.length} marked unrelated` : ""}</span></div>
+      ${items.map((i) => look(i, all.indexOf(i))).join("")}${offs.length ? `<div class="look-sub">Marked unrelated: left out of the verdict</div>${offs.map((i) => look(i, all.indexOf(i))).join("")}` : ""}</section>` : "";
+  // The stat row: value, change against yesterday (green when it moved the good way), a sparkline, the row's status
+  const sum = (xs, w, k) => xs.reduce((t, a) => t + a[w][k], 0), st = (x) => x.runs ? 100 * (1 - x.failures / x.runs) : null;
+  const apiSum = sumOf(trends.filter((f) => f.kind === "api"), "All APIs", "calls"), coreSum = sumOf(trends.filter((f) => f.kind === "core"), "All desktop actions", "actions");
+  const delta = (now, was, fmt, upGood, eps = 0, fmtD = fmt) => {  // fmtD formats the change (points for a %), fmt the values
+    if (now == null || was == null) return `<span class="muted">${esc(L.before)}: ${was == null ? "—" : fmt(was)}</span>`;
+    const d = now - was, same = Math.abs(d) <= eps, cls = same || upGood == null ? "muted" : (d > 0) === upGood ? "fg-success" : "fg-danger";
+    return `<span class="${cls}">${same ? "=" : d > 0 ? "▲" : "▼"} ${same ? "same" : fmtD(Math.abs(d))}</span> <span class="muted">vs ${fmt(was)} ${esc(L.before)}</span>`; };
+  const tile = (row, label, lv, value, dl, sub, spark) => `<button class="stat${lv ? " " + LV[lv][3] : ""}" data-goto="${row}" title="Open ${ROWN[row]}"><span class="st-l">${label}${lv ? chip(lv) : ""}</span>
+      <span class="st-v">${value}</span><span class="st-d">${dl}</span>${spark ? `<span class="st-sp">${spark}</span>` : ""}<span class="st-s">${sub}</span></button>`;
+  const al = H.alerts || [], p1 = al.filter((x) => x.priority === "P1").length;
+  const fA = sum(apis, "after", "failed"), fB = sum(apis, "before", "failed"), nA = sum(apis, "after", "n"), cfA = sum(core, "after", "failed"), cfB = sum(core, "before", "failed"), cnA = sum(core, "after", "n");
+  const podsNow = (P.crash_pods || []).length + (P.oom || 0) + (P.restarts || 0) + (P.pending_pods || []).length, podsWas = (P.restarts_before || 0) + (P.oom_before || 0) + (P.pending_before || 0);
+  const relPc = (now, was) => was ? `<span class="muted">${now >= was ? "▲" : "▼"} ${Math.abs(100 * (now - was) / was).toFixed(0)}% vs ${n0(was)} ${esc(L.before)}</span>` : `<span class="muted">${esc(L.before)}: —</span>`;
+  const stats = `<div class="ostats">
+      ${tile("alerts", "P1 / P2 alerts", rowLv("alerts"), H.alerts ? al.length : "—", H.alerts ? delta(al.length, H.alerts_before || 0, n0, false) : "", H.alerts ? `P1 ${p1} · P2 ${al.length - p1}` : "couldn't read Zenduty", H.alerts ? alertStrip(H, al, false) : "")}
+      ${tile("runs", "Test runs passed", rowLv("runs"), st(U.after) == null ? "—" : st(U.after).toFixed(2) + "%", delta(st(U.after), st(U.before), (x) => x.toFixed(2) + "%", true, 0.005, (x) => x.toFixed(2) + " pt"),
+        `${n0(U.after.failures)} failed of ${n0(U.after.runs)} · healthy ≥ 99.6%`, chart(passT, "pass", H, false, PASS))}
+      ${tile("apis", "Failed API calls", lvOf((i) => rowOf(i) === "apis" && (i.ref || {}).kind !== "core" && i.tile !== "latency"), n0(fA), delta(fA, fB, n0, false), `${pc(fA, nA)} of calls · ${n0(U.after.c5xx)} 5xx`, chart(apiSum, "failed", H, false))}
+      ${tile("apis", "API calls", "", n0(U.after.calls), relPc(U.after.calls || 0, U.before.calls || 0), "traffic: a sharp drop can mean users can't get in", chart(apiSum, "n", H, false))}
+      ${tile("apis", "API p90", lvOf((i) => i.tile === "latency"), sec(U.after.p90_ms), delta(U.after.p90_ms ? U.after.p90_ms / 1000 : null, U.before.p90_ms ? U.before.p90_ms / 1000 : null, (x) => x.toFixed(2) + " s", false, 0.05),
+        "all API calls · check > 5 s, bad > 10 s", chart(apiSum, "p90", H, false))}
+      ${tile("apis", "Desktop failures", lvOf((i) => (i.ref || {}).kind === "core"), n0(cfA), delta(cfA, cfB, n0, false), `${pc(cfA, cnA)} of ${n0(cnA)} recording / replay actions`, chart(coreSum, "failed", H, false))}
+      ${tile("pods", "Pod problems", rowLv("pods"), H.pods ? n0(podsNow) : "—", H.pods ? delta(podsNow, podsWas, n0, false) : "", H.pods ? `${n0(P.restarts)} restarts · ${n0(P.oom)} OOM · ${n0((P.crash_pods || []).length)} failing to start` : "couldn't read Grafana")}
+    </div>`;
   const t0 = H.from && new Date(H.from), t1 = H.to && new Date(H.to), mins = t0 && t1 ? Math.round((t1 - t0) / 60000) : null;
   const dayOf = (d) => d.toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" }), yest = (d) => new Date(d.getTime() - 86400000);
   const win = t0 && t1 ? `<div class="owin">${ic("clock", 14)}<span><b>Window</b> ${esc(dayOf(t0))} ${fmtT(H.from)} → ${fmtT(H.to)} <span class="muted">(${hm(mins)}${H.final ? ", final" : ", so far"})</span></span>
       <span><b>Compared with</b> ${esc(dayOf(yest(t0)))} ${fmtT(yest(t0).toISOString())} → ${fmtT(yest(t1).toISOString())}</span>
-      <span class="muted">${H.bucket || 5}-min steps${H.checked_at ? ` · checked ${fmtT(H.checked_at)}` : ""}</span></div>` : "";
-  $("obsBody").innerHTML = `<div class="verdict ${LV[v.level][3]}">${ic(LV[v.level][1], 22)}<div><b>${head[0]}</b><span>${head[1]}</span></div></div>${win}
-    <div class="otiles">
-      ${tileBtn("alerts", "P1 / P2 alerts", al.length, H.alerts ? yd(n0(H.alerts_before)) : "couldn't read Zenduty")}
-      ${tileBtn("stability", "Cloud test runs passed", st(U.after) == null ? "—" : st(U.after).toFixed(2) + "%", `${n0(U.after.failures)} failed of ${n0(U.after.runs)} · ${yd(st(U.before) == null ? "—" : st(U.before).toFixed(2) + "%")}`)}
-      ${tileBtn("latency", "API latency (p90)", sec(U.after.p90_ms), `${n0(U.after.calls)} calls · ${yd(sec(U.before.p90_ms))}`)}
-      ${tileBtn("api", "Failed API calls", n0(totF("after")), `${pc(totF("after"), totN("after"))} of calls, ${n0(U.after.c5xx)} 5xx · ${yd(n0(totF("before")))}`)}
-      ${tileBtn("pods", "Pod problems", n0((P.crash_pods || []).length + (P.oom || 0) + (P.restarts || 0) + (P.pending_pods || []).length), P.pods ? `${n0(P.restarts)} restarts, ${n0(P.oom)} OOM, ${n0((P.crash_pods || []).length)} failing to start · ${yd(n0((P.restarts_before || 0) + (P.oom_before || 0)))}` : "couldn't read Grafana")}
-    </div>
-    <div class="otab-body">${detail}</div>`;
-  $("obsBody").querySelectorAll("[data-ot]").forEach((b) => b.onclick = () => {
-    obsTab = obsTab === b.dataset.ot ? "" : b.dataset.ot; store.set("lrd.obstile", obsTab);
-    if (obsTab === "latency") { obsMetric = "p90"; obsFilt = "changed"; } else if (obsTab === "api") { obsMetric = "failed"; obsFilt = "failing"; }  // the table opens on what the tile is about
-    renderObs(true); });
-  $("obsBody").querySelectorAll("[data-unrel]").forEach((b) => b.onclick = () => act({ action: "health_unrelated", what: b.dataset.unrel, on: b.dataset.on === "1" }, null, b.dataset.on === "1" ? "Marking it unrelated" : "Counting it again"));
-  // every API and desktop action
-  const flagged = new Set(items.filter((i) => i.ref && i.ref.name).map((i) => i.ref.kind + ":" + i.ref.name));
+      <span class="muted">${H.bucket || 5}-min steps${H.checked_at ? ` · checked ${fmtT(H.checked_at)}` : ""}</span>
+      <span class="okey"><span><i class="lt"></i>${esc(L.after)}</span><span><i class="ly"></i>${esc(L.before)}</span><span><i class="ld"></i>deploy</span></span></div>` : "";
+  $("obsBody").innerHTML = `<div class="verdict ${LV[v.level][3]}">${ic(LV[v.level][1], 22)}<div><b>${head[0]}</b><span>${head[1]}</span></div></div>${win}${finds}${stats}`;
+  // Rows: a header with the row's status and summary, collapsible; panels inside
+  const rowHead = (row, title, lv, summary) => { const h = $("orh-" + row), shut = obsShut.has(row);
+    h.innerHTML = `<b>${title}</b>${lv ? chip(lv) : ""}<span class="muted">${summary}</span>`; h.setAttribute("aria-expanded", String(!shut)); $("orb-" + row).hidden = shut; };
+  const marked = (n) => all.find((i) => (i.ref || {}).alert == n);
+  rowHead("alerts", "Alerts", rowLv("alerts"), H.alerts ? `${al.length} P1 / P2 ${esc(L.after)} · ${n0(H.alerts_before)} ${esc(L.before)}` : "couldn't read Zenduty");
+  $("obsAlerts").innerHTML = (al.length ? `<div class="pgrid one">${panel("alerts", "When alerts opened", "Each P1 (circle) and P2 (diamond) at the time it opened, on the same time axis as the panels below.", alertStrip(H, al, true))}</div>` : "")
+    + `<section class="Box obs-sec"><div class="Box-header"><b>Zenduty alerts</b><span class="Counter">${al.length}</span><span class="muted">P1 / P2 · teams lcnc, app-lcnc · ${esc(L.after)}</span></div>
+      ${al.length ? `<div class="tscroll"><table class="rtab ztab"><thead><tr><th></th><th>Alert</th><th>Status</th><th>Opened</th><th>Team</th><th></th></tr></thead><tbody>${al.map((x) => { const m = marked(x.number) || {};
+        return `<tr class="${m.level === "unrelated" ? "off" : ""}"><td><span class="Label ${x.priority === "P1" ? "Label--danger" : "Label--attention"}">${esc(x.priority)}</span></td>
+          <td><a class="mono" href="${esc(x.url || "")}" target="_blank" rel="noopener">#${esc(x.number)}</a> ${esc(x.title)}</td><td>${esc(x.status || "—")}</td>
+          <td class="mono">${x.created ? fmtT(x.created) : "—"}</td><td>${esc(x.team || "—")}</td><td>${m.what ? (m.level === "unrelated" ? `<span class="lchip ok">${ic("check", 12)}Unrelated</span> ` : "") + mark(m) : ""}</td></tr>`; }).join("")}</tbody></table></div>`
+        : `<div class="blank" style="border:0">${H.alerts ? "No P1 or P2 alert " + esc(L.after) + "." : "Couldn't read Zenduty."}</div>`}</section>`;
+  // cloud test runs
+  rowHead("runs", "Cloud test runs", rowLv("runs"), `${st(U.after) == null ? "—" : st(U.after).toFixed(2) + "%"} passed · ${n0(U.after.failures)} of ${n0(U.after.runs)} failed`);
+  $("obsRunPanels").innerHTML = tsPanel("pass", "Pass rate", `Share of cloud test runs that passed, per ${H.bucket || 5} min. Healthy is 99.6% or more (the shaded band is below it).`, passT, "pass", H, PASS)
+    + tsPanel("runfail", "Failed runs", `Cloud test runs that failed, per ${H.bucket || 5} min. The errors behind them are listed below.`, passT, "failed", H)
+    + tsPanel("runn", "Runs started", "Cloud test runs per step: a drop means fewer runs reached the workers.", passT, "n", H);
+  const rAfter = runs.reduce((t, e) => t + e.after.n, 0), rBefore = runs.reduce((t, e) => t + e.before.n, 0);
+  $("obsRunNote").innerHTML = `${rAfter} ${esc(L.after)} · ${rBefore} ${esc(L.before)} · most runs first`;
+  const RUNS_TOP = 8, runShown = obsData.has("allerr") ? runs : runs.slice(0, RUNS_TOP);
+  $("obsRuns").innerHTML = (runShown.map((e) => `<div class="rerr"><div class="re-n"><span class="muted">${e.before.n}</span> → <b>${e.after.n}</b></div><div class="re-t">
+        ${!e.before.n ? '<span class="Label Label--attention">new</span> ' : ""}${CODE_ERR.test(e.name) ? '<span class="Label Label--danger">code error?</span> ' : ""}<span class="etext">${esc(e.name)}</span>
+        ${runHint(e.name) ? `<div class="likely">${esc(runHint(e.name))}</div>` : ""}
+        <div class="muted">${e.after.groups ? `${e.after.groups} group${e.after.groups === 1 ? "" : "s"}` : ""}${e.after.ids ? ` · builds ${ids(e.after.ids)}` : ""}</div></div></div>`).join("")
+      + (runs.length > RUNS_TOP ? `<button class="rmore" data-pdata="allerr" aria-expanded="${obsData.has("allerr")}">${obsData.has("allerr") ? "Show the top " + RUNS_TOP + " only" : `Show all ${runs.length} errors`}</button>` : "")
+      || '<div class="blank" style="border:0">No cloud test run failed in either window.</div>');
+  // APIs and desktop actions: totals over time, the worst ones, then every one
   let feats = [...apis.map((a) => ({ ...a, kind: "api" })), ...core.map((a) => ({ ...a, kind: "core" }))];
+  const cover = U.after.calls ? Math.round(100 * apiSum.total / U.after.calls) : null;
+  rowHead("apis", "APIs and desktop actions", rowLv("apis"), `${n0(fA)} failed API calls (${pc(fA, nA)}) · p90 ${sec(U.after.p90_ms)} · ${n0(cfA)} failed desktop actions`);
+  const top = (list, val, fmt, sub, thr) => { const mx = Math.max(1e-9, ...list.flatMap((a) => [val(a.after), val(a.before)]));
+    const lim = Math.max(mx, ...(thr || []).filter((t) => t[0] <= mx * 1.5).map((t) => t[0] * 1.05)), w = (x) => Math.min(100, 100 * x / lim).toFixed(1);
+    return list.length ? list.map((a) => `<button class="tn" data-drill="${esc(a.kind + ":" + a.name)}" title="Show ${esc(a.name)} in the table below">
+        <span class="tn-n"><b>${esc(a.name)}</b><span class="Label">${a.kind === "api" ? "API" : "desktop"}</span></span><span class="tn-v"><b>${fmt(val(a.after))}</b><span class="muted">${sub(a)}</span></span>
+        <span class="tn-b"><i style="width:${w(val(a.after))}%"></i>${val(a.before) ? `<s style="left:${w(val(a.before))}%"></s>` : ""}${(thr || []).filter((t) => t[0] <= lim).map((t) => `<u class="${t[1]}" style="left:${w(t[0])}%"></u>`).join("")}</span></button>`).join("")
+      + `<div class="tn-key"><span><i class="kb"></i>${esc(L.after)}</span><span><i class="kt"></i>${esc(L.before)}</span>${thr ? '<span><i class="ka"></i>5 s</span><span><i class="kd"></i>10 s</span>' : ""}</div>`
+      : '<div class="pempty muted">Nothing here.</div>'; };
+  const failing = feats.filter((a) => a.after.failed).sort((a, b) => b.after.failed - a.after.failed).slice(0, 8);
+  const slowest = feats.filter((a) => a.after.n >= 20 && a.after.p90_ms).sort((a, b) => b.after.p90_ms - a.after.p90_ms).slice(0, 8);
+  $("obsApiPanels").innerHTML = tsPanel("apifail", "Failed API calls", `5xx and 4xx (but 401), all APIs summed per ${H.bucket || 5} min.`, apiSum, "failed", H)
+    + tsPanel("apin", "API traffic", `Calls per ${H.bucket || 5} min, all APIs summed${cover != null ? ` (the ones with 30+ calls: ${cover}% of traffic)` : ""}.`, apiSum, "n", H)
+    + tsPanel("apip90", "API latency p90 (approx.)", "Each API's p90, averaged by its calls: a guide to when things got slow. The exact window p90 is in the stat above; per API in the table.", apiSum, "p90", H, SLOW)
+    + tsPanel("corefail", "Failed desktop actions", `Recording and replay actions in the desktop app that failed, summed per ${H.bucket || 5} min.`, coreSum, "failed", H)
+    + panel("topfail", "Most failing", `By failures ${esc(L.after)}; the tick is ${esc(L.before)}. Click one to see it in the table.`, `<div class="tnl">${top(failing, (x) => x.failed, n0, (a) => `${pc(a.after.failed, a.after.n)} · was ${n0(a.before.failed)}`)}</div>`)
+    + panel("topslow", "Slowest (p90)", `APIs and actions with 20+ calls, by p90 ${esc(L.after)}; the tick is ${esc(L.before)}.`, `<div class="tnl">${top(slowest, (x) => x.p90_ms / 1000, (x) => x.toFixed(2) + " s", (a) => `was ${sec(a.before.p90_ms)}`, SLOW.thr)}</div>`);
+  const flagged = new Set(items.filter((i) => i.ref && i.ref.name).map((i) => i.ref.kind + ":" + i.ref.name));
   const slower = (a) => a.after.n >= 20 && a.after.p90_ms > 1000 && a.after.p90_ms > 1.5 * a.before.p90_ms;
-  const keep = { failing: (a) => a.before.failed || a.after.failed, changed: (a) => a.after.failed > a.before.failed || slower(a), all: () => true }[obsFilt];
+  const keep = { failing: (a) => a.before.failed || a.after.failed, changed: (a) => a.after.failed > a.before.failed || slower(a), all: () => true }[obsFilt] || (() => true);
   const total = feats.length; feats = feats.filter((a) => keep(a) && (!obsQ || a.name.toLowerCase().includes(obsQ)));
   feats.sort((a, b) => flagged.has(b.kind + ":" + b.name) - flagged.has(a.kind + ":" + a.name) || b.after.failed - a.after.failed || (b.after.p90_ms - b.before.p90_ms) - (a.after.p90_ms - a.before.p90_ms));
-  $("obsFeatNote").innerHTML = `${feats.length} of ${total} · click a row for details ${LEGEND(L)}`;
+  $("obsFeatNote").innerHTML = `${feats.length} of ${total} · click a row for details`;
   const was = (x) => `<span class="was">${x} ${esc(L.before)}</span>`;
-  $("obsFeat").innerHTML = `<div class="ftable"><div class="fh"><span>API / action</span><span>Calls</span><span>Failed</span><span>Latency p90</span><span>${TM[obsMetric][0]}</span></div>`
+  $("obsFeat").innerHTML = `<div class="ftable"><div class="fh"><span>API / action</span><span>Calls</span><span>Failed</span><span>Latency p90</span><span>${TM[obsMetric].t}</span></div>`
     + (feats.map((a) => { const key = a.kind + ":" + a.name, open = obsOpen.has(key), fl = flagged.has(key), A = a.after, B = a.before;
-      return `<div class="fr${fl ? " flag" : ""}${open ? " open" : ""}" data-k="${esc(key)}"><span class="fn">${fl ? chip(items.find((i) => i.ref && i.ref.kind === a.kind && i.ref.name === a.name).level) : ""}<b>${esc(a.name)}</b><span class="Label">${a.kind === "api" ? "API" : "desktop"}</span></span>
+      return `<div class="fr${fl ? " flag" : ""}${open ? " open" : ""}" data-k="${esc(key)}" tabindex="0" aria-expanded="${open}"><span class="fn">${fl ? chip(items.find((i) => i.ref && i.ref.kind === a.kind && i.ref.name === a.name).level) : ""}<b>${esc(a.name)}</b><span class="Label">${a.kind === "api" ? "API" : "desktop"}</span></span>
         <span>${n0(A.n)}${was(n0(B.n))}</span>
         <span class="${A.failed > B.failed ? "worse" : ""}">${A.failed ? `<b>${n0(A.failed)}</b> · ${pc(A.failed, A.n)}` : "0"}${was(B.failed ? `${n0(B.failed)} · ${pc(B.failed, B.n)}` : "0")}</span>
         <span class="${slower(a) ? "worse" : ""}">${sec(A.p90_ms)}${was(sec(B.p90_ms))}</span>
         <span>${chart(trendOf(a.kind, a.name), obsMetric, H, false) || '<span class="muted">quiet</span>'}</span></div>`
         + (open ? `<div class="fx">${A.failed ? `${apiHint(A) ? `<div class="likely">${esc(apiHint(A))}</div>` : ""}<div>Status <b>${esc(A.codes || "—")}</b> · ${A.groups} group${A.groups === 1 ? "" : "s"} hit${B.failed ? ` · ${esc(L.before)}: status ${esc(B.codes || "—")}, ${B.groups} group${B.groups === 1 ? "" : "s"}` : ""}</div>
             ${A.sample ? `<code class="sample">${esc(A.sample)}</code>` : ""}` : `<div class="muted">No failures ${esc(L.after)}.</div>`}
-          <div class="ev-chart">${chart(trendOf(a.kind, a.name), obsMetric, H, true) || '<span class="muted">Too few events to chart.</span>'}</div></div>` : ""); }).join("")
-      || `<div class="blank" style="border:0">${obsFilt === "failing" ? "No API or desktop action failed in either window." : "Nothing matches."}</div>`) + "</div>";
-  $("obsFeat").querySelectorAll(".fr").forEach((r) => r.onclick = () => { const k = r.dataset.k; obsOpen.has(k) ? obsOpen.delete(k) : obsOpen.add(k); renderObs(true); });
-  // test-run failures
-  const rAfter = runs.reduce((t, e) => t + e.after.n, 0), rBefore = runs.reduce((t, e) => t + e.before.n, 0);
-  $("obsRunNote").innerHTML = `${rAfter} ${esc(L.after)} · ${rBefore} ${esc(L.before)} ${LEGEND(L)}`;
-  $("obsRuns").innerHTML = (runs.map((e) => `<div class="rerr"><div class="re-n"><span class="muted">${e.before.n}</span> → <b>${e.after.n}</b></div><div class="re-t">
-        ${!e.before.n ? '<span class="Label Label--attention">new</span> ' : ""}${/Cannot read propert|is not a function|is not defined|TypeError|ReferenceError/i.test(e.name) ? '<span class="Label Label--danger">code error?</span> ' : ""}<span class="etext">${esc(e.name)}</span>
-        ${runHint(e.name) ? `<div class="likely">${esc(runHint(e.name))}</div>` : ""}
-        <div class="muted">${e.after.groups ? `${e.after.groups} group${e.after.groups === 1 ? "" : "s"}` : ""}${e.after.ids ? ` · builds ${ids(e.after.ids)}` : ""}</div></div></div>`).join("")
-      || '<div class="blank" style="border:0">No cloud test run failed in either window.</div>');
+          <div class="ev-chart">${chart(trendOf(a.kind, a.name), obsMetric, H, true, Object.assign({ legend: true }, obsMetric === "p90" ? SLOW : {})) || '<span class="muted">Too few events to chart.</span>'}</div></div>` : ""); }).join("")
+      || `<div class="blank" style="border:0">${obsFilt === "failing" && !obsQ ? "No API or desktop action failed in either window." : "Nothing matches."}</div>`) + "</div>";
   // pods: only what means broken
+  rowHead("pods", "Pods", rowLv("pods"), H.pods ? `${n0(P.pods)} pods · ${n0(podsNow)} problem${podsNow === 1 ? "" : "s"}` : "couldn't read Grafana");
   const pod = (label, now, sub, bad) => `<div class="otile"><div class="ot-l">${label}</div><div class="ot-v ${bad ? "fg-attention" : ""}">${now}</div><div class="ot-s">${sub}</div></div>`;
   const names = (title, list) => list.length ? `<div class="podlist"><b>${title}</b>${list.map((x) => `<code class="cp" title="Copy">${esc(Array.isArray(x) ? x[0] : x)}</code>${Array.isArray(x) ? ` <span class="muted">${esc(typeof x[1] === "string" ? x[1] : x[1] > 1 ? "×" + x[1] : "")}</span>` : ""}`).join(" ")}</div>` : "";
   $("obsPods").innerHTML = H.pods ? `<div class="otiles" style="padding:16px 18px 8px">
       ${pod("Failing to start", n0((P.crash_pods || []).length), "CrashLoopBackOff, image or config errors", (P.crash_pods || []).length)}
-      ${pod("Restarts", n0(P.restarts), yd(n0(P.restarts_before)), P.restarts > (P.restarts_before || 0))}
-      ${pod("OOM kills", n0(P.oom), yd(n0(P.oom_before)), P.oom)}
-      ${pod("Pending 30+ min", n0((P.pending_pods || []).length), yd(n0(P.pending_before)), (P.pending_pods || []).length > (P.pending_before || 0))}
+      ${pod("Restarts", n0(P.restarts), `${esc(L.before)}: ${n0(P.restarts_before)}`, P.restarts > (P.restarts_before || 0))}
+      ${pod("OOM kills", n0(P.oom), `${esc(L.before)}: ${n0(P.oom_before)}`, P.oom)}
+      ${pod("Pending 30+ min", n0((P.pending_pods || []).length), `${esc(L.before)}: ${n0(P.pending_before)}`, (P.pending_pods || []).length > (P.pending_before || 0))}
       ${pod("Pods", n0(P.pods), "in lcnc, all clusters", false)}</div>
       <div style="padding:0 18px 16px;display:grid;gap:8px">${names("Failing to start:", P.crash_pods || [])}${names("Restarted:", P.restarted_pods || [])}${names("OOM killed:", P.oom_pods || [])}${names("Pending:", P.pending_pods || [])}</div>`
     : `<div class="blank" style="border:0">Couldn't read Grafana: ${esc(H.pods_error || "")}</div>`;
   $("obsSrc").innerHTML = `Sources: Zenduty P1/P2 (teams lcnc, app-lcnc) · BigQuery web_events (the Daily Digest's queries: LcncTestRunStatus, LCA*ActionDetails, LCACoreActions) · Bifrost via hoothoot.
     Failed API call = 5xx or 4xx except 401. Not-ready pods aren't counted: workers go not-ready while busy. Thresholds: HEALTH-METRICS-PLAYBOOK.md.`;
-  document.querySelectorAll("#obs code.cp").forEach((c) => c.onclick = async (e) => { e.stopPropagation(); try { await navigator.clipboard.writeText(c.textContent); toast("Copied " + c.textContent, "ok"); } catch {} });
+  // interactions
+  const O = $("obs");
+  O.querySelectorAll("[data-goto]").forEach((b) => b.onclick = (e) => { e.stopPropagation(); obsGoto(b.dataset.goto); });
+  O.querySelectorAll("[data-fx]").forEach((b) => b.onclick = () => { const k = b.dataset.fx; obsOpen.has(k) ? obsOpen.delete(k) : obsOpen.add(k); renderObs(true); });
+  O.querySelectorAll("[data-pdata]").forEach((b) => b.onclick = () => { const k = b.dataset.pdata; obsData.has(k) ? obsData.delete(k) : obsData.add(k); renderObs(true); });
+  O.querySelectorAll("[data-unrel]").forEach((b) => b.onclick = () => act({ action: "health_unrelated", what: b.dataset.unrel, on: b.dataset.on === "1" }, null, b.dataset.on === "1" ? "Marking it unrelated" : "Counting it again"));
+  O.querySelectorAll("[data-drill]").forEach((b) => b.onclick = () => { const k = b.dataset.drill; obsQ = k.slice(k.indexOf(":") + 1).toLowerCase(); $("obsQ").value = k.slice(k.indexOf(":") + 1);
+    obsFilt = "all"; obsOpen.add(k); renderObs(true); const fb = $("obsFeatBox"); if (fb.scrollIntoView) fb.scrollIntoView({ behavior: "smooth", block: "start" }); });
+  $("obsFeat").querySelectorAll(".fr").forEach((r) => r.onclick = r.onkeydown = (e) => { if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return; e.preventDefault && e.type === "keydown" && e.preventDefault();
+    const k = r.dataset.k; obsOpen.has(k) ? obsOpen.delete(k) : obsOpen.add(k); renderObs(true); });
+  O.querySelectorAll("code.cp").forEach((c) => c.onclick = async (e) => { e.stopPropagation(); try { await navigator.clipboard.writeText(c.textContent); toast("Copied " + c.textContent, "ok"); } catch {} });
 }
+OROWS.forEach((row) => $("orh-" + row).onclick = () => { obsShut.has(row) ? obsShut.delete(row) : obsShut.add(row); store.set("lrd.obsrows", [...obsShut].join(",")); renderObs(true); });
 $("obsFilt").onclick = (e) => { const f = e.target.dataset.f; if (f) { obsFilt = f; store.set("lrd.obsf", f); renderObs(true); } };
 $("obsMetric").onclick = (e) => { const m = e.target.dataset.m; if (m) { obsMetric = m; store.set("lrd.trend", m); renderObs(true); } };
 $("obsQ").oninput = (e) => { obsQ = e.target.value.trim().toLowerCase(); renderObs(true); };
