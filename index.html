@@ -1616,7 +1616,7 @@ function renderObs(force, H, ctx) {
     + panel("topslow", "Slowest (p90)", `APIs and actions with 20+ calls, by p90 ${esc(L.after)}; the tick is ${esc(L.before)}.`, `<div class="tnl">${top(slowest, (x) => x.p90_ms / 1000, (x) => x.toFixed(2) + " s", (a) => `was ${sec(a.before.p90_ms)}`, SLOW.thr)}</div>`);
   const flagged = new Set(items.filter((i) => i.ref && i.ref.name).map((i) => i.ref.kind + ":" + i.ref.name));
   const slower = (a) => a.after.n >= 20 && a.after.p90_ms > 1000 && a.after.p90_ms > 1.5 * a.before.p90_ms;
-  const keep = { failing: (a) => a.before.failed || a.after.failed, changed: (a) => a.after.failed > a.before.failed || slower(a), all: () => true }[obsFilt] || (() => true);
+  const keep = { failing: (a) => a.after.failed > 0, changed: (a) => a.after.failed > a.before.failed || slower(a), all: () => true }[obsFilt] || (() => true);
   const total = feats.length; feats = feats.filter((a) => keep(a) && (!obsQ || a.name.toLowerCase().includes(obsQ)));
   feats.sort((a, b) => flagged.has(b.kind + ":" + b.name) - flagged.has(a.kind + ":" + a.name) || b.after.failed - a.after.failed || (b.after.p90_ms - b.before.p90_ms) - (a.after.p90_ms - a.before.p90_ms));
   $("obsFeatNote").innerHTML = `${feats.length} of ${total} · click a row for details`;
@@ -1631,7 +1631,7 @@ function renderObs(force, H, ctx) {
         + (open ? `<div class="fx">${A.failed ? `${apiHint(A) ? `<div class="likely">${esc(apiHint(A))}</div>` : ""}<div>Status <b>${esc(A.codes || "—")}</b> · ${A.groups} group${A.groups === 1 ? "" : "s"} hit${B.failed ? ` · ${esc(L.before)}: status ${esc(B.codes || "—")}, ${B.groups} group${B.groups === 1 ? "" : "s"}` : ""}</div>
             ${A.sample ? `<code class="sample">${esc(A.sample)}</code>` : ""}` : `<div class="muted">No failures ${esc(L.after)}.</div>`}
           <div class="ev-chart">${chart(trendOf(a.kind, a.name), obsMetric, H, true, Object.assign({ legend: true }, obsMetric === "p90" ? SLOW : {})) || '<span class="muted">Too few events to chart.</span>'}</div></div>` : ""); }).join("")
-      || `<div class="blank" style="border:0">${obsFilt === "failing" && !obsQ ? "No API or desktop action failed in either window." : "Nothing matches."}</div>`) + "</div>";
+      || `<div class="blank" style="border:0">${obsFilt === "failing" && !obsQ ? `No API or desktop action failed ${esc(L.after)}.` : "Nothing matches."}</div>`) + "</div>";
   // pods: only what means broken
   rowHead("pods", "Pods", rowLv("pods"), H.pods ? `${n0(P.pods)} pods · ${n0(podsNow)} problem${podsNow === 1 ? "" : "s"}` : "couldn't read Grafana");
   const pod = (label, now, sub, bad) => `<div class="otile"><div class="ot-l">${label}</div><div class="ot-v ${bad ? "fg-attention" : ""}">${now}</div><div class="ot-s">${sub}</div></div>`;
