@@ -211,6 +211,8 @@ kbd { font-family: var(--mono); font-size: 11px; padding: 2px 6px; border: 1px s
 .eowner { font-size: 12px; color: var(--muted); margin-left: 6px; } .sepic { font-size: 12px; color: var(--muted); }
 .rtab .eps { margin-top: 4px; display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: 12px; }
 .rtab td { padding: 8px 16px; border-bottom: 1px solid var(--border-muted); vertical-align: top; }
+.owin { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; margin: 12px 0 0; padding: 10px 14px; border: 1px solid var(--border-muted);
+  border-radius: 8px; font-size: 13px; } .owin svg { color: var(--muted); }
 .ot-btn { text-align: left; font: inherit; color: inherit; cursor: pointer; } .ot-btn:hover { border-color: var(--gold, var(--accent)); }
 .ot-btn.on { border-color: var(--gold, var(--accent)); box-shadow: 0 0 0 1px var(--gold, var(--accent)); } .ot-more { font-size: 12px; color: var(--muted); margin-top: 8px; }
 .ot-btn.on .ot-more { color: var(--gold, var(--accent)); } .obs-hint { padding: 14px 2px; font-size: 13px; }
@@ -1295,7 +1297,12 @@ function renderObs(force, H, ctx) {
   }[obsTab] || `<div class="obs-hint muted">Click a tile for its details.</div>`;
   const tileBtn = (t, label, value, sub) => `<button class="otile ot-btn${obsTab === t ? " on" : ""}" data-ot="${t}" aria-pressed="${obsTab === t}">
       <div class="ot-l">${label}${chip(tileLv(t))}</div><div class="ot-v">${value}</div><div class="ot-s">${sub}</div><div class="ot-more">${obsTab === t ? "Hide details ↑" : "Details ↓"}</div></button>`;
-  $("obsBody").innerHTML = `<div class="verdict ${LV[v.level][3]}">${ic(LV[v.level][1], 22)}<div><b>${head[0]}</b><span>${head[1]}</span></div></div>
+  const t0 = H.from && new Date(H.from), t1 = H.to && new Date(H.to), mins = t0 && t1 ? Math.round((t1 - t0) / 60000) : null;
+  const dayOf = (d) => d.toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" }), yest = (d) => new Date(d.getTime() - 86400000);
+  const win = t0 && t1 ? `<div class="owin">${ic("clock", 14)}<span><b>Window</b> ${esc(dayOf(t0))} ${fmtT(H.from)} → ${fmtT(H.to)} <span class="muted">(${hm(mins)}${H.final ? ", final" : ", so far"})</span></span>
+      <span><b>Compared with</b> ${esc(dayOf(yest(t0)))} ${fmtT(yest(t0).toISOString())} → ${fmtT(yest(t1).toISOString())}</span>
+      <span class="muted">${H.bucket || 5}-min steps${H.checked_at ? ` · checked ${fmtT(H.checked_at)}` : ""}</span></div>` : "";
+  $("obsBody").innerHTML = `<div class="verdict ${LV[v.level][3]}">${ic(LV[v.level][1], 22)}<div><b>${head[0]}</b><span>${head[1]}</span></div></div>${win}
     <div class="otiles">
       ${tileBtn("alerts", "P1 / P2 alerts", al.length, H.alerts ? yd(n0(H.alerts_before)) : "couldn't read Zenduty")}
       ${tileBtn("stability", "Cloud test runs passed", st(U.after) == null ? "—" : st(U.after).toFixed(2) + "%", `${n0(U.after.failures)} failed of ${n0(U.after.runs)} · ${yd(st(U.before) == null ? "—" : st(U.before).toFixed(2) + "%")}`)}
