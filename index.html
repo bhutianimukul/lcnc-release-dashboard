@@ -784,6 +784,14 @@ function status(p) {
 
 const dayKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const dayLong = (k) => new Date(k + "T00:00").toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" });
+async function downloadReport(rid) {  // one release as a self-contained HTML file (opens anywhere, prints to PDF)
+  try {
+    const r = await api("/api/report?id=" + encodeURIComponent(rid));
+    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([r.html], { type: "text/html" })), download: r.filename });
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    toast("Report downloaded: " + esc(r.filename), "ok");
+  } catch (e) { toast("Couldn't build the report: " + esc(e.message), "bad"); }
+}
 const monthKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
 const jiraUrl = (k) => `https://browserstack.atlassian.net/browse/${encodeURIComponent(k)}`;
 let calOff = 0, calPick = null, CALREP = {}, calTimer = null;
@@ -823,7 +831,7 @@ function calDay(k) {  // one shipped day: version, owner, PRs, epic -> features 
   const prs = (list) => list.map((x) => `<a class="mono" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.pr)}</a>`).join(", ");
   return `<section class="Box calday"><div class="Box-header"><b>${esc(dayLong(k))} · ${esc(sh.version || "—")}</b>
       <span class="muted">${sh.prs} PRs merged${sh.owner ? ` · release owner <b>${esc(sh.owner)}</b>` : ""} · ${sh.epics.length} epic${sh.epics.length === 1 ? "" : "s"}</span>
-      <span class="sp"></span><a href="#/r/${esc(k)}">Open the release →</a>${k >= LIVE.date ? `<button class="btn btn-sm" id="calEdit" data-day="${esc(k)}">Edit plan</button>` : ""}<button class="btn btn-sm btn-invisible" id="calClose">Close</button></div>
+      <span class="sp"></span><button class="btn btn-sm" id="calDl" data-day="${esc(k)}">Download report</button><a href="#/r/${esc(k)}">Open the release →</a>${k >= LIVE.date ? `<button class="btn btn-sm" id="calEdit" data-day="${esc(k)}">Edit plan</button>` : ""}<button class="btn btn-sm btn-invisible" id="calClose">Close</button></div>
     ${sh.epics.map((e) => `<div class="Box-row"><div>${jl(e.key)} <b>${esc(e.summary)}</b>${e.owner ? ` <span class="eowner">owner ${esc(e.owner)}</span>` : ""}${planned.includes(e.key) ? ' <span class="lchip ok">planned</span>' : ""}</div>
       ${e.features.map((f) => `<div class="feat">${jl(f.key)} ${esc(f.summary)} <span class="muted">${prs(f.prs)}</span></div>`).join("")}</div>`).join("")}
     ${sh.no_epic.length ? `<div class="Box-row"><div><b>No epic</b> <span class="muted">${sh.no_epic.length} PR${sh.no_epic.length === 1 ? "" : "s"}${rep.jira_pending ? " (some may move under an epic once Jira is read)" : ""}</span></div>
@@ -1009,6 +1017,7 @@ function renderHome() {
   if ($("calNow")) $("calNow").onclick = () => calNav(0);
   if ($("calClose")) $("calClose").onclick = () => { calPick = null; homeSig = ""; draw(); };
   if ($("calEdit")) $("calEdit").onclick = () => editDay($("calEdit").dataset.day);
+  if ($("calDl")) $("calDl").onclick = () => downloadReport($("calDl").dataset.day);
   $("home").querySelectorAll(".calrep tr[data-pick]").forEach((r) => r.onclick = (e) => {
     if (e.target.closest("a")) return;
     calPick = calPick === r.dataset.pick ? null : r.dataset.pick; homeSig = ""; draw();
@@ -1181,6 +1190,7 @@ function render() {
       waiting: (S.stage_at || {}).fe_go ? "" : "It starts when the infra PR merges (backend and services deploy), and covers the release until 2 h after it's done, against the same time yesterday.",
       empty: "About a minute: Zenduty, BigQuery and Grafana are read in the background." });
   } else if (tab !== "prs") $("pane").innerHTML = PANES[tab]();
+  if ($("relDl")) $("relDl").onclick = () => downloadReport(S.readonly ? S.id : S.date);
   if ($("copyNotes")) $("copyNotes").onclick = async () => { try { await navigator.clipboard.writeText(S.notes); toast("Release notes copied", "ok"); } catch { toast("Select the notes and copy them by hand", "bad"); } };
   $("pane").querySelectorAll("[data-act]").forEach((b) => b.onclick = () => act({ action: b.dataset.act }, null, "Reading the Slack thread"));
 }
@@ -1487,7 +1497,7 @@ const PANES = {
     (S.history || []).slice().reverse().forEach((h) => rows.push([`Earlier today · #${h.run}`, `<span class="mono">${esc(h.version || "—")}</span> ${h.stage === "done"
       ? `<span class="State State--merged" style="height:20px">${ic("merge", 12)}Done</span>` : `<span class="muted">${esc(h.stage)}</span>`}${h.releasy ? ` · Releasy #${esc(h.releasy)}` : ""} · ${h.prs} PRs`]));
     return rows.map(([k, v]) => `<div class="kv"><span>${k}</span><span>${v}</span></div>`).join("") + notes.map((n) => `<div class="flash flash-warn">${ic("slash", 16, "fg-attention")} ${n}</div>`).join("")
-      + `<div class="grp">Release notes ${S.notes ? '<button class="btn btn-sm" id="copyNotes" style="margin-left:auto">Copy</button>' : ""}</div>`
+      + `<div class="grp">Release notes ${S.notes ? '<button class="btn btn-sm" id="copyNotes" style="margin-left:auto">Copy</button>' : ""}${S.date ? '<button class="btn btn-sm" id="relDl" style="margin-left:8px">Download report</button>' : ""}</div>`
       + (S.notes ? `<pre class="notes" id="notesText">${esc(S.notes)}</pre>` : '<div class="kv"><span>Written from the merged PRs once they merge</span></div>');
   },
   settings: () => {
