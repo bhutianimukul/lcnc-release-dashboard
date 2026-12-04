@@ -478,6 +478,7 @@ svg.chart:not(.big) * { vector-effect: non-scaling-stroke; }
 .rcat.clr { align-self: center; color: var(--muted); }
 .etab td { vertical-align: middle; } .etab .etd { max-width: 0; width: 55%; } .etab .eline { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
 .etab tr.edet td { background: var(--subtle); white-space: normal; } .etab tr.edet .sample { display: block; white-space: pre-wrap; word-break: break-word; margin: 6px 0; }
+.etab .evar { display: inline-block; margin-top: 2px; font-size: 11px; color: var(--muted); } .vtab { margin-top: 6px; } .vtab .sample { margin: 0; }
 .ecat { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 10px; white-space: nowrap; background: var(--subtle); border: 1px solid var(--border-muted); }
 .ecat.code { color: var(--danger); border-color: var(--danger); } .ecat.session, .ecat.sdk { color: var(--muted); } .ecat.inactivity { color: var(--attention); border-color: var(--attention); }
 .etab .better { color: var(--success); } .etab .worse { color: var(--danger); }
@@ -1283,6 +1284,14 @@ const rcat = (t) => CODE_ERR.test(t) ? "code" : /no progress|inactivity cap/i.te
   : /SDK process exited|connectOverCDP|Target closed|has been closed/i.test(t) ? "sdk" : "other";
 const rclean = (t) => String(t).split(/","log":|"log":\{/)[0].replace(/\s+/g, " ").trim();  // drop the JSON log tail
 let obsRunCat = "";
+// One row per kind of error: the browser-probe, node and SDK messages vary only in the action or probe detail, so they group;
+// anything else groups on its text with ids and numbers masked (code errors stay apart: each can be its own bug).
+const rsig = (t) => { const c = rclean(t);
+  if (/isBrowserOnline is: null/i.test(c)) return "isBrowserOnline is null: the browser probe failed";
+  if (/Unable to communicate (to|with) node/i.test(c)) return "Unable to communicate to node (any protocol action)";
+  if (/SDK process exited before the awaited event/i.test(c)) return "SDK process exited before the awaited event arrived";
+  if (/no progress|inactivity cap/i.test(c)) return "Test run made no progress (inactivity cap)";
+  return c.replace(/\b[0-9a-f]{16,}\b/gi, "<id>").replace(/\d+/g, "N").slice(0, 160); };
 function runHint(t) {
   if (CODE_ERR.test(t)) return "Looks like a code bug: check this release's PRs that touch this step.";
   if (/no progress|inactivity cap/i.test(t)) return "The worker gave up on a stuck run: usually the browser or the customer's site; open the build.";
@@ -1558,23 +1567,31 @@ function renderObs(force, H, ctx) {
   const rAfter = runs.reduce((t, e) => t + e.after.n, 0), rBefore = runs.reduce((t, e) => t + e.before.n, 0);
   $("obsRunNote").innerHTML = `${rAfter} ${esc(L.after)} · ${rBefore} ${esc(L.before)} · most runs first`;
   // failures by error, as a table: a category strip (click to filter), one line per error, click a row for the full text
-  const shown = obsRunCat ? runs.filter((e) => rcat(e.name) === obsRunCat) : runs;
+  const egs = []; for (const e of runs) {  // group the errors by signature, worst first
+    const k = rcat(e.name) + "|" + rsig(e.name); let g = egs.find((x) => x.k === k);
+    if (!g) egs.push(g = { k, cat: rcat(e.name), sig: rsig(e.name), a: 0, b: 0, groups: 0, ids: [], members: [] });
+    g.a += e.after.n; g.b += e.before.n; g.groups += e.after.groups || 0; g.members.push(e);
+    for (const x of (e.after.ids || "").split(" ").filter(Boolean)) if (!g.ids.includes(x)) g.ids.push(x); }
+  egs.sort((x, y) => y.a - x.a || y.b - x.b);
+  const shown = obsRunCat ? egs.filter((g) => g.cat === obsRunCat) : egs;
   const RUNS_TOP = 12, runShown = obsData.has("allerr") ? shown : shown.slice(0, RUNS_TOP);
-  const cats = RCAT.map(([k, label, why]) => ({ k, label, why, a: runs.filter((e) => rcat(e.name) === k).reduce((t, e) => t + e.after.n, 0),
-    b: runs.filter((e) => rcat(e.name) === k).reduce((t, e) => t + e.before.n, 0) })).filter((c) => c.a || c.b).sort((x, y) => y.a - x.a || y.b - x.b);
+  const cats = RCAT.map(([k, label, why]) => ({ k, label, why, a: egs.filter((g) => g.cat === k).reduce((t, g) => t + g.a, 0),
+    b: egs.filter((g) => g.cat === k).reduce((t, g) => t + g.b, 0) })).filter((c) => c.a || c.b).sort((x, y) => y.a - x.a || y.b - x.b);
   const rdelta = (a, b) => !b && a ? '<span class="Label Label--attention">new</span>' : a === b ? '<span class="muted">=</span>'
     : `<span class="${a > b ? "worse" : "better"}">${a > b ? "+" : "−"}${n0(Math.abs(a - b))}</span>`;
   $("obsRuns").innerHTML = !runs.length ? '<div class="blank" style="border:0">No cloud test run failed in either window.</div>' : `
     <div class="rcats">${cats.map((c) => `<button class="rcat${obsRunCat === c.k ? " on" : ""}" data-rcat="${c.k}" title="${esc(c.why)}"><span class="rc-l">${esc(c.label)}</span>
       <span class="rc-v"><b>${n0(c.a)}</b> <span class="muted">vs ${n0(c.b)}</span></span></button>`).join("")}${obsRunCat ? '<button class="rcat clr" data-rcat="">All errors ×</button>' : ""}</div>
     <div class="tscroll"><table class="rtab etab"><thead><tr><th>Category</th><th>Error</th><th class="num">${esc(L.after)}</th><th class="num">${esc(L.before)}</th><th class="num">Change</th><th class="num">Groups</th><th>Builds</th></tr></thead><tbody>
-    ${runShown.map((e) => { const k = "rerr:" + e.name, open = obsOpen.has(k), c = RCAT.find((x) => x[0] === rcat(e.name)), b = (e.after.ids || e.before.ids || "").split(" ").filter(Boolean);
+    ${runShown.map((g) => { const k = "rerr:" + g.k, open = obsOpen.has(k), c = RCAT.find((x) => x[0] === g.cat), many = g.members.length > 1;
       return `<tr class="pick${open ? " on" : ""}" data-fx="${esc(k)}" tabindex="0"><td><span class="ecat ${c[0]}">${esc(c[1])}</span></td>
-        <td class="etd"><span class="eline">${esc(rclean(e.name))}</span></td><td class="num"><b>${n0(e.after.n)}</b></td><td class="num muted">${n0(e.before.n)}</td>
-        <td class="num">${rdelta(e.after.n, e.before.n)}</td><td class="num">${e.after.groups || e.before.groups || "—"}</td>
-        <td class="mono">${b.length ? `<code class="cp" title="Copy">${esc(b[0].slice(0, 10))}…</code>${b.length > 1 ? ` <span class="muted">+${b.length - 1}</span>` : ""}` : "—"}</td></tr>`
-        + (open ? `<tr class="edet"><td colspan="7">${runHint(e.name) ? `<div class="likely">${esc(runHint(e.name))}</div>` : ""}<code class="sample">${esc(e.name)}</code>
-            ${e.after.ids ? `<div>Builds ${esc(L.after)}: ${ids(e.after.ids)}</div>` : ""}${e.before.ids ? `<div class="muted">Builds ${esc(L.before)}: ${ids(e.before.ids)}</div>` : ""}</td></tr>` : ""); }).join("")}
+        <td class="etd"><span class="eline">${esc(many ? g.sig : rclean(g.members[0].name))}</span>${many ? `<span class="evar">${g.members.length} variants</span>` : ""}</td>
+        <td class="num"><b>${n0(g.a)}</b></td><td class="num muted">${n0(g.b)}</td><td class="num">${rdelta(g.a, g.b)}</td><td class="num">${g.groups || "—"}</td>
+        <td class="mono">${g.ids.length ? `<code class="cp" title="Copy">${esc(g.ids[0].slice(0, 10))}…</code>${g.ids.length > 1 ? ` <span class="muted">+${g.ids.length - 1}</span>` : ""}` : "—"}</td></tr>`
+        + (open ? `<tr class="edet"><td colspan="7">${runHint(g.members[0].name) ? `<div class="likely">${esc(runHint(g.members[0].name))}</div>` : ""}
+            ${many ? `<table class="rtab vtab"><thead><tr><th>Variant</th><th class="num">${esc(L.after)}</th><th class="num">${esc(L.before)}</th><th>Builds</th></tr></thead><tbody>${g.members.map((e) =>
+              `<tr><td><code class="sample">${esc(rclean(e.name))}</code></td><td class="num"><b>${n0(e.after.n)}</b></td><td class="num muted">${n0(e.before.n)}</td><td>${ids(e.after.ids || e.before.ids)}</td></tr>`).join("")}</tbody></table>`
+            : `<code class="sample">${esc(g.members[0].name)}</code>${g.members[0].after.ids ? `<div>Builds ${esc(L.after)}: ${ids(g.members[0].after.ids)}</div>` : ""}${g.members[0].before.ids ? `<div class="muted">Builds ${esc(L.before)}: ${ids(g.members[0].before.ids)}</div>` : ""}`}</td></tr>` : ""); }).join("")}
     </tbody></table></div>
     ${shown.length > RUNS_TOP ? `<button class="rmore" data-pdata="allerr" aria-expanded="${obsData.has("allerr")}">${obsData.has("allerr") ? "Show the top " + RUNS_TOP + " only" : `Show all ${shown.length} errors`}</button>` : ""}`;
   $("obsRuns").querySelectorAll("[data-rcat]").forEach((x) => x.onclick = () => { obsRunCat = x.dataset.rcat; renderObs(true); });
