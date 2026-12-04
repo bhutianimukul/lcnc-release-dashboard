@@ -206,6 +206,8 @@ kbd { font-family: var(--mono); font-size: 11px; padding: 2px 6px; border: 1px s
 .cd.shipped { border-color: var(--success); } .cd.shipped .tag { color: var(--success); } .cd.picked { box-shadow: 0 0 0 2px var(--success); }
 .calday, .calrep { margin-top: 16px; } .calday .feat, .calrep .feat { font-size: 13px; padding: 3px 0 3px 12px; } .calday .Box-header .sp { flex: 1; }
 .rtab { width: 100%; border-collapse: collapse; font-size: 13px; } .rtab th { text-align: left; font-weight: 600; color: var(--muted); padding: 8px 16px; border-bottom: 1px solid var(--border-muted); }
+.rtab tr.pick { cursor: pointer; } .rtab tr.pick:hover td, .rtab tr.pick.on td { background: var(--subtle); } .rtab .rgo { font-size: 12px; margin-left: 6px; }
+.rtab .num { text-align: right; } .rtab tr.tot td { font-weight: 600; border-bottom: 0; }
 .rtab .eps { margin-top: 4px; display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: 12px; }
 .rtab td { padding: 8px 16px; border-bottom: 1px solid var(--border-muted); vertical-align: top; }
 .ot-btn { text-align: left; font: inherit; color: inherit; cursor: pointer; } .ot-btn:hover { border-color: var(--gold, var(--accent)); }
@@ -805,8 +807,8 @@ function calHtml(L) {  // two months from calOff, weekdays only; past days show 
       if (d.getDay() === 0 || d.getDay() === 6) continue;
       const k = dayKey(d), c = cal[k] || {}, sh = (rep.days.find((x) => x.date === k) || {}).shipped, past = k < today;
       const missed = past && !sh && cal[k] && c.type !== "skip" && !!CALREP[monthKey(first)];  // planned, the day passed, nothing shipped
-      const info = sh ? `${esc(sh.version || "released")} · ${sh.prs} PRs` : c.version ? esc(c.version) : c.note ? esc(c.note) : "";
-      cells.push(`<button class="cd ${c.type || ""}${k === today ? " today" : ""}${sh ? " shipped" : ""}${missed ? " missed" : ""}${k === calPick ? " picked" : ""}" data-day="${k}" data-past="${past ? 1 : 0}"
+      const info = sh ? `${esc(sh.version || "released")} · ${sh.prs} PRs merged` : c.version ? esc(c.version) : c.note ? esc(c.note) : "";
+      cells.push(`<button class="cd ${c.type || ""}${k === today ? " today" : ""}${sh ? " shipped" : ""}${missed ? " missed" : ""}${k === calPick ? " picked" : ""}" data-day="${k}" data-past="${sh ? 1 : 0}"
         ${past && !sh ? " disabled" : ""} title="${esc([c.version, c.owner && "owner " + c.owner, (c.epics || []).join(", "), c.note].filter(Boolean).join(" · "))}">
         <span class="n">${d.getDate()}</span>${missed ? '<span class="tag">not shipped</span>' : c.type && c.type !== "normal" ? `<span class="tag">${c.type === "electron" ? "electron" : "no release"}</span>` : sh ? '<span class="tag">shipped</span>' : ""}${info ? `<span class="nt">${info}</span>` : ""}</button>`);
     }
@@ -820,8 +822,8 @@ function calDay(k) {  // one shipped day: version, owner, PRs, epic -> features 
   const sh = row.shipped, planned = (row.plan || {}).epics || [], jl = (x) => `<a class="mono" href="${jiraUrl(x)}" target="_blank" rel="noopener">${esc(x)}</a>`;
   const prs = (list) => list.map((x) => `<a class="mono" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.pr)}</a>`).join(", ");
   return `<section class="Box calday"><div class="Box-header"><b>${esc(dayLong(k))} · ${esc(sh.version || "—")}</b>
-      <span class="muted">${sh.prs} PRs shipped${sh.owner ? ` · release owner <b>${esc(sh.owner)}</b>` : ""} · ${sh.epics.length} epic${sh.epics.length === 1 ? "" : "s"}</span>
-      <span class="sp"></span><a href="#/r/${esc(k)}">Open the release →</a><button class="btn btn-sm btn-invisible" id="calClose">Close</button></div>
+      <span class="muted">${sh.prs} PRs merged${sh.owner ? ` · release owner <b>${esc(sh.owner)}</b>` : ""} · ${sh.epics.length} epic${sh.epics.length === 1 ? "" : "s"}</span>
+      <span class="sp"></span><a href="#/r/${esc(k)}">Open the release →</a>${k >= LIVE.date ? `<button class="btn btn-sm" id="calEdit" data-day="${esc(k)}">Edit plan</button>` : ""}<button class="btn btn-sm btn-invisible" id="calClose">Close</button></div>
     ${sh.epics.map((e) => `<div class="Box-row"><div>${jl(e.key)} <b>${esc(e.summary)}</b>${planned.includes(e.key) ? ' <span class="lchip ok">planned</span>' : ""}</div>
       ${e.features.map((f) => `<div class="feat">${jl(f.key)} ${esc(f.summary)} <span class="muted">${prs(f.prs)}</span></div>`).join("")}</div>`).join("")}
     ${sh.no_epic.length ? `<div class="Box-row"><div><b>No epic</b> <span class="muted">${sh.no_epic.length} PR${sh.no_epic.length === 1 ? "" : "s"}${rep.jira_pending ? " (some may move under an epic once Jira is read)" : ""}</span></div>
@@ -841,13 +843,15 @@ function calReport(rep, today) {  // one month: planned vs shipped, per day and 
   };
   const shippedPlanned = s2.planned_epics.filter((e) => e.shipped.length).length;
   return `<section class="Box calrep"><div class="Box-header"><b>${monthLong(rep.month)}: planned vs shipped</b>
-      <span class="muted">${s2.shipped_releases} release${s2.shipped_releases === 1 ? "" : "s"} shipped of ${s2.planned_releases} planned · ${s2.prs} PRs · planned epics shipped ${shippedPlanned} of ${s2.planned_epics.length} · ${s2.unplanned_epics.length} unplanned</span></div>
-    <table class="rtab"><thead><tr><th>Day</th><th>Planned</th><th>Shipped</th><th></th></tr></thead><tbody>
+      <span class="muted">${s2.shipped_releases} release${s2.shipped_releases === 1 ? "" : "s"} shipped of ${s2.planned_releases} planned · ${s2.prs} PRs merged · planned epics shipped ${shippedPlanned} of ${s2.planned_epics.length} · ${s2.unplanned_epics.length} unplanned</span></div>
+    <table class="rtab"><thead><tr><th>Day</th><th>Planned</th><th>Shipped</th><th class="num">PRs merged</th><th></th></tr></thead><tbody>
     ${rep.days.map((r) => { const p = r.plan || {}, sh = r.shipped, [cls, lab] = status(r);
-      return `<tr><td class="mono">${esc(dayLong(r.date))}</td>
+      return `<tr${sh ? ` class="pick${r.date === calPick ? " on" : ""}" data-pick="${esc(r.date)}" title="What shipped in ${esc(sh.version || "this release")}"` : ""}><td class="mono">${esc(dayLong(r.date))}</td>
         <td>${r.plan ? `${esc(p.version || (p.type === "skip" ? "no release" : "—"))}${p.type === "electron" ? " · electron" : ""}${p.owner ? ` · ${esc(p.owner)}` : ""}${(p.epics || []).length ? `<div class="eps">${p.epics.map(jl).join(" ")}</div>` : ""}` : '<span class="muted">not planned</span>'}</td>
-        <td>${sh ? `${esc(sh.version || "—")} · ${sh.prs} PRs${sh.owner ? ` · ${esc(sh.owner)}` : ""}${sh.epics.length ? `<div class="eps">${sh.epics.map((e) => jl(e.key)).join(" ")}</div>` : ""}` : '<span class="muted">—</span>'}</td>
-        <td><span class="State State--${cls}" style="height:22px">${esc(lab)}</span></td></tr>`; }).join("")}</tbody></table>
+        <td>${sh ? `${esc(sh.version || "—")}${sh.owner ? ` · ${esc(sh.owner)}` : ""}${sh.epics.length ? `<div class="eps">${sh.epics.map((e) => jl(e.key)).join(" ")}</div>` : ""}` : '<span class="muted">—</span>'}</td>
+        <td class="num">${sh ? `<b>${sh.prs}</b>` : '<span class="muted">—</span>'}</td>
+        <td><span class="State State--${cls}" style="height:22px">${esc(lab)}</span>${sh ? ' <span class="muted rgo">details →</span>' : ""}</td></tr>`; }).join("")}
+      <tr class="tot"><td>Total</td><td>${s2.planned_releases} planned</td><td>${s2.shipped_releases} shipped</td><td class="num"><b>${s2.prs}</b></td><td></td></tr></tbody></table>
     ${s2.planned_epics.length ? `<div class="Box-row"><div class="calh">Planned epics</div>${s2.planned_epics.map((e) => `<div class="feat">${jl(e.key)} ${esc(e.summary)}
         <span class="muted">planned ${esc(dayLong(e.planned))}</span> ${e.shipped.length ? `<span class="lchip ok">shipped ${e.shipped.map(dayLong).map(esc).join(", ")}</span>` : `<span class="lchip ${e.planned < today ? "bad" : "warn"}">${e.planned < today ? "not shipped" : "not yet"}</span>`}</div>`).join("")}</div>` : ""}
     ${s2.unplanned_epics.length ? `<div class="Box-row"><div class="calh">Shipped without a plan</div>${s2.unplanned_epics.map(([k, t]) => `<div class="feat">${jl(k)} ${esc(t)}</div>`).join("")}</div>` : ""}
@@ -1004,6 +1008,11 @@ function renderHome() {
   if ($("calNext")) $("calNext").onclick = () => calNav(1);
   if ($("calNow")) $("calNow").onclick = () => calNav(0);
   if ($("calClose")) $("calClose").onclick = () => { calPick = null; homeSig = ""; draw(); };
+  if ($("calEdit")) $("calEdit").onclick = () => editDay($("calEdit").dataset.day);
+  $("home").querySelectorAll(".calrep tr[data-pick]").forEach((r) => r.onclick = (e) => {
+    if (e.target.closest("a")) return;
+    calPick = calPick === r.dataset.pick ? null : r.dataset.pick; homeSig = ""; draw();
+    const d = document.querySelector(".calday"); if (d) d.scrollIntoView({ behavior: "smooth", block: "start" }); });
   if ($("startRel")) $("startRel").onclick = async () => { await act({ action: "new_release" }, ASK.new_release, start.label); location.hash = "#/r/current"; };
   if (view === "settings") bindSettings($("home"));
   if (view === "shipped") bindShipped();
