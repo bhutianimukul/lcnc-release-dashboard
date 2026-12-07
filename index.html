@@ -1239,7 +1239,7 @@ function render() {
   });
   $("prs").querySelectorAll("[data-merge]").forEach((b) => b.onclick = () => act({ action: "merge_one", url: b.dataset.merge }, "Merge this PR now?", "Merging"));
   $("prs").querySelectorAll("[data-skip]").forEach((b) => b.onclick = () => b.dataset.on === "1"
-    ? act({ action: "skip_pr", url: b.dataset.skip, on: true }, "Leave this PR out of this release? It won't be merged and won't block Releasy.", "Skip this PR")
+    ? act({ action: "skip_pr", url: b.dataset.skip, on: true }, "Leave this PR out of this release? It won't be merged or block Releasy, and Grout replies in the Slack thread tagging the owner.", "Skip this PR")
     : act({ action: "skip_pr", url: b.dataset.skip, on: false }, null, "Back in the release"));
   $("prs").querySelectorAll("[data-nudge]").forEach((b) => b.onclick = () => act({ action: "nudge", url: b.dataset.nudge }, "Post a Slack reply tagging the owner with what's blocking?", "Nudging the owner"));
   $("prs").querySelectorAll("[data-rm]").forEach((b) => b.onclick = () => act({ action: "remove_pr", url: b.dataset.rm }, "Remove this PR from today's queue?"));
