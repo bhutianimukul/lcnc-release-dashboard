@@ -675,7 +675,7 @@ const ic = (n, size = 16, cls = "") => `<svg class="oct ${cls}" viewBox="0 0 16 
 
 
 const ORDER = ["lcnc-backend", "lcnc-services", "lcnc-app", "frontend", "electron-app", "BStackAutomation"];
-const NOT_OURS = { frontend: "QA ops merges", "electron-app": "Merge by hand", BStackAutomation: "After prod" };
+const NOT_OURS = { frontend: "QA ops merges", BStackAutomation: "After prod" };
 const fmtT = (iso) => iso ? new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false }) : "";
 const tsT = (ts) => fmtT(new Date(parseFloat(ts) * 1000).toISOString());
 
