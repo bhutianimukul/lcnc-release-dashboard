@@ -283,7 +283,7 @@ svg.chart text { font-size: 10px; fill: var(--muted); } svg.chart text.tdl { fil
 .st.done, .st.cur { color: var(--fg); } .st.cur .sl { font-weight: 800; } .st .sl { line-height: 1.25; } .st .stime { font-family: var(--mono); font-size: 11px; color: var(--muted); min-height: 14px; }
 @keyframes pulse { 50% { transform: scale(.55); opacity: .5; } }
 .verrow { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-.donemark { display: inline-flex; gap: 8px; align-items: center; padding: 6px 14px 6px 10px; border: 2px solid var(--success); color: var(--success); font-weight: 800; font-size: 14px; letter-spacing: .06em; text-transform: uppercase; border-radius: 2px; transform: rotate(-2deg); }
+.donemark { display: inline-flex; gap: 8px; align-items: center; padding: 6px 14px 6px 10px; border: 2px solid var(--success); color: var(--success); font-weight: 800; font-size: 14px; letter-spacing: .06em; text-transform: uppercase; border-radius: 2px; transform: rotate(-2deg); } .donemark[hidden] { display: none; }
 .navdone { margin-left: auto; color: var(--success); font-weight: 800; }
 #relObs { padding: 0 22px 22px; } #relObs .obs-title { padding-top: 22px; } #relObs .obs-src { margin-bottom: 0; }
 .btabs { display: flex; gap: 4px; align-items: flex-end; padding: 0 6px; margin-top: 28px; overflow-x: auto; overflow-y: hidden; }
@@ -846,6 +846,10 @@ function draw() {
 }
 window.addEventListener("hashchange", route);
 function loop(ms) { clearTimeout(timer); timer = setTimeout(async () => { await poll(); loop(4000); }, ms); }
+function editVersion() {  // empty = back to last release + 1
+  const v = prompt("Release version (X.Y.Z). Leave empty for last release + 1.", S.version || "");
+  if (v !== null && v.trim() !== (S.version || "")) act({ action: "set_version", value: v.trim() }, null, "Set version");
+}
 async function act(body, ask, label) {
   if (S && S.readonly) return toast("This is a past release: read-only");
   if (!["hold", "calendar_set"].includes(body.action) && (sending || (S && (S.busy || S.queued)))) return;  // one action at a time (hold always goes through)
@@ -1100,8 +1104,12 @@ function render() {
       return `<div class="st ${cls}"><span class="dot">${cls === "done" ? ic("check", 14) : cls === "fail" ? ic("x", 14) : ""}</span>
         <span class="sl">${esc(cls === "fail" ? "Releasy failed" : x.label)}</span><span class="stime">${at && cls ? fmtT(at) : ""}</span></div>`;
     }).join("") + "</div>";
-  $("doneMark").hidden = st !== "done";
-  $("doneMark").innerHTML = st === "done" ? `${ic("check", 18)}<span>Released${(S.stage_at || {}).done ? " · " + fmtT(S.stage_at.done) : ""}</span>` : "";
+  const verEdit = !S.readonly && ["waiting", "window_open", "window_closed", "merging", "ready_to_release"].includes(st);
+  $("doneMark").hidden = st !== "done" && !verEdit;
+  $("doneMark").innerHTML = st === "done" ? `${ic("check", 18)}<span>Released${(S.stage_at || {}).done ? " · " + fmtT(S.stage_at.done) : ""}</span>` : verEdit ? "<span>Edit</span>" : "";
+  $("doneMark").title = verEdit ? "Change the release version (before Releasy starts)" : "";
+  $("doneMark").style.cursor = verEdit ? "pointer" : "";
+  $("doneMark").onclick = verEdit ? editVersion : null;
 
   // hero + tiles
   const allP = Object.values(S.prs || {}), mergedN = allP.filter(isMerged).length, R = S.releasy || {}, D = S.deploy || {};
@@ -1177,10 +1185,7 @@ function render() {
   $("now").querySelectorAll("[data-bump]").forEach((b) => b.onclick = () => act({ action: "set_fe_bump", value: b.dataset.bump === "1" }));
   $("now").querySelectorAll("[data-ekind]").forEach((b) => b.onclick = () => b.dataset.ekind === S.electron_kind ? null
     : act({ action: "set_electron_kind", value: b.dataset.ekind }, null, b.dataset.ekind === "major" ? "Major electron release" : "Minor electron release"));
-  $("now").querySelectorAll("[data-ver]").forEach((b) => b.onclick = () => {  // empty = back to last release + 1
-    const v = prompt("Release version (X.Y.Z). Leave empty for last release + 1.", S.version || "");
-    if (v !== null && v.trim() !== (S.version || "")) act({ action: "set_version", value: v.trim() }, null, "Set version");
-  });
+  $("now").querySelectorAll("[data-ver]").forEach((b) => b.onclick = editVersion);
   $("now").querySelectorAll("[data-copyadd]").forEach((b) => b.onclick = async () => {
     try { await navigator.clipboard.writeText(S.add_link); toast("Add-PR link copied: share it in #lcnc-deploys or as a channel bookmark", "ok"); } catch { prompt("Copy this link:", S.add_link); }
   });
