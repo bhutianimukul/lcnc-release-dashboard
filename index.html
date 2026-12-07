@@ -871,6 +871,7 @@ const isMerged = (p) => (p.merge || {}).result === "merged" || p.bucket === "mer
 // [label, State modifier, icon, icon colour]
 function status(p) {
   if (isMerged(p)) return ["Merged", "merged", "merge", "fg-done"];
+  if (p.dropped) return ["Skipped", "neutral", "pr", "muted"];
   if (NOT_OURS[p.repo]) return [NOT_OURS[p.repo], "neutral", "pr", "muted"];
   const m = (p.merge || {}).result;
   if (m === "failed") return ["Merge failed", "closed", "pr", "fg-danger"];
@@ -1227,6 +1228,7 @@ function render() {
         <div class="side">${p.can_merge ? `<button class="btn btn-sm btn-primary" data-merge="${esc(p.url)}" ${lock}>Merge</button>` : ""}
           ${p.can_nudge ? `<button class="btn btn-sm" data-nudge="${esc(p.url)}" ${lock} title="Reply in the Slack thread tagging the owner with what's blocking">Nudge</button>` : ""}
           ${early && !isMerged(p) ? `<button class="btn btn-sm btn-invisible" title="Remove from today's queue" data-rm="${esc(p.url)}">Remove</button>` : ""}
+          ${p.can_skip && !early ? `<button class="btn btn-sm" data-skip="${esc(p.url)}" data-on="${p.dropped ? 0 : 1}" ${lock} title="${p.dropped ? "Put it back in this release" : "Leave it out of this release: not merged, doesn't block Releasy"}">${p.dropped ? "Unskip" : "Skip"}</button>` : ""}
           <span class="State State--${sm}">${ic(sic, 14)}${esc(sl)}</span><svg class="oct chev" viewBox="0 0 16 16" width="16" height="16"><path d="M6.22 3.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L9.94 8 6.22 4.28a.75.75 0 0 1 0-1.06Z"/></svg></div></div>`;
     }).join("")).join("") : `<div class="blank">${allP.length ? (f === "pending" ? `${ic("check", 16, "fg-success")} Nothing pending: all ${mergedN} merged. <button class="btn btn-sm btn-invisible" data-f2="all">Show all</button>`
       : `Nothing merged yet. <button class="btn btn-sm btn-invisible" data-f2="pending">Show pending</button>`) : "No PRs yet. They show up once posted in the 3 PM queue thread, or add one below."}</div>`;
@@ -1236,6 +1238,9 @@ function render() {
     const u = row.dataset.url; expanded.has(u) ? expanded.delete(u) : expanded.add(u); render();
   });
   $("prs").querySelectorAll("[data-merge]").forEach((b) => b.onclick = () => act({ action: "merge_one", url: b.dataset.merge }, "Merge this PR now?", "Merging"));
+  $("prs").querySelectorAll("[data-skip]").forEach((b) => b.onclick = () => b.dataset.on === "1"
+    ? act({ action: "skip_pr", url: b.dataset.skip, on: true }, "Leave this PR out of this release? It won't be merged and won't block Releasy.", "Skip this PR")
+    : act({ action: "skip_pr", url: b.dataset.skip, on: false }, null, "Back in the release"));
   $("prs").querySelectorAll("[data-nudge]").forEach((b) => b.onclick = () => act({ action: "nudge", url: b.dataset.nudge }, "Post a Slack reply tagging the owner with what's blocking?", "Nudging the owner"));
   $("prs").querySelectorAll("[data-rm]").forEach((b) => b.onclick = () => act({ action: "remove_pr", url: b.dataset.rm }, "Remove this PR from today's queue?"));
   $("addForm").hidden = !["waiting", "window_open", "window_closed", "merging", "ready_to_release"].includes(st);
