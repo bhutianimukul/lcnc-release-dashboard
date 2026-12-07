@@ -1160,6 +1160,7 @@ function render() {
     <div class="Box-row foot">
       ${bumpable ? `<span style="font-size:13px;font-weight:600">lcnc-webapp bump</span><span class="seg"><button class="${S.fe_bump === false ? "on" : ""}" data-bump="0">No</button><button class="${S.fe_bump === true ? "on" : ""}" data-bump="1">Yes</button></span>
         <span style="font-size:13px;font-weight:600;margin-left:8px">Electron release</span><span class="seg"><button class="${!S.electron ? "on" : ""}" data-elec="0">No</button><button class="${S.electron ? "on" : ""}" data-elec="1">Yes</button></span>
+        ${S.electron ? `<span class="seg" title="${S.electron_kind ? "" : "Pick one before starting Releasy"}" style="${S.electron_kind ? "" : "outline:2px solid var(--danger);border-radius:6px"}"><button class="${S.electron_kind === "major" ? "on" : ""}" data-ekind="major">Major</button><button class="${S.electron_kind === "minor" ? "on" : ""}" data-ekind="minor">Minor</button></span>` : ""}
         <span style="font-size:13px;font-weight:600;margin-left:8px">Version</span><button class="btn btn-sm" data-ver="1" title="Change the release number before Releasy starts">${esc(S.version || "—")} · Change</button>` : ""}
       ${major.map((a) => `<button class="btn ${a.primary ? "btn-primary" : ""}" data-act="${esc(a.id)}" title="${esc(a.hint || "")}" ${a.disabled ? "disabled" : lock}>${esc(a.label)}</button>`).join("")}
       ${st === "window_open" && S.add_link ? `<button class="btn" data-copyadd="1" title="Developers add their PRs to the queue there; no Slack post needed">${ic("pr", 16)} Copy Add-PR link</button>` : ""}
@@ -1174,6 +1175,8 @@ function render() {
   $("now").querySelectorAll("[data-elec]").forEach((b) => b.onclick = () => (b.dataset.elec === "1") === !!S.electron ? null
     : act({ action: "set_electron", value: b.dataset.elec === "1" }, b.dataset.elec === "1" ? "Releasy will also build the electron app, and the App download and Go live steps get added." : null, b.dataset.elec === "1" ? "Make it an electron release" : "Electron off"));
   $("now").querySelectorAll("[data-bump]").forEach((b) => b.onclick = () => act({ action: "set_fe_bump", value: b.dataset.bump === "1" }));
+  $("now").querySelectorAll("[data-ekind]").forEach((b) => b.onclick = () => b.dataset.ekind === S.electron_kind ? null
+    : act({ action: "set_electron_kind", value: b.dataset.ekind }, null, b.dataset.ekind === "major" ? "Major electron release" : "Minor electron release"));
   $("now").querySelectorAll("[data-ver]").forEach((b) => b.onclick = () => {  // empty = back to last release + 1
     const v = prompt("Release version (X.Y.Z). Leave empty for last release + 1.", S.version || "");
     if (v !== null && v.trim() !== (S.version || "")) act({ action: "set_version", value: v.trim() }, null, "Set version");
