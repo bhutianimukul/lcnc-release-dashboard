@@ -1160,7 +1160,7 @@ function render() {
     <div class="Box-row foot">
       ${bumpable ? `<span style="font-size:13px;font-weight:600">lcnc-webapp bump</span><span class="seg"><button class="${S.fe_bump === false ? "on" : ""}" data-bump="0">No</button><button class="${S.fe_bump === true ? "on" : ""}" data-bump="1">Yes</button></span>
         <span style="font-size:13px;font-weight:600;margin-left:8px">Electron release</span><span class="seg"><button class="${!S.electron ? "on" : ""}" data-elec="0">No</button><button class="${S.electron ? "on" : ""}" data-elec="1">Yes</button></span>
-        <span style="font-size:13px;font-weight:600;margin-left:8px">Version</span><button class="btn btn-sm" data-ver="1" title="Change the release number before Releasy starts">${esc(S.version || "—")} ✎</button>` : ""}
+        <span style="font-size:13px;font-weight:600;margin-left:8px">Version</span><button class="btn btn-sm" data-ver="1" title="Change the release number before Releasy starts">${esc(S.version || "—")} · Change</button>` : ""}
       ${major.map((a) => `<button class="btn ${a.primary ? "btn-primary" : ""}" data-act="${esc(a.id)}" title="${esc(a.hint || "")}" ${a.disabled ? "disabled" : lock}>${esc(a.label)}</button>`).join("")}
       ${st === "window_open" && S.add_link ? `<button class="btn" data-copyadd="1" title="Developers add their PRs to the queue there; no Slack post needed">${ic("pr", 16)} Copy Add-PR link</button>` : ""}
       <span class="sp"></span>${acts.filter((a) => MINOR.has(a.id)).map((a) => `<button class="btn btn-invisible btn-sm" data-act="${esc(a.id)}" title="${esc(a.hint || "")}" ${lock}>${esc(a.label)}</button>`).join("")}
