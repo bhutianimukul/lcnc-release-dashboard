@@ -652,6 +652,7 @@ svg.chart.big text { font-size: 10.5px; } svg.chart text.thl { fill: var(--muted
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const safeUrl = (u) => /^https?:\/\//i.test(String(u ?? "")) ? esc(u) : "#";  // links come from the backend, which may be someone else's: no javascript: URLs
 const store = { get(k, d) { try { return localStorage.getItem(k) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
 // Served by the backend itself (localhost or an ngrok tunnel to it): talk to that same origin. Only the GitHub Pages copy reaches out to 127.0.0.1.
 const sameOrigin = /^https?:$/.test(location.protocol) && !/\.github\.io$/.test(location.hostname);
@@ -928,7 +929,7 @@ function calDay(k) {  // one shipped day: version, owner, PRs, epic -> features 
   const rep = CALREP[k.slice(0, 7)], row = rep && rep.days.find((x) => x.date === k);
   if (!row || !row.shipped) return "";
   const sh = row.shipped, planned = (row.plan || {}).epics || [], jl = (x) => `<a class="mono" href="${jiraUrl(x)}" target="_blank" rel="noopener">${esc(x)}</a>`;
-  const prs = (list) => list.map((x) => `<a class="mono" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.pr)}</a>`).join(", ");
+  const prs = (list) => list.map((x) => `<a class="mono" href="${safeUrl(x.url)}" target="_blank" rel="noopener">${esc(x.pr)}</a>`).join(", ");
   return `<section class="Box calday"><div class="Box-header"><b>${esc(dayLong(k))} · ${esc(sh.version || "—")}</b>
       <span class="muted">${sh.prs} PRs merged${sh.owner ? ` · release owner <b>${esc(sh.owner)}</b>` : ""} · ${sh.epics.length} epic${sh.epics.length === 1 ? "" : "s"}</span>
       <span class="sp"></span><button class="btn btn-sm" id="calDl" data-day="${esc(k)}">Download report</button><a href="#/r/${esc(k)}">Open the release →</a>${k >= LIVE.date ? `<button class="btn btn-sm" id="calEdit" data-day="${esc(k)}">Edit plan</button>` : ""}<button class="btn btn-sm btn-invisible" id="calClose">Close</button></div>
@@ -1063,7 +1064,7 @@ function renderHome() {
       </div>
       <div class="cols2">
         <div><div class="sec">Running in Jenkins <span class="Counter">${live.length}</span></div>
-          <div class="list">${L.jenkins_error ? `<div class="li2 fg-attention">Jenkins unreachable (VPN?)</div>` : live.length ? live.map((b) => `<a class="li2" href="${esc(b.url || "")}" target="_blank" rel="noopener">
+          <div class="list">${L.jenkins_error ? `<div class="li2 fg-attention">Jenkins unreachable (VPN?)</div>` : live.length ? live.map((b) => `<a class="li2" href="${safeUrl(b.url || "")}" target="_blank" rel="noopener">
             ${ic("rocket", 16, "fg-attention")}<b class="mono" style="font-size:14px">#${esc(b.number)}</b><b>${esc(b.version || "?")}</b><span class="Label ${b.env === "production" ? "Label--attention" : ""}">${esc(b.env || "?")}</span>
             <span class="sp"></span><span class="fg-attention">running ${ago(b.started)}</span></a>`).join("") : '<div class="li2 muted">No ReleasyAutomation build running</div>'}</div></div>
         <div><div class="sec">Coming up</div><div class="list">
@@ -1119,7 +1120,7 @@ function render() {
   const allP = Object.values(S.prs || {}), mergedN = allP.filter(isMerged).length, R = S.releasy || {}, D = S.deploy || {};
   const rows = S.sanity_rows || [], doneN = rows.filter((r) => r.done_at).length;
   const stats = [allP.length ? `${ic("merge", 16, "fg-done")} <b>${mergedN}/${allP.length}</b> merged` : "",
-    R.build ? `${ic("rocket", 16)} Releasy <a class="mono" href="${esc(R.url || "")}" target="_blank" rel="noopener">#${esc(R.build)}</a> <b class="${R.result === "SUCCESS" ? "fg-success" : R.result ? "fg-danger" : ""}">${esc((R.result || "running").toLowerCase())}</b>${R.minutes ? ` in ${R.minutes} min` : ""}` : "",
+    R.build ? `${ic("rocket", 16)} Releasy <a class="mono" href="${safeUrl(R.url || "")}" target="_blank" rel="noopener">#${esc(R.build)}</a> <b class="${R.result === "SUCCESS" ? "fg-success" : R.result ? "fg-danger" : ""}">${esc((R.result || "running").toLowerCase())}</b>${R.minutes ? ` in ${R.minutes} min` : ""}` : "",
     ["fe_go", "app_download", "sanity", "go_live", "done"].includes(st) || (D.infra || {}).result === "merged" ? `${ic("check", 16, "fg-success")} Backend + services deployed` : "",
     ["app_download", "sanity", "go_live", "done"].includes(st) ? `${ic("check", 16, "fg-success")} Frontend deployed` : "",
     (S.electron || (S.plan || {}).electron) ? `${ic("rocket", 16)} Electron ${st === "done" ? '<b class="fg-success">live</b>' : st === "go_live" ? "<b>going live</b>" : "release"}` : "",
@@ -1130,7 +1131,7 @@ function render() {
   $("tiles").innerHTML = [
     tile("merge", "fg-done", "PRs merged", allP.length ? `${mergedN}<span class="of">/${allP.length}</span>` : "—", allP.length - mergedN ? `${allP.length - mergedN} pending` : allP.length ? "all in" : "none yet",
       allP.length ? Math.round(100 * mergedN / allP.length) : 0),
-    tile("rocket", R.result === "SUCCESS" ? "fg-success" : R.result ? "fg-danger" : "fg-attention", "Releasy", R.build ? `<a href="${esc(R.url || "")}" target="_blank" rel="noopener">#${esc(R.build)}</a>` : "—",
+    tile("rocket", R.result === "SUCCESS" ? "fg-success" : R.result ? "fg-danger" : "fg-attention", "Releasy", R.build ? `<a href="${safeUrl(R.url || "")}" target="_blank" rel="noopener">#${esc(R.build)}</a>` : "—",
       R.build ? `${esc((R.result || (R.building ? "running" : "queued")).toLowerCase())}${R.minutes ? " · " + R.minutes + " min" : ""}` : "not started"),
     tile("check", beOut ? "fg-success" : "muted", "Deployed", beOut && feOut ? "BE · FE" : beOut ? "BE" : "—",
       beOut ? (feOut ? "backend, services, frontend" : "backend + services; FE next") : "after the infra PR"),
@@ -1157,7 +1158,7 @@ function render() {
       <span class="muted" style="font-size:12px">owners react ✅ on Grout's roll-call in the Slack thread (or reply ✅); read every 3 min</span></div>
       <div class="progress"><span style="width:${rows.length ? Math.round(100 * doneN / rows.length) : 0}%"></span></div>
       ${rows.map((r) => `<div class="sr ${flashUntil["s:" + r.name] > Date.now() ? "flash" : ""}"><span class="who">${r.done_at ? ic("check", 16, "fg-success") : r.problem ? ic("x", 16, "fg-danger") : ic("dot", 16, "fg-attention")} ${esc(r.name)}</span>
-        <span class="prs">${r.prs.map((p) => `<a class="mono" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.repo)}#${esc(p.number)}</a>`).join(", ")}
+        <span class="prs">${r.prs.map((p) => `<a class="mono" href="${safeUrl(p.url)}" target="_blank" rel="noopener">${esc(p.repo)}#${esc(p.number)}</a>`).join(", ")}
           ${r.problem && !r.done_at ? `<div class="fg-danger" style="font-size:12px;margin-top:2px">Problem reported: ${esc(r.problem.slice(0, 160))}</div>` : ""}</span>
         <span>${r.done_at ? `<span class="fg-success">${fmtT(r.done_at)}</span> <span class="muted">${esc(r.via || "")}</span>`
           : st === "sanity" ? `${r.link ? `<button class="btn btn-sm btn-invisible" data-copylink="${esc(r.link)}" title="Their personal mark-done link">Copy link</button>` : ""}${r.id ? `<button class="btn btn-sm btn-invisible" data-dm="${esc(r.name)}" title="DM them their PRs and the roll-call link" ${lock}>DM</button>` : ""}<button class="btn btn-sm" data-san="${esc(r.name)}" ${lock}>Mark done</button>` : '<span class="muted">not confirmed</span>'}</span></div>`).join("")}</div>` : "";
@@ -1224,9 +1225,9 @@ function render() {
           ${mig ? `<div><span class="k">Migrations</span><span class="mono">${(a.migrations || []).map((x) => esc(x.split("/").pop())).join("<br>")}</span></div>` : ""}
           ${m.note ? `<div><span class="k">Merge note</span>${esc(m.note)}</div>` : ""}
           <div><span class="k">Posted</span>${p.posted_at ? tsT(p.posted_at) : "on the dashboard"}${p.checked_at ? " · checked " + fmtT(p.checked_at) : ""}</div>
-          <div><a href="${esc(p.url)}" target="_blank" rel="noopener">Open on GitHub ↗</a></div></div>` : "";
+          <div><a href="${safeUrl(p.url)}" target="_blank" rel="noopener">Open on GitHub ↗</a></div></div>` : "";
       return `<div class="pr ${open ? "open" : ""} ${fl}" data-url="${esc(p.url)}">${ic(sic, 16, scol)}<div class="main">
-          <a class="ttl" href="${esc(p.url)}" target="_blank" rel="noopener" title="${esc(a.title || "")}">${esc(a.title || p.repo + "#" + p.number)}</a>
+          <a class="ttl" href="${safeUrl(p.url)}" target="_blank" rel="noopener" title="${esc(a.title || "")}">${esc(a.title || p.repo + "#" + p.number)}</a>
           <div class="meta">${meta.join(" · ")}</div>${why ? `<div class="why">${esc(why)}</div>` : ""}${exp}</div>
         <div class="side">${p.can_merge ? `<button class="btn btn-sm btn-primary" data-merge="${esc(p.url)}" ${lock}>Merge</button>` : ""}
           ${p.can_nudge ? `<button class="btn btn-sm" data-nudge="${esc(p.url)}" ${lock} title="Reply in the Slack thread tagging the owner with what's blocking">Nudge</button>` : ""}
@@ -1500,7 +1501,7 @@ function renderObs(force, H, ctx) {
   const passT = trendOf("run", "Cloud test runs"), PASS = { thr: [[99.6, "danger", "99.6% healthy", 1]], band: [[0, 99.6, "danger"]] }, SLOW = { thr: [[5, "attention", "5 s"], [10, "danger", "10 s"]], band: [[5, 10, "attention"], [10, 1e9, "danger"]] };
   const evidence = (i) => {
     const r = i.ref || {};
-    if (r.alert) return r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">Open #${esc(r.alert)} in Zenduty →</a>` : "";
+    if (r.alert) return r.url ? `<a href="${safeUrl(r.url)}" target="_blank" rel="noopener">Open #${esc(r.alert)} in Zenduty →</a>` : "";
     if (r.run_error) { const e = runs.find((x) => x.name === r.run_error); if (!e) return "";
       return `${e.after.groups ? `<div>${e.after.groups} group${e.after.groups === 1 ? "" : "s"} hit</div>` : ""}${e.after.ids ? `<div>Builds: ${ids(e.after.ids)}</div>` : ""}`; }
     if (r.kind === "api" || r.kind === "core") { const a = (r.kind === "api" ? apis : core).find((x) => x.name === r.name); if (!a) return "";
@@ -1563,7 +1564,7 @@ function renderObs(force, H, ctx) {
     + `<section class="Box obs-sec"><div class="Box-header"><b>Zenduty alerts</b><span class="Counter">${al.length}</span><span class="muted">P1 / P2 · teams lcnc, app-lcnc · ${esc(L.after)}</span></div>
       ${al.length ? `<div class="tscroll"><table class="rtab ztab"><thead><tr><th></th><th>Alert</th><th>Status</th><th>Opened</th><th>Team</th><th></th></tr></thead><tbody>${al.map((x) => { const m = marked(x.number) || {};
         return `<tr class="${m.level === "unrelated" ? "off" : ""}"><td><span class="Label ${x.priority === "P1" ? "Label--danger" : "Label--attention"}">${esc(x.priority)}</span></td>
-          <td><a class="mono" href="${esc(x.url || "")}" target="_blank" rel="noopener">#${esc(x.number)}</a> ${esc(x.title)}</td><td>${esc(x.status || "—")}</td>
+          <td><a class="mono" href="${safeUrl(x.url || "")}" target="_blank" rel="noopener">#${esc(x.number)}</a> ${esc(x.title)}</td><td>${esc(x.status || "—")}</td>
           <td class="mono">${x.created ? fmtT(x.created) : "—"}</td><td>${esc(x.team || "—")}</td><td>${m.what ? (m.level === "unrelated" ? `<span class="lchip ok">${ic("check", 12)}Unrelated</span> ` : "") + mark(m) : ""}</td></tr>`; }).join("")}</tbody></table></div>`
         : `<div class="blank" style="border:0">${H.alerts ? "No P1 or P2 alert " + esc(L.after) + "." : "Couldn't read Zenduty."}</div>`}</section>`;
   // cloud test runs
@@ -1759,7 +1760,7 @@ const PANES = {
   releases: () => {
     const jb = S.jenkins_builds || [], live = jb.filter((b) => b.building), recent = jb.filter((b) => !b.building).slice(0, 6), gr = S.grout_releases || [];
     const bRow = (b) => `<div class="kv"><span style="color:var(--fg)">${ic("rocket", 16, b.building ? "fg-attention" : b.result === "SUCCESS" ? "fg-success" : "fg-danger")}
-        <a class="mono" href="${esc(b.url || "")}" target="_blank" rel="noopener">#${esc(b.number)}</a> <b>${esc(b.version || "?")}</b>
+        <a class="mono" href="${safeUrl(b.url || "")}" target="_blank" rel="noopener">#${esc(b.number)}</a> <b>${esc(b.version || "?")}</b>
         <span class="Label ${b.env === "production" ? "Label--attention" : ""}">${esc(b.env || "?")}</span> <span class="muted">round ${esc(b.round || "?")}${b.electron ? " · electron" : ""}</span></span>
       <span class="${b.building ? "fg-attention" : b.result === "SUCCESS" ? "fg-success" : "fg-danger"}">${b.building ? "running " + ago(b.started) : esc((b.result || "").toLowerCase())}</span></div>`;
     return `<div class="grp">Running now in Jenkins <span class="Counter">${live.length}</span></div>`
@@ -1781,9 +1782,9 @@ const PANES = {
     const R = S.releasy || {}, L = S.release_log || {}, I = S.infra, D = S.deploy || {}, plan = S.plan || {};
     const rows = [["Version", `<span class="mono">${esc(S.version || "—")}</span>`], ["Last prod release", `<span class="mono">${esc(S.last_version || "—")}</span>`],
       ["lcnc-webapp bump", S.fe_bump === null ? '<span class="fg-danger">not chosen</span>' : S.fe_bump ? "Yes" : "No"], ["Electron", plan.electron ? "Yes" : "No"]];
-    if (R.build || R.queue) rows.push(["ReleasyAutomation", `${R.build ? `<a class="mono" href="${esc(R.url || "")}" target="_blank" rel="noopener">#${esc(R.build)}</a>` : "in queue"}
+    if (R.build || R.queue) rows.push(["ReleasyAutomation", `${R.build ? `<a class="mono" href="${safeUrl(R.url || "")}" target="_blank" rel="noopener">#${esc(R.build)}</a>` : "in queue"}
       <span class="${R.result === "SUCCESS" ? "fg-success" : R.result ? "fg-danger" : ""}">${esc((R.result || (R.building ? "building" : "waiting")).toLowerCase())}</span>${R.adopted ? ' <span class="muted">(started outside)</span>' : ""}`]);
-    Object.entries(L.prs || {}).forEach(([k, p]) => rows.push([`${k} PR`, `<a class="mono" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.repo)}#${esc(p.number)}</a> ${(D[k] || {}).result === "merged"
+    Object.entries(L.prs || {}).forEach(([k, p]) => rows.push([`${k} PR`, `<a class="mono" href="${safeUrl(p.url)}" target="_blank" rel="noopener">${esc(p.repo)}#${esc(p.number)}</a> ${(D[k] || {}).result === "merged"
       ? `<span class="State State--merged" style="height:20px">${ic("merge", 12)}Merged</span>` : `<span class="muted" title="${esc((D[k] || {}).note || "")}">${esc((D[k] || {}).result || "open")}</span>`}`]));
     if (I) rows.push(["Infra tags", I.ok ? `<span class="fg-success">${ic("check", 16)} match</span>` : `<span class="fg-danger">${esc((I.problems || []).join("; "))}</span>`]);
     const notes = (L.warnings || []).map((w) => /IMAGE CREATED/.test(w) ? (I && I.ok ? "" : "Releasy's log shows an empty image tag. Check the infra tags before merging the infra PR.")
