@@ -556,7 +556,7 @@ svg.chart.big text { font-size: 10.5px; } svg.chart text.thl { fill: var(--muted
         <li id="stepLna"><b>Allow Chrome's prompt</b>Chrome asks once: <i>"Allow bhutianimukul.github.io to access your loopback network?"</i>. Click <b style="display:inline">Allow</b>.
           Clicked Not now or Block? Click the icon at the left of the address bar, set <i>Local network access</i> to Allow.</li>
       </ol>
-      <div style="display:flex;gap:10px;align-items:center"><button class="btn btn-primary" id="retry">Try again</button><span class="muted" style="font-size:12px">Retries every few seconds on its own.</span></div>
+      <div style="display:flex;gap:10px;align-items:center"><button class="btn btn-primary" id="retry">Try again</button><button class="btn" id="remoteBtn">Connect to a remote backend</button><span class="muted" style="font-size:12px">Retries every few seconds on its own.</span></div>
     </div>
   </section>
 
@@ -641,8 +641,9 @@ svg.chart.big text { font-size: 10.5px; } svg.chart text.thl { fill: var(--muted
 <dialog id="dlg"><form method="dialog">
   <div class="dh">Backend</div>
   <div class="db">
-    <div class="muted" style="font-size:13px">The page talks to <code>server.py</code> on your Mac. The token fills in by itself; change it only if you point this page at another backend.</div>
-    <label for="cUrl">URL</label><input id="cUrl" type="text">
+    <div class="muted" style="font-size:13px">The page talks to <code>server.py</code> on your Mac. The token fills in by itself; change it only if you point this page at another backend.
+      For someone else's Grout, paste their dashboard link (<code>https://….ngrok-free.app/#token=…</code>) into URL, or the address and token separately. Empty URL = back to this Mac.</div>
+    <label for="cUrl">URL</label><input id="cUrl" type="text" placeholder="https://xxxx.ngrok-free.app">
     <label for="cTok">Token</label><input id="cTok" type="password">
   </div>
   <div class="df"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn btn-primary" value="ok">Save</button></div>
@@ -652,8 +653,9 @@ svg.chart.big text { font-size: 10.5px; } svg.chart text.thl { fill: var(--muted
 const $ = (id) => document.getElementById(id);
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const store = { get(k, d) { try { return localStorage.getItem(k) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
-const local = /^(127\.0\.0\.1|localhost)$/.test(location.hostname) && location.port;
-let conf = { url: store.get("lrd.url", local ? location.origin : "http://127.0.0.1:8765"), token: store.get("lrd.token", "") };
+// Served by the backend itself (localhost or an ngrok tunnel to it): talk to that same origin. Only the GitHub Pages copy reaches out to 127.0.0.1.
+const sameOrigin = /^https?:$/.test(location.protocol) && !/\.github\.io$/.test(location.hostname);
+let conf = { url: store.get("lrd.url", sameOrigin ? location.origin : "http://127.0.0.1:8765"), token: store.get("lrd.token", "") };
 const hp = new URLSearchParams(location.hash.slice(1));
 if (hp.get("token")) { conf.token = hp.get("token"); store.set("lrd.token", conf.token); history.replaceState(null, "", location.pathname); }
 let LIVE = null, viewing = null, view = "home", S = null, sending = "", timer = null, filter = store.get("lrd.filter", "pending"), tab = store.get("lrd.tab", "prs");
@@ -689,9 +691,9 @@ const NOW = {
   release_done: ["Merge the bump and infra PRs", "Releasy succeeded. Merging these deploys backend and services."],
   deploying: ["Deploying backend and services", "Merging the bump PRs (CI triggers posted if blocked), then the infra PR."],
   fe_go: ["Waiting for the frontend deploy", "QA ops deploys the frontend. It moves on when they reply \"FE deployed\" in the thread."],
-  app_download: ["Waiting for QA's GTG on the latest app", "Electron release: QA ops was asked in the Slack thread to test the latest app. When they reply GTG, Grout merges the bump PRs and the infra PR (deploys backend and services)."],
-  go_live: ["QA ops is making the electron app live", "Sanity is done and QA ops was asked in the Slack thread. It moves on by itself when they reply \"live\" there."],
-  sanity: ["Sanity checks", "Grout posted one roll-call in the Slack thread. Each owner checks their change on prod and reacts ✅ on it (or replies with the problem)."],
+  app_download: ["Waiting for QA's GTG on the latest app", "Electron release: QA ops was asked in the Slack thread to test the latest app. Backend, services and the frontend are already deployed. When they reply GTG, Grout starts the sanity roll-call."],
+  go_live: ["Making the electron app live", "Sanity is done and QA ops was asked in the Slack thread. When they reply \"live\" there (or you click Make app live), Grout merges Releasy's app version bump PR, which makes the app live. It needs an approving review and an up-to-date branch on GitHub."],
+  sanity: ["Sanity checks", "Grout posted one roll-call in the Slack thread. Each owner checks their change on prod and reacts ✅ on it (or replies with the problem). On electron days QA ops also tests the latest app and replies GTG; Sanity can't close without it."],
   done: ["{version} is out", "Release finished."],
   failed: ["Releasy failed", "Check the Jenkins build, fix the cause, then go back and start it again."],
   skipped: ["No release today", "Nothing runs today."],
@@ -700,7 +702,7 @@ const missedNote = () => (LIVE && (LIVE.missed || []).length) ? " Not shipped in
 const MINOR = new Set(["skip_today", "close_window", "finish_sanity", "unskip", "nudge_all", "sync", "post_status"]);
 const ASK = { approve_merge: "Merge all Ready PRs now?", start_release: "Start ReleasyAutomation for production?", approve_deploy: "Merge the bump and infra PRs? This deploys backend and services.",
   reload: "Re-read the thread (late PRs included) and merge every Ready PR?", skip_today: "Mark today as no release?", finish_sanity: "Close the release with sanity still pending?",
-  nudge_all: "Post one Slack reply tagging every blocked owner?", qa_gtg: "Only if QA gave GTG somewhere other than the thread. Grout then merges the bump PRs and the infra PR, which deploys backend and services.", went_live: "Only if QA confirmed somewhere other than the thread: mark the electron app as live. This closes the release.", new_release: "Opens a release window now. PRs posted in the 3 PM queue thread from this moment on are picked up (and any you add here). Close the window when the list is ready.", sanity_nudge: "Post one reply in the Slack thread tagging only the owners who haven't confirmed?", post_status: "Post the release's status (stage, PRs merged, what it's waiting on) as one reply in the Slack thread?", close_window: "Close the window now and freeze the list?" };
+  nudge_all: "Post one Slack reply tagging every blocked owner?", qa_gtg: "Only if QA gave GTG somewhere other than the thread. It counts as QA's sanity on the latest app, which Sanity needs on electron days.", went_live: "Merge Releasy's app version bump PR now? This makes the electron app live for users and closes the release.", new_release: "Opens a release window now. PRs posted in the 3 PM queue thread from this moment on are picked up (and any you add here). Close the window when the list is ready.", sanity_nudge: "Post one reply in the Slack thread tagging only the owners who haven't confirmed?", post_status: "Post the release's status (stage, PRs merged, what it's waiting on) as one reply in the Slack thread?", close_window: "Close the window now and freeze the list?" };
 { const base = ASK.new_release; Object.defineProperty(ASK, "new_release", { get: () => base + missedNote() }); }
 
 // ---- collapsible sections (remembered per browser)
@@ -758,8 +760,8 @@ function diff(a, b) {
   if (a.stage !== b.stage) {
     toast(`Now: <b>${esc(lab(b.stage))}</b>`, b.stage === "failed" ? "bad" : "ok", b.stage === "done" ? "merge" : "check");
     const needYou = { window_closed: "Approve the merge", ready_to_release: "Start the release", release_done: "Merge the bump and infra PRs", failed: "Releasy failed" }[b.stage];
-    if (needYou) notify("Grout: " + needYou, `Release ${b.version || ""} needs you.`);
     if (b.stage === "done") { confetti(); notify("Grout: GROUT BHAR DIA", `${b.version} is out on prod.`); }
+    else notify("Grout: " + (needYou || lab(b.stage)), needYou ? `Release ${b.version || ""} needs you.` : `Release ${b.version || ""} is now at ${lab(b.stage)}.`);  // every stage pings
   }
   const was = {}; (a.sanity_rows || []).forEach((r) => was[r.name] = r);
   (b.sanity_rows || []).forEach((r) => {
@@ -779,7 +781,7 @@ function diff(a, b) {
 
 async function api(path, body) {
   const r = await fetch(conf.url.replace(/\/$/, "") + path, { method: body ? "POST" : "GET", signal: AbortSignal.timeout(10000),
-    headers: Object.assign({ Authorization: "Bearer " + conf.token }, body ? { "Content-Type": "application/json" } : {}), body: body ? JSON.stringify(body) : undefined });
+    headers: Object.assign({ Authorization: "Bearer " + conf.token, "ngrok-skip-browser-warning": "1" }, body ? { "Content-Type": "application/json" } : {}), body: body ? JSON.stringify(body) : undefined });
   if (!r.ok) throw new Error(r.status === 401 ? "wrong token" : "HTTP " + r.status);
   return r.json();
 }
@@ -1001,6 +1003,7 @@ function bindSettings(root) {  // the switches and buttons of the Settings page
     if (x.checked && !(await askBox("Turn this on?", "It acts on its own, without asking first.", "Turn on"))) { x.checked = false; return; }
     act({ action: "setting", key: x.dataset.set, value: x.checked }, null, x.checked ? "Turning on" : "Turning off");
   });
+  if ($("editBackend")) $("editBackend").onclick = () => $("setBtn").onclick();
   if ($("copyAdd2")) $("copyAdd2").onclick = async () => { try { await navigator.clipboard.writeText(S.add_link); toast("Add-PR link copied", "ok"); } catch { prompt("Copy this link:", S.add_link); } };
   if ($("notifyBtn")) $("notifyBtn").onclick = async () => {
     if (store.get("lrd.notify", "") === "on") { store.set("lrd.notify", "off"); toast("Desktop notifications off"); return draw(); }
@@ -1021,7 +1024,7 @@ function renderHome() {
   const idle = st === "waiting" && !allP.length, today = new Date(L.date + "T00:00").toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" });
   const cal = L.calendar || {}, nx = Object.keys(cal).filter((k) => k >= L.date && cal[k].type === "electron").sort()[0];
   tickUpdated();
-  const sig = JSON.stringify([view, calOff, calPick, Object.values(CALREP).map((r) => [r.month, r.jira_pending, r.summary.prs, r.days.length]), L.checked_at, L.stage, L.calendar, L.insights && L.insights.n, (L.health || {}).checked_at, (L.day_health || {}).checked_at, L.settings, L.add_link, store.get("lrd.notify", "")]);
+  const sig = JSON.stringify([view, calOff, calPick, Object.values(CALREP).map((r) => [r.month, r.jira_pending, r.summary.prs, r.days.length]), L.checked_at, L.stage, L.calendar, L.insights && L.insights.n, (L.health || {}).checked_at, (L.day_health || {}).checked_at, L.settings, L.add_link, store.get("lrd.notify", ""), conf.url]);
   if (sig === homeSig) return;  // re-render only on change, so clicks and focus aren't lost every poll
   homeSig = sig;
   let html = "";
@@ -1121,7 +1124,7 @@ function render() {
     ["app_download", "sanity", "go_live", "done"].includes(st) ? `${ic("check", 16, "fg-success")} Frontend deployed` : "",
     (S.electron || (S.plan || {}).electron) ? `${ic("rocket", 16)} Electron ${st === "done" ? '<b class="fg-success">live</b>' : st === "go_live" ? "<b>going live</b>" : "release"}` : "",
     rows.length ? `${ic("people", 16)} Sanity <b>${doneN}/${rows.length}</b>` : ""].filter(Boolean);
-  const beOut = ["fe_go", "sanity", "go_live", "done"].includes(st) || (D.infra || {}).result === "merged", feOut = ["sanity", "go_live", "done"].includes(st);
+  const beOut = ["fe_go", "app_download", "sanity", "go_live", "done"].includes(st) || (D.infra || {}).result === "merged", feOut = ["app_download", "sanity", "go_live", "done"].includes(st);
   const tile = (icon, cls, label, val, sub, bar) => `<div class="tile"><div class="tl">${ic(icon, 14, cls)} ${label}</div><div class="tv">${val}</div>
     <div class="ts">${sub}</div>${bar !== undefined ? `<div class="progress tbar"><span style="width:${bar}%"></span></div>` : ""}</div>`;
   $("tiles").innerHTML = [
@@ -1802,7 +1805,7 @@ const PANES = {
       + `<div class="kv"><span style="color:var(--fg)"><b>Add-PR link</b><div class="muted" style="font-size:12px">${S.add_link ? "For developers: add PRs while the window is open" : "Needs the public link (ngrok) to be up"}</div></span>
           ${S.add_link ? `<button class="btn btn-sm" id="copyAdd2">Copy</button>` : ""}</div>`
       + `<div class="kv"><span>Release window</span><span>${esc(S.settings.open)}–${esc(S.settings.close)} IST, weekdays</span></div>
-         <div class="kv"><span>Backend</span><span class="mono">${esc(conf.url)}</span></div>`;
+         <div class="kv"><span>Backend</span><span><span class="mono">${esc(conf.url)}</span> <button class="btn btn-sm" id="editBackend">Edit</button></span></div>`;
   },
 };
 
@@ -1811,7 +1814,10 @@ $("themeBtn").onclick = () => { const d = matchMedia("(prefers-color-scheme: dar
   const n = (document.documentElement.dataset.theme || (d ? "dark" : "light")) === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = n; store.set("lrd.theme", n); };
 $("setBtn").onclick = () => { $("cUrl").value = conf.url; $("cTok").value = conf.token; $("dlg").showModal(); };
 $("dlg").addEventListener("close", () => { if ($("dlg").returnValue !== "ok") return;
-  conf = { url: $("cUrl").value.trim(), token: $("cTok").value.trim() }; store.set("lrd.url", conf.url); store.set("lrd.token", conf.token); loop(0); });
+  const [u, t] = $("cUrl").value.trim().split("#token=");  // a whole dashboard link carries its token
+  conf = { url: (u || (sameOrigin ? location.origin : "http://127.0.0.1:8765")).replace(/\/+$/, ""), token: (t || $("cTok").value).trim() };
+  store.set("lrd.url", conf.url); store.set("lrd.token", conf.token); loop(0); });
+$("remoteBtn").onclick = () => $("setBtn").onclick();
 document.querySelectorAll("[data-copy]").forEach((b) => b.onclick = async () => {
   try { await navigator.clipboard.writeText($(b.dataset.copy).textContent); b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500); } catch { alert("Select the text and copy it by hand."); }
 });
